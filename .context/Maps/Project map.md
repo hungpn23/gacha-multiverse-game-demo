@@ -9,8 +9,8 @@ tags:
 
 ## Kế hoạch và tiến độ
 
-- [[Plan]]: lộ trình và mục tiêu demo.
-- [[Progress]]: tiến độ và nhật ký đã ghi nhận.
+- [[Overview]]: mục tiêu demo, tài nguyên, cấu trúc dự kiến và nhật ký tiến độ.
+- [[Board]]: công việc theo mục tiêu, checklist và trạng thái Kanban.
 - [[Learn]]: tài liệu tổng hợp đang có; các note riêng sẽ được bổ sung dần.
 
 ## Kiến thức và codebase

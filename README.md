@@ -23,6 +23,6 @@ The application opens a window and prints greetings in the terminal. Close the w
 - [`.context/`](.context/) is an Obsidian vault with learning notes and project documentation, primarily in Vietnamese:
   - [Project map](.context/Maps/Project%20map.md) is the starting point for the vault.
   - [Learning guide](.context/Learn.md) explains Rust fundamentals and the current application.
-  - [Plan](.context/Plan.md) describes the intended arena shooter and learning roadmap.
-  - [Progress](.context/Progress.md) tracks the roadmap and study progress.
+  - [Overview](.context/Overview.md) describes the intended arena shooter, resources and progress journal.
+  - [Board](.context/Board.md) tracks goal-oriented tasks and subtasks using Folia Kanban.
   - [Application overview](.context/Codebase/Overview/Hello%20application.md) describes the current code.
