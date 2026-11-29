@@ -2,6 +2,7 @@ mod coin;
 mod cursor;
 mod player;
 mod scene;
+mod ui;
 
 use bevy::prelude::IntoScheduleConfigs;
 use bevy::{DefaultPlugins, app::prelude::*};
@@ -16,6 +17,8 @@ fn main() {
     // Chuẩn bị cảnh một lần khi bắt đầu; sau đó cập nhật chuyển động trong lúc chạy.
     // Task: scene_005; Subtasks: scene_005_01, scene_005_02, scene_005_03, scene_005_04.
     app.add_systems(Startup, scene::setup_scene);
+    // Task: collect_score_021; Subtasks: collect_score_021_04.
+    app.add_systems(Startup, ui::setup_hud);
     // Task: move_004; Subtasks: move_004_04.
     app.add_systems(Startup, cursor::lock_cursor_at_start);
     // Tasks: scene_005, collect_score_021; Subtasks: scene_005_04, collect_score_021_01.
@@ -32,6 +35,11 @@ fn main() {
     app.add_systems(
         Update,
         coin::add_points_for_collected_coins.after(coin::collect_nearby_coins),
+    );
+    // Task: collect_score_021; Subtasks: collect_score_021_04.
+    app.add_systems(
+        Update,
+        ui::update_score_display.after(coin::add_points_for_collected_coins),
     );
     // Task: jump_bounds_006; Subtasks: jump_bounds_006_02, jump_bounds_006_03.
     app.add_systems(Update, player::update_player_jump);
