@@ -30,6 +30,16 @@ fn main() {
     app.add_systems(Update, player::move_player);
     // Task: enemy_chase_028; Subtasks: enemy_chase_028_02, enemy_chase_028_03.
     app.add_systems(Update, enemy::chase_player.after(player::move_player));
+    // Task: player_damage_020; Subtasks: player_damage_020_02, player_damage_020_03.
+    app.add_systems(
+        Update,
+        player::apply_enemy_contact_damage.after(enemy::chase_player),
+    );
+    // Task: player_damage_020; Subtasks: player_damage_020_03.
+    app.add_systems(
+        Update,
+        ui::update_health_display.after(player::apply_enemy_contact_damage),
+    );
     // Task: enemy_chase_028; Subtasks: enemy_chase_028_04.
     app.add_systems(Update, enemy::spawn_enemies_over_time);
     // Nhặt coin sau khi cập nhật vị trí nhân vật.

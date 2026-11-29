@@ -1,7 +1,7 @@
 ---
 task_id: player_damage_020
-status: open
-order: 7
+status: done
+order: 11
 tags:
   - task
 ---
@@ -14,6 +14,9 @@ Cho kẻ địch khả năng gây nguy hiểm và cho người chơi thấy lư�
 
 ## Subtasks
 
-- [ ] player_damage_020_01 — Thêm máu cho nhân vật.
-- [ ] player_damage_020_02 — Khi kẻ địch chạm vào, trừ máu theo nhịp có khoảng nghỉ.
-- [ ] player_damage_020_03 — Hiển thị máu và nhận biết khi máu về 0.
+- [x] player_damage_020_01 — Thêm máu cho nhân vật. [status:: done]
+- [x] player_damage_020_02 — Khi kẻ địch chạm vào, trừ máu theo nhịp có khoảng nghỉ. [status:: done]
+- [x] player_damage_020_03 — Hiển thị máu và nhận biết khi máu về 0. [status:: done]
+
+## History
+- _2026-11-29 14:58:_ Moved toàn bộ subtask và task sang Done theo yêu cầu của ông.

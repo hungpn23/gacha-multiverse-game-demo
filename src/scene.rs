@@ -8,7 +8,7 @@ use bevy::{
 };
 
 use crate::coin::Coin;
-use crate::player::{PLAYER_GROUND_CAMERA_HEIGHT, Player};
+use crate::player::{PLAYER_GROUND_CAMERA_HEIGHT, PLAYER_STARTING_HEALTH, Player, PlayerHealth};
 
 // Tasks: jump_bounds_006, arena_layout_007; Subtasks: jump_bounds_006_01, arena_layout_007_01.
 // Sàn rộng và sâu 14 đơn vị, nên tâm sàn cách mỗi mép 7 đơn vị.
@@ -89,6 +89,11 @@ pub(crate) fn setup_scene(
         Player {
             look_pitch: 0.0,
             vertical_velocity: 0.0,
+        },
+        // Task: player_damage_020; Subtasks: player_damage_020_01, player_damage_020_02.
+        PlayerHealth {
+            current: PLAYER_STARTING_HEALTH,
+            seconds_until_next_hit: 0.0,
         },
     ));
 }

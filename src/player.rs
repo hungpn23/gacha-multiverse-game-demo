@@ -8,6 +8,7 @@ use bevy::{
     window::{CursorGrabMode, CursorOptions, PrimaryWindow},
 };
 
+use crate::enemy::Enemy;
 use crate::scene::{ARENA_HALF_SIZE, Obstacle};
 
 // Task: move_004; Subtasks: move_004_02.
@@ -26,6 +27,11 @@ pub(crate) const PLAYER_GROUND_CAMERA_HEIGHT: f32 = 1.5;
 const JUMP_SPEED: f32 = 5.0;
 const GRAVITY: f32 = 15.0;
 
+// Task: player_damage_020; Subtasks: player_damage_020_01, player_damage_020_02.
+pub(crate) const PLAYER_STARTING_HEALTH: u32 = 5;
+const ENEMY_CONTACT_DISTANCE: f32 = 0.8;
+const DAMAGE_INTERVAL_SECONDS: f32 = 1.0;
+
 // Task: move_004; Subtasks: move_004_01, move_004_02.
 #[derive(Component)]
 pub(crate) struct Player {
@@ -34,6 +40,53 @@ pub(crate) struct Player {
     // Task: jump_bounds_006; Subtasks: jump_bounds_006_02, jump_bounds_006_03.
     // Vận tốc dọc: dương khi đi lên, âm khi rơi xuống.
     pub(crate) vertical_velocity: f32,
+}
+
+// Task: player_damage_020; Subtasks: player_damage_020_01, player_damage_020_02, player_damage_020_03.
+#[derive(Component)]
+pub(crate) struct PlayerHealth {
+    pub(crate) current: u32,
+    // Thời gian còn lại trước khi có thể nhận lần sát thương tiếp theo.
+    pub(crate) seconds_until_next_hit: f32,
+}
+
+// Task: player_damage_020; Subtasks: player_damage_020_02, player_damage_020_03.
+pub(crate) fn apply_enemy_contact_damage(
+    time: Res<Time>,
+    mut players: Query<(&Transform, &mut PlayerHealth), With<Player>>,
+    enemies: Query<&Transform, With<Enemy>>,
+) {
+    let contact_distance_squared = ENEMY_CONTACT_DISTANCE * ENEMY_CONTACT_DISTANCE;
+
+    for (player_transform, mut health) in &mut players {
+        if health.seconds_until_next_hit > 0.0 {
+            health.seconds_until_next_hit -= time.delta_secs();
+            if health.seconds_until_next_hit < 0.0 {
+                health.seconds_until_next_hit = 0.0;
+            }
+        }
+
+        // Máu bằng 0 không bị trừ tiếp; mỗi lần trúng đòn có một khoảng nghỉ chung.
+        if health.current == 0 || health.seconds_until_next_hit > 0.0 {
+            continue;
+        }
+
+        for enemy_transform in &enemies {
+            // Cả nhân vật và kẻ địch đều di chuyển trên sàn, nên xét khoảng cách X/Z.
+            let offset_x = player_transform.translation.x - enemy_transform.translation.x;
+            let offset_z = player_transform.translation.z - enemy_transform.translation.z;
+            let distance_squared = offset_x * offset_x + offset_z * offset_z;
+            if distance_squared > contact_distance_squared {
+                continue;
+            }
+
+            health.current -= 1;
+            health.seconds_until_next_hit = DAMAGE_INTERVAL_SECONDS;
+            println!("Máu nhân vật: {}", health.current);
+            // Nhiều kẻ địch chạm cùng lúc vẫn chỉ gây một lần sát thương trong khoảng nghỉ.
+            break;
+        }
+    }
 }
 
 // Task: move_004; Subtasks: move_004_01, move_004_03.
