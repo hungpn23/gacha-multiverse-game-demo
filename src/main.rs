@@ -11,6 +11,8 @@ fn main() {
     app.add_plugins(DefaultPlugins);
     // Task: collect_score_021; Subtasks: collect_score_021_02.
     app.insert_resource(coin::Score { points: 0 });
+    // Task: collect_score_021; Subtasks: collect_score_021_03.
+    app.add_message::<coin::CoinCollected>();
     // Chuẩn bị cảnh một lần khi bắt đầu; sau đó cập nhật chuyển động trong lúc chạy.
     // Task: scene_005; Subtasks: scene_005_01, scene_005_02, scene_005_03, scene_005_04.
     app.add_systems(Startup, scene::setup_scene);
@@ -25,6 +27,11 @@ fn main() {
     app.add_systems(
         Update,
         coin::collect_nearby_coins.after(player::move_player),
+    );
+    // Task: collect_score_021; Subtasks: collect_score_021_03.
+    app.add_systems(
+        Update,
+        coin::add_points_for_collected_coins.after(coin::collect_nearby_coins),
     );
     // Task: jump_bounds_006; Subtasks: jump_bounds_006_02, jump_bounds_006_03.
     app.add_systems(Update, player::update_player_jump);

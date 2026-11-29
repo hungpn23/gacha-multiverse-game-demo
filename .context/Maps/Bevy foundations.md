@@ -26,6 +26,7 @@ Các khái niệm dưới đây là phần tổng quan để bắt đầu đọc
 - Thứ tự xử lý chuột và góc nhìn: [[Knowledge/Bevy/before|before]] và [[Knowledge/Bevy/IntoScheduleConfigs|IntoScheduleConfigs]].
 - Màu trong cảnh và giá trị mặc định: [[Knowledge/Bevy/Color|Color]] và [[Knowledge/Rust/Default|Default]].
 - Nhặt coin và xóa đối tượng: [[Knowledge/Bevy/despawn|despawn]], kết hợp [[Knowledge/Bevy/Commands|Commands]] và [[Knowledge/Bevy/ResMut|ResMut]].
+- Thông báo coin được nhặt: [[Knowledge/Bevy/Message|Message]], [[Knowledge/Bevy/MessageWriter|MessageWriter]], [[Knowledge/Bevy/MessageReader|MessageReader]] và [[Knowledge/Bevy/add_message|add_message]].
 
 ## Liên hệ
 
