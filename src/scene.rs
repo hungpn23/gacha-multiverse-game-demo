@@ -3,19 +3,27 @@ use bevy::{
     ecs::system::{Commands, Query, Res, ResMut},
     prelude::{
         Assets, Color, Component, Cuboid, Mesh, Mesh3d, MeshMaterial3d, PointLight,
-        StandardMaterial, Time, Transform,
+        StandardMaterial, Time, Transform, Vec3,
     },
 };
 
 use crate::player::{PLAYER_GROUND_CAMERA_HEIGHT, Player};
 
-// Task: jump_bounds_006; Subtasks: jump_bounds_006_01.
-// Sàn rộng và sâu 5 đơn vị, nên tâm sàn cách mỗi mép 2.5 đơn vị.
-pub(crate) const ARENA_HALF_SIZE: f32 = 2.5;
+// Tasks: jump_bounds_006, arena_layout_007; Subtasks: jump_bounds_006_01, arena_layout_007_01.
+// Sàn rộng và sâu 14 đơn vị, nên tâm sàn cách mỗi mép 7 đơn vị.
+pub(crate) const ARENA_HALF_SIZE: f32 = 7.0;
 
 // Task: scene_005; Subtasks: scene_005_04.
 #[derive(Component)]
 pub(crate) struct RotatingBox;
+
+// Task: arena_layout_007; Subtasks: arena_layout_007_02.
+// Phạm vi trên mặt sàn được giữ cố định cùng vị trí của khối.
+#[derive(Component)]
+pub(crate) struct Obstacle {
+    pub(crate) center: Vec3,
+    pub(crate) half_width: f32,
+}
 
 // Task: scene_005; Subtasks: scene_005_01, scene_005_02, scene_005_03.
 pub(crate) fn setup_scene(
@@ -34,20 +42,34 @@ pub(crate) fn setup_scene(
         Transform::from_xyz(0.0, -0.1, 0.0),
     ));
 
+    // Task: arena_layout_007; Subtasks: arena_layout_007_02.
     // Khối màu xanh cao 1 đơn vị, đặt tâm ở Y = 0.5 để nằm trên sàn.
     commands.spawn((
         Mesh3d(meshes.add(Cuboid::new(1.0, 1.0, 1.0))),
         MeshMaterial3d(materials.add(Color::srgb(0.3, 0.5, 0.9))),
         Transform::from_xyz(-1.5, 0.5, 0.0),
         RotatingBox,
+        // Hình vuông bao ngoài khối xoay ở mọi góc; có một khoảng hở nhỏ tại một số góc.
+        Obstacle {
+            center: Vec3::new(-1.5, 0.5, 0.0),
+            half_width: 0.71,
+        },
     ));
 
+    // Task: arena_layout_007; Subtasks: arena_layout_007_02.
     // Khối màu cam cao 2 đơn vị, đặt tâm ở Y = 1 để nằm trên sàn.
     commands.spawn((
         Mesh3d(meshes.add(Cuboid::new(1.0, 2.0, 1.0))),
         MeshMaterial3d(materials.add(Color::srgb(0.9, 0.5, 0.3))),
         Transform::from_xyz(1.5, 1.0, 0.0),
+        Obstacle {
+            center: Vec3::new(1.5, 1.0, 0.0),
+            half_width: 0.5,
+        },
     ));
+
+    // Task: arena_layout_007; Subtasks: arena_layout_007_01.
+    spawn_arena_obstacles(&mut commands, &mut meshes, &mut materials);
 
     // Đặt nguồn sáng phía trên để các vật trong cảnh được chiếu sáng.
     commands.spawn((PointLight::default(), Transform::from_xyz(3.0, 8.0, 5.0)));
@@ -65,6 +87,36 @@ pub(crate) fn setup_scene(
             vertical_velocity: 0.0,
         },
     ));
+}
+
+// Task: arena_layout_007; Subtasks: arena_layout_007_01.
+fn spawn_arena_obstacles(
+    commands: &mut Commands,
+    meshes: &mut Assets<Mesh>,
+    materials: &mut Assets<StandardMaterial>,
+) {
+    // Các khối đứng yên, đặt cách nhau để tạo lối đi quanh đấu trường.
+    let obstacles = [
+        (-4.0, -3.0),
+        (0.0, -4.0),
+        (4.0, -2.0),
+        (-4.0, 3.0),
+        (4.0, 4.0),
+    ];
+    let obstacle_mesh = meshes.add(Cuboid::new(1.5, 2.0, 1.5));
+    let obstacle_material = materials.add(Color::srgb(0.55, 0.4, 0.3));
+
+    for (x, z) in obstacles {
+        commands.spawn((
+            Mesh3d(obstacle_mesh.clone()),
+            MeshMaterial3d(obstacle_material.clone()),
+            Transform::from_xyz(x, 1.0, z),
+            Obstacle {
+                center: Vec3::new(x, 1.0, z),
+                half_width: 0.75,
+            },
+        ));
+    }
 }
 
 // Task: jump_bounds_006; Subtasks: jump_bounds_006_01.

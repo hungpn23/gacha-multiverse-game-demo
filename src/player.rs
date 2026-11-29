@@ -8,13 +8,17 @@ use bevy::{
     window::{CursorGrabMode, CursorOptions, PrimaryWindow},
 };
 
-use crate::scene::ARENA_HALF_SIZE;
+use crate::scene::{ARENA_HALF_SIZE, Obstacle};
 
 // Task: move_004; Subtasks: move_004_02.
 // Độ nhạy: số radian xoay tương ứng với một đơn vị chuyển động chuột.
 const MOUSE_SENSITIVITY: f32 = 0.002;
 // Giới hạn góc nhìn dọc dưới ±90 độ một khoảng nhỏ để tránh lật góc nhìn.
 const PITCH_LIMIT: f32 = FRAC_PI_2 - 0.01;
+
+// Tasks: jump_bounds_006, arena_layout_007; Subtasks: jump_bounds_006_01, arena_layout_007_02.
+// Khoảng cách tối thiểu từ camera tới tường hoặc vật cản.
+const PLAYER_COLLISION_MARGIN: f32 = 0.2;
 
 // Task: jump_bounds_006; Subtasks: jump_bounds_006_02, jump_bounds_006_03.
 // Camera cao 1.5 đơn vị khi chân nhân vật đứng trên sàn ở Y = 0.
@@ -37,6 +41,7 @@ pub(crate) fn move_player(
     keyboard: Res<ButtonInput<KeyCode>>,
     time: Res<Time>,
     mut players: Query<(&mut Transform, &Player)>,
+    obstacles: Query<&Obstacle>,
 ) {
     // Đi 3 đơn vị mỗi giây, nên quãng đường mỗi lần cập nhật phụ thuộc thời gian đã trôi qua.
     let movement_speed = 3.0;
@@ -66,18 +71,69 @@ pub(crate) fn move_player(
         }
 
         // Chuẩn hóa hướng tổng hợp để đi chéo không nhanh hơn; không bấm phím thì giữ hướng bằng 0.
-        player_transform.translation += movement_direction.normalize_or_zero() * movement_distance;
+        let movement = movement_direction.normalize_or_zero() * movement_distance;
+        // Task: arena_layout_007; Subtasks: arena_layout_007_02.
+        move_around_obstacles(&mut player_transform, movement, &obstacles);
 
         // Task: jump_bounds_006; Subtasks: jump_bounds_006_01.
         keep_player_inside_arena(&mut player_transform);
     }
 }
 
+// Task: arena_layout_007; Subtasks: arena_layout_007_02.
+fn move_around_obstacles(
+    player_transform: &mut Transform,
+    movement: Vec3,
+    obstacles: &Query<&Obstacle>,
+) {
+    let current_x = player_transform.translation.x;
+    let current_z = player_transform.translation.z;
+    let mut next_x = current_x + movement.x;
+
+    // Xử lý X trước, sau đó xử lý Z để vẫn trượt được dọc theo mặt vật cản.
+    for obstacle in obstacles {
+        let blocked_half_width = obstacle.half_width + PLAYER_COLLISION_MARGIN;
+        let min_z = obstacle.center.z - blocked_half_width;
+        let max_z = obstacle.center.z + blocked_half_width;
+
+        if current_z > min_z && current_z < max_z {
+            let min_x = obstacle.center.x - blocked_half_width;
+            let max_x = obstacle.center.x + blocked_half_width;
+            next_x = stop_at_obstacle(current_x, next_x, min_x, max_x);
+        }
+    }
+
+    let mut next_z = current_z + movement.z;
+    for obstacle in obstacles {
+        let blocked_half_width = obstacle.half_width + PLAYER_COLLISION_MARGIN;
+        let min_x = obstacle.center.x - blocked_half_width;
+        let max_x = obstacle.center.x + blocked_half_width;
+
+        if next_x > min_x && next_x < max_x {
+            let min_z = obstacle.center.z - blocked_half_width;
+            let max_z = obstacle.center.z + blocked_half_width;
+            next_z = stop_at_obstacle(current_z, next_z, min_z, max_z);
+        }
+    }
+
+    player_transform.translation.x = next_x;
+    player_transform.translation.z = next_z;
+}
+
+// Task: arena_layout_007; Subtasks: arena_layout_007_02.
+fn stop_at_obstacle(current: f32, desired: f32, min: f32, max: f32) -> f32 {
+    if current <= min && desired > min {
+        return min;
+    }
+    if current >= max && desired < max {
+        return max;
+    }
+    desired
+}
+
 // Task: jump_bounds_006; Subtasks: jump_bounds_006_01.
 fn keep_player_inside_arena(player_transform: &mut Transform) {
-    // Chừa khoảng cách tới tường để camera không lọt vào bề mặt khi đi sát biên.
-    let player_wall_margin = 0.2;
-    let movement_limit = ARENA_HALF_SIZE - player_wall_margin;
+    let movement_limit = ARENA_HALF_SIZE - PLAYER_COLLISION_MARGIN;
     player_transform.translation.x = player_transform
         .translation
         .x
