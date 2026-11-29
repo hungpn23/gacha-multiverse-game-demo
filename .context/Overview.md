@@ -14,16 +14,10 @@ Lõi dự kiến gồm điều khiển nhân vật, bắn, kẻ địch, máu v�
 ## Tiến độ đã ghi nhận
 
 - Ngày 27/11/2026, ông xác nhận đã hoàn thành giai đoạn đầu của lộ trình cũ. Các bài và lần chạy được ghi nhận theo xác nhận của ông; chưa kiểm tra lại từng kết quả và không suy ra mức độ nắm từng kiến thức.
-- Ứng dụng hiện tại là ví dụ chào hỏi; các phần gameplay và bản phát hành chưa được xác nhận hoàn thành. Xem [[Codebase/Overview/Hello application|Hello application]] để biết phạm vi đối chiếu code.
+- Code hiện tại thiết lập sàn, hai khối hộp và ánh sáng; chưa có góc nhìn để quan sát cảnh. Các phần gameplay và bản phát hành chưa được xác nhận hoàn thành.
 - Dự án khai báo Bevy 0.20.1. Khai báo phiên bản trong Cargo.toml là ràng buộc phiên bản, không phải ghim chính xác; kiểm tra lại phiên bản thực tế và examples tương ứng khi sử dụng.
-- Tài liệu cũ ghi có `src/learn.rs`; khi đối chiếu ngày 28/11/2026 file này không có trong `src/`. [[Learn]] vẫn là tài liệu học hiện có.
+- Tài liệu cũ ghi có `src/learn.rs`; khi đối chiếu ngày 28/11/2026 file này không có trong `src/`. Kiến thức được sắp theo [[Maps/Rust learning map|bản đồ học Rust]].
 - Những thông tin như công cụ cài đặt và nhánh repo tham khảo có thể thay đổi; cần kiểm tra lại trước khi dựa vào chúng.
-
-## Cách làm việc
-
-Khi mắc lỗi quá lâu, tìm ví dụ phù hợp với phiên bản đang dùng, trao đổi kèm lỗi đầy đủ, hoặc chọn giải pháp đơn giản để tiếp tục. Mỗi phần việc nên có kết quả có thể kiểm tra. Không tự commit hoặc tạo tag; làm theo chỉ dẫn hiện hành của ông.
-
-Giới hạn phạm vi dự kiến: chưa đặt mục tiêu cho multiplayer, engine vật lý, shader tùy chỉnh hay hoạt ảnh phức tạp. Phần tùy chọn có thể được cân nhắc sau khi có vòng chơi cốt lõi.
 
 ## Tài nguyên
 

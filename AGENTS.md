@@ -1,3 +1,20 @@
+# Cách làm việc
+
+Khi bắt đầu một task:
+
+1. Đọc mục tiêu và điều kiện hoàn thành của task.
+2. Kiểm tra codebase để tìm hành vi hoặc cách làm tương tự; ưu tiên sửa hoặc tái sử dụng phần phù hợp đã có.
+3. Nếu codebase chưa có, tìm ví dụ tương tự trong `bevy/examples` để tham khảo cách làm hoặc ý tưởng; đối chiếu phiên bản ví dụ với phiên bản thực tế của dự án.
+4. Chỉ thực hiện một subtask trong mỗi scope. Kiểm tra kết quả, báo ông khi subtask hoàn thành hoặc nêu rõ phần chưa xác minh, rồi dừng để ông review và chỉ dẫn trước khi bắt đầu subtask tiếp theo.
+
+Chỉ ông được chỉnh sửa board và các thẻ công việc; không thay đổi trạng thái, checklist hoặc nội dung board trừ khi ông yêu cầu rõ ràng.
+
+Khi thực hiện task, thêm comment ngắn gần đoạn code liên quan, ghi ID thẻ và ID các subtask trên cùng một dòng; ngăn cách các ID bằng dấu phẩy. Với code dùng chung cho nhiều task, ghi các ID liên quan; không gán ID khi chưa xác định được. Giữ các comment giải thích logic hữu ích. Mỗi thẻ trên board cần giải thích mục đích và lý do cần thiết; việc cập nhật thẻ vẫn cần ông yêu cầu rõ ràng. Quy ước ID nằm trong `.context/Board.md`.
+
+Khi mắc lỗi quá lâu, tìm ví dụ phù hợp với phiên bản đang dùng, trao đổi kèm lỗi đầy đủ, hoặc chọn giải pháp đơn giản để tiếp tục. Mỗi phần việc nên có kết quả có thể kiểm tra. Không tự commit hoặc tạo tag; làm theo chỉ dẫn hiện hành của ông.
+
+Giới hạn phạm vi dự kiến: chưa đặt mục tiêu cho multiplayer, engine vật lý, shader tùy chỉnh hay hoạt ảnh phức tạp. Phần tùy chọn có thể được cân nhắc sau khi có vòng chơi cốt lõi.
+
 # Quy tắc theo dõi việc học Rust và Bevy
 
 Quy tắc này áp dụng trong mọi cuộc trao đổi về dự án, kể cả khi chỉ giải thích hoặc review mà không sửa code. Trước mỗi lần nhắc đến một khái niệm hoặc từ khóa Rust hay Bevy, tìm trong `.context/` và đọc phần liên quan để xác định nội dung đã có và mức độ ông đã nắm. Tìm cả cách gọi tương đương; không xem việc xuất hiện trong plan, code hay checklist là bằng chứng ông đã nắm kiến thức.
@@ -7,7 +24,7 @@ Quy tắc này áp dụng trong mọi cuộc trao đổi về dự án, kể c�
 Tạo một file Markdown riêng cho khái niệm đó trong `.context/`; mỗi file kiến thức tập trung vào một khái niệm hoặc từ khóa. File cần có:
 
 1. Định nghĩa rõ ràng; nếu thuộc Bevy, giải thích thêm tác dụng và khi nào dùng.
-2. Ít nhất ba ví dụ độc lập, đầy đủ code, có thể copy/paste vào file `.rs` và chạy. Giải thích mục đích và kết quả dự kiến của mỗi ví dụ.
+2. Ít nhất ba ví dụ độc lập, đầy đủ code, có thể copy/paste vào file `.rs` và chạy. Ưu tiên ví dụ gắn với code, thao tác hoặc logic hiện tại của game; chỉ rõ mối liên hệ và phần được giản lược. Giải thích mục đích và kết quả dự kiến của mỗi ví dụ.
 3. Với mỗi ví dụ, hướng dẫn điều kiện tiên quyết, nơi đặt file và một lệnh chạy cụ thể. Rust thuần có thể dùng `rustc`; ví dụ phụ thuộc Bevy phải có hướng dẫn Cargo và dependency/phiên bản phù hợp, không giả định `rustc` tự liên kết Bevy.
 4. Các cách sửa ví dụ để compiler báo lỗi, dự đoán và giải thích lỗi liên quan đến khái niệm. Nếu một hành vi chỉ có thể gây lỗi runtime hoặc kết quả sai chứ không gây lỗi compiler, phân biệt rõ và không khẳng định compiler sẽ bắt được lỗi đó.
 5. Các khái niệm liên quan: dùng link Obsidian tới file hoặc heading đã tồn tại, giải thích chúng liên quan thế nào và mức độ phụ thuộc. Không tạo link giả hoặc khẳng định mối quan hệ chưa được kiểm chứng.

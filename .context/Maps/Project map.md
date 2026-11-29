@@ -11,10 +11,10 @@ tags:
 
 - [[Overview]]: mục tiêu demo, tài nguyên, cấu trúc dự kiến và nhật ký tiến độ.
 - [[Board]]: công việc theo mục tiêu, checklist và trạng thái Kanban.
-- [[Learn]]: tài liệu tổng hợp đang có; các note riêng sẽ được bổ sung dần.
+- [[Maps/Rust learning map|Bản đồ học Rust]]: các note riêng được sắp theo chủ đề và thứ tự gợi ý.
 
 ## Kiến thức và codebase
 
-- [[Knowledge/Rust/Ownership|Ownership]]: note kiến thức đầu tiên, liên kết tới phần giải thích có sẵn và một ví dụ trong codebase.
-- [[Codebase/Overview/Hello application|Hello application]]: mô tả chương trình hiện tại và liên kết về kiến thức liên quan.
+- [[Knowledge/Rust/Ownership|Ownership]]: note kiến thức đầu tiên, liên kết tới các giải thích và ví dụ liên quan.
+- [[Maps/Bevy foundations|Kiến thức nền Bevy]]: tổng quan các thành phần cơ bản và liên kết tới ghi chú liên quan.
 - [[Maps/Vault guide|Vault guide]]: quy ước đặt note, metadata, tag, truy vấn và nhóm màu.

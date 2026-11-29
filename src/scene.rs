@@ -1,0 +1,118 @@
+use bevy::{
+    camera::Camera3d,
+    ecs::system::{Commands, Query, Res, ResMut},
+    prelude::{
+        Assets, Color, Component, Cuboid, Mesh, Mesh3d, MeshMaterial3d, PointLight,
+        StandardMaterial, Time, Transform,
+    },
+};
+
+use crate::player::{PLAYER_GROUND_CAMERA_HEIGHT, Player};
+
+// Task: jump_bounds_006; Subtasks: jump_bounds_006_01.
+// Sàn rộng và sâu 5 đơn vị, nên tâm sàn cách mỗi mép 2.5 đơn vị.
+pub(crate) const ARENA_HALF_SIZE: f32 = 2.5;
+
+// Task: scene_005; Subtasks: scene_005_04.
+#[derive(Component)]
+pub(crate) struct RotatingBox;
+
+// Task: scene_005; Subtasks: scene_005_01, scene_005_02, scene_005_03.
+pub(crate) fn setup_scene(
+    mut commands: Commands,
+    mut meshes: ResMut<Assets<Mesh>>,
+    mut materials: ResMut<Assets<StandardMaterial>>,
+) {
+    // Sàn có tâm ở Y = -0.1 và dày 0.2, nên mặt trên nằm ở Y = 0.
+    commands.spawn((
+        Mesh3d(meshes.add(Cuboid::new(
+            ARENA_HALF_SIZE * 2.0,
+            0.2,
+            ARENA_HALF_SIZE * 2.0,
+        ))),
+        MeshMaterial3d(materials.add(Color::srgb(0.3, 0.5, 0.3))),
+        Transform::from_xyz(0.0, -0.1, 0.0),
+    ));
+
+    // Khối màu xanh cao 1 đơn vị, đặt tâm ở Y = 0.5 để nằm trên sàn.
+    commands.spawn((
+        Mesh3d(meshes.add(Cuboid::new(1.0, 1.0, 1.0))),
+        MeshMaterial3d(materials.add(Color::srgb(0.3, 0.5, 0.9))),
+        Transform::from_xyz(-1.5, 0.5, 0.0),
+        RotatingBox,
+    ));
+
+    // Khối màu cam cao 2 đơn vị, đặt tâm ở Y = 1 để nằm trên sàn.
+    commands.spawn((
+        Mesh3d(meshes.add(Cuboid::new(1.0, 2.0, 1.0))),
+        MeshMaterial3d(materials.add(Color::srgb(0.9, 0.5, 0.3))),
+        Transform::from_xyz(1.5, 1.0, 0.0),
+    ));
+
+    // Đặt nguồn sáng phía trên để các vật trong cảnh được chiếu sáng.
+    commands.spawn((PointLight::default(), Transform::from_xyz(3.0, 8.0, 5.0)));
+
+    // Task: jump_bounds_006; Subtasks: jump_bounds_006_01.
+    spawn_arena_walls(&mut commands, &mut meshes, &mut materials);
+
+    // Tasks: move_004, scene_005, jump_bounds_006; Subtasks: move_004_01, scene_005_02, jump_bounds_006_01, jump_bounds_006_02, jump_bounds_006_03.
+    // Camera đồng thời là vị trí người chơi; bắt đầu ở trong sân, cao 1.5 đơn vị.
+    commands.spawn((
+        Camera3d::default(),
+        Transform::from_xyz(0.0, PLAYER_GROUND_CAMERA_HEIGHT, 2.0),
+        Player {
+            look_pitch: 0.0,
+            vertical_velocity: 0.0,
+        },
+    ));
+}
+
+// Task: jump_bounds_006; Subtasks: jump_bounds_006_01.
+fn spawn_arena_walls(
+    commands: &mut Commands,
+    meshes: &mut Assets<Mesh>,
+    materials: &mut Assets<StandardMaterial>,
+) {
+    let wall_thickness = 0.2;
+    let wall_height = 2.0;
+    let wall_center = ARENA_HALF_SIZE + wall_thickness / 2.0;
+    let arena_width = ARENA_HALF_SIZE * 2.0;
+    let wall_material = materials.add(Color::srgb(0.5, 0.5, 0.5));
+
+    // Mặt trong của mỗi tường trùng với mép sàn; hai tường dài phủ kín các góc.
+    let walls = [
+        (wall_thickness, arena_width, -wall_center, 0.0),
+        (wall_thickness, arena_width, wall_center, 0.0),
+        (
+            arena_width + wall_thickness * 2.0,
+            wall_thickness,
+            0.0,
+            -wall_center,
+        ),
+        (
+            arena_width + wall_thickness * 2.0,
+            wall_thickness,
+            0.0,
+            wall_center,
+        ),
+    ];
+
+    for (width, depth, x, z) in walls {
+        commands.spawn((
+            Mesh3d(meshes.add(Cuboid::new(width, wall_height, depth))),
+            MeshMaterial3d(wall_material.clone()),
+            Transform::from_xyz(x, wall_height / 2.0, z),
+        ));
+    }
+}
+
+// Task: scene_005; Subtasks: scene_005_04.
+pub(crate) fn rotate_box(
+    mut rotating_boxes: Query<(&mut Transform, &RotatingBox)>,
+    time: Res<Time>,
+) {
+    for (mut box_transform, _) in &mut rotating_boxes {
+        // Xoay 0.5 radian mỗi giây, nhân với thời gian để tốc độ không phụ thuộc số lần cập nhật.
+        box_transform.rotate_y(0.5 * time.delta_secs());
+    }
+}

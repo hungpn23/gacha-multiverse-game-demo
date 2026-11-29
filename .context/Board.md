@@ -17,6 +17,10 @@ columns:
 
 Board theo dõi công việc theo mục tiêu; thông tin dự án và nhật ký ở [[Overview]].
 
+Trước khi bắt đầu task, làm theo mục **Cách làm việc** trong `AGENTS.md` ở thư mục gốc của repo.
+
+Mỗi thẻ có thuộc tính `task_id` dạng `move_004`, gồm tên ngắn gợi nhớ nội dung và số duy nhất trên board. Mỗi subtask có ID dạng `move_004_02`, gồm ID thẻ và số riêng trong thẻ, hiển thị cùng nội dung. ID viết thường, dùng dấu gạch dưới để phân cách. Với subtask là liên kết tới thẻ khác, ID nằm trong nhãn liên kết để vẫn giữ liên kết tới thẻ con. ID không thay đổi khi di chuyển, sắp xếp hoặc đổi tên; không tái sử dụng ID đã cấp. Khi được yêu cầu tạo thẻ hoặc subtask mới, chọn số chưa được dùng trong toàn bộ board cho thẻ và trong phạm vi thẻ cho subtask.
+
 - **Open:** Việc đã ghi nhận và chưa bắt đầu. Task mới phát sinh có thể được tạo tại đây.
 - **In Progress:** Đang thực hiện hoặc sửa lỗi.
 - **Testing:** Đã hoàn tất phần thực hiện và đang chờ hoặc đang được kiểm tra theo điều kiện hoàn thành.

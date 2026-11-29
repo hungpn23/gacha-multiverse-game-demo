@@ -1,63 +1,29 @@
-use bevy::{
-    DefaultPlugins,
-    app::prelude::*,
-    ecs::{
-        component::Component,
-        query::With,
-        resource::Resource,
-        schedule::IntoScheduleConfigs,
-        system::{Commands, Query, Res, ResMut},
-    },
-    time::{Time, Timer, TimerMode},
-};
+mod cursor;
+mod player;
+mod scene;
 
-#[derive(Resource)]
-struct GreetTimer(Timer);
-
-#[derive(Component)]
-struct Person;
-
-#[derive(Component)]
-struct Name(String);
-
-fn add_people(mut commands: Commands) {
-    commands.spawn((Person, Name("Elaina Proctor".to_string())));
-    commands.spawn((Person, Name("Renzo Hume".to_string())));
-    commands.spawn((Person, Name("Zayna Nieves".to_string())));
-}
-
-fn greet_people(time: Res<Time>, mut timer: ResMut<GreetTimer>, query: Query<&Name, With<Person>>) {
-    // update our timer with the time elapsed since the last update
-    // if that caused the timer to finish, we say hello to everyone
-    if timer.0.tick(time.delta()).just_finished() {
-        for name in &query {
-            println!("hello {}!", name.0);
-        }
-    }
-}
-
-fn update_people(mut query: Query<&mut Name, With<Person>>) {
-    for mut name in &mut query {
-        if name.0 == "Elaina Proctor" {
-            name.0 = "Elaina Hume".to_string();
-            break; // We don't need to change any other names.
-        }
-    }
-}
-
-pub struct HelloPlugin;
-
-impl Plugin for HelloPlugin {
-    fn build(&self, app: &mut App) {
-        app.insert_resource(GreetTimer(Timer::from_seconds(2.0, TimerMode::Repeating)));
-        app.add_systems(Startup, add_people);
-        app.add_systems(Update, (update_people, greet_people).chain());
-    }
-}
+use bevy::prelude::IntoScheduleConfigs;
+use bevy::{DefaultPlugins, app::prelude::*};
 
 fn main() {
-    App::new()
-        .add_plugins(DefaultPlugins)
-        .add_plugins(HelloPlugin)
-        .run();
+    let mut app = App::new();
+    app.add_plugins(DefaultPlugins);
+    // Chuẩn bị cảnh một lần khi bắt đầu; sau đó cập nhật chuyển động trong lúc chạy.
+    // Task: scene_005; Subtasks: scene_005_01, scene_005_02, scene_005_03, scene_005_04.
+    app.add_systems(Startup, scene::setup_scene);
+    // Task: move_004; Subtasks: move_004_04.
+    app.add_systems(Startup, cursor::lock_cursor_at_start);
+    app.add_systems(Update, scene::rotate_box);
+    // Task: move_004; Subtasks: move_004_01, move_004_02, move_004_03.
+    app.add_systems(Update, player::move_player);
+    // Task: jump_bounds_006; Subtasks: jump_bounds_006_02, jump_bounds_006_03.
+    app.add_systems(Update, player::update_player_jump);
+    // Cập nhật trạng thái chuột trước khi dùng chuyển động chuột để xoay góc nhìn.
+    // Task: move_004; Subtasks: move_004_04.
+    app.add_systems(
+        Update,
+        cursor::update_cursor_lock.before(player::look_around),
+    );
+    app.add_systems(Update, player::look_around);
+    app.run();
 }
