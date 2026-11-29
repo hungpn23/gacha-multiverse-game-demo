@@ -28,6 +28,8 @@ fn main() {
     app.add_systems(Update, scene::rotate_objects);
     // Task: move_004; Subtasks: move_004_01, move_004_02, move_004_03.
     app.add_systems(Update, player::move_player);
+    // Task: enemy_chase_028; Subtasks: enemy_chase_028_02, enemy_chase_028_03.
+    app.add_systems(Update, enemy::chase_player.after(player::move_player));
     // Nhặt coin sau khi cập nhật vị trí nhân vật.
     // Task: collect_score_021; Subtasks: collect_score_021_02.
     app.add_systems(

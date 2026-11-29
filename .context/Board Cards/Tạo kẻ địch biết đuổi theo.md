@@ -15,7 +15,7 @@ Tạo đối thủ chủ động tiến về phía nhân vật và xuất hiện
 ## Subtasks
 
 - [x] enemy_chase_028_01 — Tạo một kẻ địch có máu. [status:: done]
-- [ ] enemy_chase_028_02 — Cho kẻ địch tìm hướng và tiến về phía nhân vật.
+- [x] enemy_chase_028_02 — Cho kẻ địch tìm hướng và tiến về phía nhân vật. [status:: done]
 - [ ] enemy_chase_028_03 — Tìm hiểu và xử lý xung đột khi truy cập dữ liệu nhân vật và kẻ địch cùng lúc.
 - [ ] enemy_chase_028_04 — Tạo thêm kẻ địch theo thời gian và giới hạn số lượng.
 - [ ] enemy_chase_028_05 — Chơi thử khi có nhiều kẻ địch.
@@ -23,3 +23,5 @@ Tạo đối thủ chủ động tiến về phía nhân vật và xuất hiện
 ## History
 - _2026-11-29 14:27:_ Moved task và subtask enemy_chase_028_01 to In Progress theo yêu cầu của ông.
 - _2026-11-29 14:30:_ Moved subtask enemy_chase_028_01 to Done theo yêu cầu của ông.
+- _2026-11-29 14:30:_ Moved subtask enemy_chase_028_02 to In Progress theo yêu cầu của ông.
+- _2026-11-29 14:34:_ Moved subtask enemy_chase_028_02 to Done theo yêu cầu của ông.
