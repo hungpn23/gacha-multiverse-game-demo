@@ -7,15 +7,16 @@ use bevy::{
     },
 };
 
+use crate::coin::Coin;
 use crate::player::{PLAYER_GROUND_CAMERA_HEIGHT, Player};
 
 // Tasks: jump_bounds_006, arena_layout_007; Subtasks: jump_bounds_006_01, arena_layout_007_01.
 // Sàn rộng và sâu 14 đơn vị, nên tâm sàn cách mỗi mép 7 đơn vị.
 pub(crate) const ARENA_HALF_SIZE: f32 = 7.0;
 
-// Task: scene_005; Subtasks: scene_005_04.
+// Tasks: scene_005, collect_score_021; Subtasks: scene_005_04, collect_score_021_01.
 #[derive(Component)]
-pub(crate) struct RotatingBox;
+pub(crate) struct RotatingObject;
 
 // Task: arena_layout_007; Subtasks: arena_layout_007_02.
 // Phạm vi trên mặt sàn được giữ cố định cùng vị trí của khối.
@@ -48,7 +49,7 @@ pub(crate) fn setup_scene(
         Mesh3d(meshes.add(Cuboid::new(1.0, 1.0, 1.0))),
         MeshMaterial3d(materials.add(Color::srgb(0.3, 0.5, 0.9))),
         Transform::from_xyz(-1.5, 0.5, 0.0),
-        RotatingBox,
+        RotatingObject,
         // Hình vuông bao ngoài khối xoay ở mọi góc; có một khoảng hở nhỏ tại một số góc.
         Obstacle {
             center: Vec3::new(-1.5, 0.5, 0.0),
@@ -71,6 +72,9 @@ pub(crate) fn setup_scene(
     // Task: arena_layout_007; Subtasks: arena_layout_007_01.
     spawn_arena_obstacles(&mut commands, &mut meshes, &mut materials);
 
+    // Task: collect_score_021; Subtasks: collect_score_021_01.
+    spawn_coins(&mut commands, &mut meshes, &mut materials);
+
     // Đặt nguồn sáng phía trên để các vật trong cảnh được chiếu sáng.
     commands.spawn((PointLight::default(), Transform::from_xyz(3.0, 8.0, 5.0)));
 
@@ -87,6 +91,34 @@ pub(crate) fn setup_scene(
             vertical_velocity: 0.0,
         },
     ));
+}
+
+// Task: collect_score_021; Subtasks: collect_score_021_01.
+fn spawn_coins(
+    commands: &mut Commands,
+    meshes: &mut Assets<Mesh>,
+    materials: &mut Assets<StandardMaterial>,
+) {
+    // Các vị trí nằm trên lối đi, cách vật cản và điểm xuất phát của nhân vật.
+    let coin_positions = [
+        (-5.0, 0.0),
+        (-2.5, -5.0),
+        (2.5, -5.0),
+        (5.0, 1.0),
+        (0.0, 4.5),
+    ];
+    let coin_mesh = meshes.add(Cuboid::new(0.5, 0.5, 0.12));
+    let coin_material = materials.add(Color::srgb(1.0, 0.8, 0.0));
+
+    for (x, z) in coin_positions {
+        commands.spawn((
+            Mesh3d(coin_mesh.clone()),
+            MeshMaterial3d(coin_material.clone()),
+            Transform::from_xyz(x, 1.0, z),
+            Coin,
+            RotatingObject,
+        ));
+    }
 }
 
 // Task: arena_layout_007; Subtasks: arena_layout_007_01.
@@ -158,13 +190,13 @@ fn spawn_arena_walls(
     }
 }
 
-// Task: scene_005; Subtasks: scene_005_04.
-pub(crate) fn rotate_box(
-    mut rotating_boxes: Query<(&mut Transform, &RotatingBox)>,
+// Tasks: scene_005, collect_score_021; Subtasks: scene_005_04, collect_score_021_01.
+pub(crate) fn rotate_objects(
+    mut rotating_objects: Query<(&mut Transform, &RotatingObject)>,
     time: Res<Time>,
 ) {
-    for (mut box_transform, _) in &mut rotating_boxes {
+    for (mut object_transform, _) in &mut rotating_objects {
         // Xoay 0.5 radian mỗi giây, nhân với thời gian để tốc độ không phụ thuộc số lần cập nhật.
-        box_transform.rotate_y(0.5 * time.delta_secs());
+        object_transform.rotate_y(0.5 * time.delta_secs());
     }
 }

@@ -25,6 +25,7 @@ Các khái niệm dưới đây là phần tổng quan để bắt đầu đọc
 - Hướng di chuyển: [[Knowledge/Bevy/Vec3|Vec3]] và [[Knowledge/Bevy/normalize_or_zero|normalize_or_zero]].
 - Thứ tự xử lý chuột và góc nhìn: [[Knowledge/Bevy/before|before]] và [[Knowledge/Bevy/IntoScheduleConfigs|IntoScheduleConfigs]].
 - Màu trong cảnh và giá trị mặc định: [[Knowledge/Bevy/Color|Color]] và [[Knowledge/Rust/Default|Default]].
+- Nhặt coin và xóa đối tượng: [[Knowledge/Bevy/despawn|despawn]], kết hợp [[Knowledge/Bevy/Commands|Commands]] và [[Knowledge/Bevy/ResMut|ResMut]].
 
 ## Liên hệ
 
