@@ -1,5 +1,6 @@
 mod coin;
 mod cursor;
+mod enemy;
 mod player;
 mod scene;
 mod ui;
@@ -17,6 +18,8 @@ fn main() {
     // Chuẩn bị cảnh một lần khi bắt đầu; sau đó cập nhật chuyển động trong lúc chạy.
     // Task: scene_005; Subtasks: scene_005_01, scene_005_02, scene_005_03, scene_005_04.
     app.add_systems(Startup, scene::setup_scene);
+    // Task: enemy_chase_028; Subtasks: enemy_chase_028_01.
+    app.add_systems(Startup, enemy::spawn_enemy);
     // Task: collect_score_021; Subtasks: collect_score_021_04.
     app.add_systems(Startup, ui::setup_hud);
     // Task: move_004; Subtasks: move_004_04.
