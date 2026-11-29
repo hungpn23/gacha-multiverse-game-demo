@@ -1,6 +1,6 @@
 use bevy::prelude::{
     Assets, Color, Commands, Component, Cuboid, Mesh, Mesh3d, MeshMaterial3d, Query, Res, ResMut,
-    Single, StandardMaterial, Time, Transform, Vec3, With, Without,
+    Resource, Single, StandardMaterial, Time, Timer, TimerMode, Transform, Vec3, With, Without,
 };
 
 use crate::player::Player;
@@ -11,11 +11,57 @@ pub(crate) struct Enemy {
     pub(crate) health: u32,
 }
 
-// Task: enemy_chase_028; Subtasks: enemy_chase_028_01.
-pub(crate) fn spawn_enemy(
+// Task: enemy_chase_028; Subtasks: enemy_chase_028_04.
+const ENEMY_SPAWN_INTERVAL_SECONDS: f32 = 5.0;
+const MAX_ENEMIES: usize = 5;
+
+// Task: enemy_chase_028; Subtasks: enemy_chase_028_04.
+#[derive(Resource)]
+pub(crate) struct EnemySpawnTimer(Timer);
+
+// Task: enemy_chase_028; Subtasks: enemy_chase_028_01, enemy_chase_028_04.
+pub(crate) fn setup_enemy_spawning(
     mut commands: Commands,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
+) {
+    // Bắt đầu với một kẻ địch, sau đó đồng hồ tạo thêm theo chu kỳ.
+    let timer = Timer::from_seconds(ENEMY_SPAWN_INTERVAL_SECONDS, TimerMode::Repeating);
+    commands.insert_resource(EnemySpawnTimer(timer));
+    spawn_enemy(&mut commands, &mut meshes, &mut materials);
+}
+
+// Task: enemy_chase_028; Subtasks: enemy_chase_028_04.
+pub(crate) fn spawn_enemies_over_time(
+    mut commands: Commands,
+    mut meshes: ResMut<Assets<Mesh>>,
+    mut materials: ResMut<Assets<StandardMaterial>>,
+    mut spawn_timer: ResMut<EnemySpawnTimer>,
+    time: Res<Time>,
+    enemies: Query<&Enemy>,
+) {
+    spawn_timer.0.tick(time.delta());
+    if !spawn_timer.0.just_finished() {
+        return;
+    }
+
+    let mut enemy_count = 0;
+    for _ in &enemies {
+        enemy_count += 1;
+    }
+
+    // Khi đã đủ số lượng, bỏ qua lượt này và kiểm tra lại ở chu kỳ sau.
+    if enemy_count >= MAX_ENEMIES {
+        return;
+    }
+    spawn_enemy(&mut commands, &mut meshes, &mut materials);
+}
+
+// Task: enemy_chase_028; Subtasks: enemy_chase_028_01, enemy_chase_028_04.
+fn spawn_enemy(
+    commands: &mut Commands,
+    meshes: &mut Assets<Mesh>,
+    materials: &mut Assets<StandardMaterial>,
 ) {
     let enemy = Enemy { health: 3 };
     println!("Kẻ địch xuất hiện với {} máu", enemy.health);
@@ -35,7 +81,7 @@ pub(crate) fn chase_player(
     mut enemies: Query<(&mut Transform, &Enemy)>,
     time: Res<Time>,
 ) {
-    // Without<Enemy> đảm bảo vị trí nhân vật không trùng vị trí kẻ địch đang được sửa.
+    // Without<Enemy> loại kẻ địch khỏi tập entity đọc, tránh xung đột khi sửa Transform.
     let enemy_speed = 1.5;
     let movement_distance = enemy_speed * time.delta_secs();
 

@@ -28,6 +28,7 @@ Các khái niệm dưới đây là phần tổng quan để bắt đầu đọc
 - Màu trong cảnh và giá trị mặc định: [[Knowledge/Bevy/Color|Color]] và [[Knowledge/Rust/Default|Default]].
 - Nhặt coin và xóa đối tượng: [[Knowledge/Bevy/despawn|despawn]], kết hợp [[Knowledge/Bevy/Commands|Commands]] và [[Knowledge/Bevy/ResMut|ResMut]].
 - Thông báo coin được nhặt: [[Knowledge/Bevy/Message|Message]], [[Knowledge/Bevy/MessageWriter|MessageWriter]], [[Knowledge/Bevy/MessageReader|MessageReader]] và [[Knowledge/Bevy/add_message|add_message]].
+- Tạo kẻ địch theo chu kỳ: [[Knowledge/Bevy/Timer|Timer]] và [[Knowledge/Bevy/TimerMode|TimerMode]], với [[Knowledge/Rust/Duration|Duration]] cho khoảng thời gian mỗi lượt.
 - Điểm và tâm ngắm: [[Knowledge/Bevy/Text|Text]], [[Knowledge/Bevy/Node|Node]], [[Knowledge/Bevy/Val|Val]], [[Knowledge/Bevy/PositionType|PositionType]], [[Knowledge/Bevy/UiRect|UiRect]] và [[Knowledge/Bevy/BackgroundColor|BackgroundColor]].
 
 ## Liên hệ

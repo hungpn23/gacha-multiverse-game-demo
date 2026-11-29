@@ -105,7 +105,11 @@ fn main() {
 
 Chạy: `cargo run --manifest-path tmp/without-learning/Cargo.toml`.
 
-**Thử lỗi compiler:** bỏ `mut` khỏi `enemies`; không thể duyệt query cần quyền sửa. Nếu chỉ bỏ `Without<Enemy>`, code có thể biên dịch nhưng Bevy phát hiện hai tham số có thể cùng truy cập `Position` theo cách xung đột khi khởi tạo system: đây là lỗi lúc chạy, không phải lỗi compiler.
+**Thử lỗi compiler:** bỏ `mut` khỏi `enemies`; không thể duyệt query cần quyền sửa. Nếu chỉ bỏ `Without<Enemy>`, code vẫn biên dịch nhưng Bevy phát hiện hai tham số có thể cùng truy cập `Position` theo cách xung đột khi khởi tạo system: đây là lỗi lúc chạy, không phải lỗi compiler.
+
+Đã thử bỏ `Without<Enemy>` khỏi ví dụ này với Bevy 0.20.1: chương trình biên dịch, sau đó dừng với `error[B0001]` khi chạy. Thêm lại bộ lọc thì chạy được và in `Kẻ địch ở: 5`. Phép thử này dùng ví dụ giản lược, không thay đổi code game.
+
+Trong `src/enemy.rs`, `Without<Enemy>` loại entity kẻ địch khỏi tập được đọc như nhân vật; query còn lại chỉ sửa entity có `Enemy`. Điều này nói về **entity được truy cập**, không cấm nhân vật và kẻ địch đứng cùng một tọa độ.
 
 ## Ví dụ 3 — Entity có cả hai dấu bị loại
 
@@ -152,4 +156,4 @@ Chạy: `cargo run --manifest-path tmp/without-learning/Cargo.toml`.
 2. Vì sao `With<Player>` một mình không chứng minh tập nhân vật tách khỏi tập kẻ địch?
 3. Bỏ `Without` trong ví dụ 2 gây lỗi ở bước biên dịch hay khi chạy ứng dụng?
 
-Đã biên dịch và chạy ba ví dụ với Bevy 0.20.1, kết quả đúng như dự kiến. Chưa chạy các biến thể gây lỗi; các ví dụ không kiểm tra đồ họa.
+Đã biên dịch và chạy ba ví dụ với Bevy 0.20.1, kết quả đúng như dự kiến; đã chạy biến thể gây lỗi runtime ở ví dụ 2. Chưa chạy các biến thể gây lỗi compiler; các ví dụ không kiểm tra đồ họa.
