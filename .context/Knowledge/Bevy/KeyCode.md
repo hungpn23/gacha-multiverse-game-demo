@@ -25,9 +25,9 @@ edition = "2024"
 bevy = { version = "=0.20.1", features = ["dynamic_linking"] }
 ```
 
-Mỗi ví dụ độc lập: chép toàn bộ vào `tmp/keycode-learning/src/main.rs`, rồi chạy lệnh dưới ví dụ. Các ví dụ không mở cửa sổ; Cargo có thể cần tải dependency.
+Ví dụ độc lập: chép toàn bộ vào `tmp/keycode-learning/src/main.rs`, rồi chạy lệnh dưới ví dụ. Ví dụ không mở cửa sổ; Cargo có thể cần tải dependency.
 
-## Ví dụ 1 — Phân biệt hai phím
+## Ví dụ — Phân biệt hai phím
 
 ```rust
 use bevy::prelude::*;
@@ -42,44 +42,8 @@ Chạy: `cargo run --manifest-path tmp/keycode-learning/Cargo.toml`. Kết quả
 
 **Thử lỗi compiler:** thay `KeyCode::KeyW` bằng `KeyCode::MissingKey`; tên mã phím đó không tồn tại.
 
-## Ví dụ 2 — Kiểm tra một phím khác
-
-```rust
-use bevy::prelude::*;
-
-fn main() {
-    let forward = KeyCode::KeyW;
-    println!("{}", forward == KeyCode::KeyS);
-}
-```
-
-Chạy: `cargo run --manifest-path tmp/keycode-learning/Cargo.toml`. Kết quả dự kiến: `false` vì hai mã khác nhau.
-
-**Thử lỗi compiler:** so sánh `forward` với `"W"`; chuỗi không phải `KeyCode`.
-
-## Ví dụ 3 — Mã phím khoảng trắng
-
-```rust
-use bevy::prelude::*;
-
-fn main() {
-    let mut keys = ButtonInput::<KeyCode>::default();
-    keys.press(KeyCode::Space);
-    println!("{}", keys.pressed(KeyCode::Space));
-}
-```
-
-Chạy: `cargo run --manifest-path tmp/keycode-learning/Cargo.toml`. Kết quả dự kiến: `true`. Kiểm tra nhầm mã hợp lệ vẫn biên dịch nhưng có thể tạo điều khiển sai lúc chạy.
-
-**Thử lỗi compiler:** thay `KeyCode::Space` bằng `"Space"` trong `press`; kiểu chuỗi không phù hợp.
-
 ## Kiểm tra và liên hệ
 
-Chưa chạy riêng các ví dụ hoặc lệnh trên; các mã phím được đối chiếu với Bevy 0.20.1.
+Chưa chạy riêng ví dụ hoặc lệnh trên; các mã phím được đối chiếu với Bevy 0.20.1.
 
 - [[Knowledge/Bevy/ButtonInput|ButtonInput]]: lưu trạng thái nhấn và nhả theo từng mã phím.
-
-## Tự kiểm tra
-
-1. `KeyCode::KeyW` biểu diễn phím vật lý hay ký tự văn bản được nhập?
-2. Sửa ví dụ 3 để kiểm tra một phím khác, rồi dự đoán và chạy kết quả.

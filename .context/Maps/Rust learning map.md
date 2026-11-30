@@ -5,7 +5,9 @@ tags:
 ---
 # Bản đồ học Rust
 
-Các note được chuyển từ tài liệu tổng hợp; mỗi note có định nghĩa, ba ví dụ độc lập, cách thử lỗi và bài tự kiểm tra. `mastery` để trống khi chưa được ông đánh giá. Có thể học theo thứ tự nhóm dưới đây; mỗi note liên kết các khái niệm liên quan.
+Các note được chuyển từ tài liệu tổng hợp; mỗi note có định nghĩa, một ví dụ độc lập và cách thử lỗi. `mastery` để trống khi chưa được ông đánh giá. Có thể học theo thứ tự nhóm dưới đây; mỗi note liên kết các khái niệm liên quan.
+
+Ngày 27/11/2026, ông xác nhận đã hoàn thành giai đoạn làm quen ban đầu. Mốc này không thay thế đánh giá mức độ nắm từng kiến thức.
 
 Các tên như `let`, `mut`, `fn`, `&str`, `pub`, `::`, `self` và `Self` được ghi kèm trong từng mục để dễ tìm.
 
@@ -13,7 +15,7 @@ Các tên như `let`, `mut`, `fn`, `&str`, `pub`, `::`, `self` và `Self` đư�
 
 Mỗi ví dụ Rust thuần trong các note là một chương trình độc lập. Từ thư mục gốc dự án, tạo `tmp/` nếu cần bằng `mkdir -p tmp`, rồi copy toàn bộ ví dụ vào `tmp/rust-knowledge.rs` rồi chạy lệnh ngay dưới ví dụ: `rustc` biên dịch source, `--edition 2024` chọn edition, `-o` đặt tên file thực thi và `&&` chỉ chạy file đó nếu biên dịch thành công. Các ví dụ này dùng thư viện chuẩn và không cần sửa code dự án.
 
-`rustc` không tự tải hoặc liên kết các dependency của Cargo. Khi học ví dụ phụ thuộc thư viện ngoài, làm theo hướng dẫn Cargo trong note tương ứng. Chạy ứng dụng dự án bằng `cargo run` từ thư mục gốc; việc đặt một file `.rs` cạnh `main.rs` không tự biến file đó thành một chương trình Cargo có thể chạy.
+`rustc` không tự tải hoặc liên kết các dependency của Cargo. Khi học ví dụ phụ thuộc thư viện ngoài, làm theo hướng dẫn Cargo trong note tương ứng. Việc đặt một file `.rs` cạnh `main.rs` không tự biến file đó thành một chương trình Cargo có thể chạy.
 
 ## Bắt đầu và type
 
@@ -92,4 +94,4 @@ Mỗi ví dụ Rust thuần trong các note là một chương trình độc l�
 ## Áp dụng vào codebase
 
 - [[Maps/Bevy foundations|Kiến thức nền Bevy]]: tổng quan các thành phần cơ bản dùng khi đọc code dự án.
-- [[Maps/Project map|Project map]] liên kết mục tiêu, board và các note của dự án.
+- [[Maps/Project map|Project map]] liên kết tổng quan và các note của dự án.

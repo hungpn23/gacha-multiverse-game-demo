@@ -11,7 +11,7 @@ tags:
 - `Codebase/Overview/`, `Codebase/Features/`, `Codebase/Decisions/`: tổng quan, tính năng/luồng và quyết định đã được kiểm chứng.
 - `Maps/`: mục lục và hướng dẫn. Điểm bắt đầu: [[Maps/Project map|Project map]].
 - `Templates/`: mẫu note dùng khi cần; không coi mẫu là kiến thức đã học.
-- `Overview.md`: tổng quan, tài nguyên và nhật ký. `Board.md` và `Board Cards/`: board Folia cùng các thẻ công việc. `Maps/Rust learning map.md`: mục lục học theo chủ đề. Khi tách kiến thức, giữ nội dung hữu ích và liên kết note có quan hệ thực tế.
+- `Overview.md`: tổng quan dự án. `Maps/Rust learning map.md`: mục lục học theo chủ đề. Khi tách kiến thức, giữ nội dung hữu ích và liên kết note có quan hệ thực tế.
 
 Chỉ tạo file khi có nội dung thực tế. Một số thư mục có thể chưa hiện trong Git cho đến khi có file. Mỗi note codebase ghi nguồn là đường dẫn tính từ root repo, ngày đã đối chiếu và giới hạn xác minh. Code ở ngoài vault, nên đường dẫn nguồn dùng để tìm file; graph chủ yếu thể hiện quan hệ giữa các note trong vault.
 

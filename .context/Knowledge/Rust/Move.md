@@ -19,9 +19,9 @@ Trong ví dụ với String, gán cho binding mới chuyển trách nhiệm qu�
 
 ## Điều kiện chạy
 
-Cần `rustc` hỗ trợ edition 2024. Từ thư mục gốc dự án, tạo thư mục `tmp/` nếu chưa có bằng `mkdir -p tmp`. Với từng ví dụ, copy toàn bộ code vào `tmp/rust-knowledge.rs`, sau đó chạy lệnh của ví dụ. Các ví dụ độc lập, chỉ dùng thư viện chuẩn; `&&` giúp chương trình chỉ chạy nếu biên dịch thành công.
+Cần `rustc` hỗ trợ edition 2024. Từ thư mục gốc dự án, tạo thư mục `tmp/` nếu chưa có bằng `mkdir -p tmp`. Với ví dụ, copy toàn bộ code vào `tmp/rust-knowledge.rs`, sau đó chạy lệnh của ví dụ. Ví dụ độc lập, chỉ dùng thư viện chuẩn; `&&` giúp chương trình chỉ chạy nếu biên dịch thành công.
 
-## Ví dụ 1 — Chuyển binding
+## Ví dụ — Chuyển binding
 
 ```rust
 fn main() {
@@ -37,49 +37,8 @@ Kết quả dự kiến: `arena`.
 
 **Thử lỗi:** thay `println!("{second}");` bằng `println!("{first}");`. first đã chuyển ownership sang second.
 
-## Ví dụ 2 — Chuyển vào hàm
-
-```rust
-fn main() {
-    fn show(name: String) {
-        println!("{name}");
-    }
-    let name = String::from("Co");
-    show(name);
-}
-```
-
-Chạy: `rustc --edition 2024 tmp/rust-knowledge.rs -o tmp/rust-knowledge && ./tmp/rust-knowledge`.
-
-Kết quả dự kiến: `Co`.
-
-**Thử lỗi:** thay `show(name);` bằng `show(name); println!("{name}");`. name đã chuyển vào hàm.
-
-## Ví dụ 3 — Trả về
-
-```rust
-fn main() {
-    fn create() -> String {
-        String::from("ready")
-    }
-    let name = create();
-    println!("{name}");
-}
-```
-
-Chạy: `rustc --edition 2024 tmp/rust-knowledge.rs -o tmp/rust-knowledge && ./tmp/rust-knowledge`.
-
-Kết quả dự kiến: `ready`.
-
-**Thử lỗi:** thay `fn create() -> String {` bằng `fn create() -> i32 {`. Giá trị trả về String không khớp i32.
-
 ## Liên hệ
 
 - [[Knowledge/Rust/Ownership|Ownership]]: giải thích trách nhiệm quản lý giá trị; giúp hiểu cách dùng trong Move. Có thể đọc khi gặp phần liên quan.
 - [[Knowledge/Rust/Copy|Copy]]: giải thích sao chép ngầm của type phù hợp; giúp hiểu cách dùng trong Move. Có thể đọc khi gặp phần liên quan.
 - [[Knowledge/Rust/Clone|Clone]]: giải thích tạo bản sao tường minh; giúp hiểu cách dùng trong Move. Có thể đọc khi gặp phần liên quan.
-
-## Tự kiểm tra
-
-1. Khi nào binding cũ không còn dùng được?
-2. Vì sao truyền i32 thường không làm mất hiệu lực binding cũ?

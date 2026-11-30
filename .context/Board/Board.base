@@ -1,0 +1,16 @@
+filters:
+  and:
+    - file.inFolder("Board")
+    - file.ext == "md"
+views:
+  - type: kanban
+    name: Kanban
+    groupBy:
+      property: status
+      direction: ASC
+    groupOrder:
+      - To Do
+      - In Progress
+      - Done
+    order:
+      - file.name

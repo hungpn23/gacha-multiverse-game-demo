@@ -5,7 +5,7 @@ tags:
 ---
 # Kiến thức nền Bevy
 
-Các khái niệm dưới đây là phần tổng quan để bắt đầu đọc code của dự án. Việc có ghi chú không thể hiện mức độ ông đã nắm kiến thức.
+Các khái niệm dưới đây là phần tổng quan để bắt đầu đọc code. Việc có ghi chú không thể hiện mức độ ông đã nắm kiến thức.
 
 - **App**: đối tượng quản lý ứng dụng, gồm world, schedule và cấu hình plugin.
 - **World**: nơi quản lý entity, component và resource.
@@ -18,7 +18,7 @@ Các khái niệm dưới đây là phần tổng quan để bắt đầu đọc
 
 Đây là giải thích đủ dùng để bắt đầu đọc code, không phải toàn bộ kiến trúc của thư viện.
 
-## Kiến thức dùng trong game hiện tại
+## Các chủ đề đã ghi chú
 
 - Điều khiển chuột và cửa sổ: [[Knowledge/Bevy/CursorOptions|CursorOptions]], [[Knowledge/Bevy/CursorGrabMode|CursorGrabMode]], [[Knowledge/Bevy/MouseButton|MouseButton]], [[Knowledge/Bevy/Window|Window]] và [[Knowledge/Bevy/PrimaryWindow|PrimaryWindow]].
 - Chọn dữ liệu cửa sổ chính: [[Knowledge/Bevy/Single|Single]] và [[Knowledge/Bevy/With|With]].
@@ -30,6 +30,7 @@ Các khái niệm dưới đây là phần tổng quan để bắt đầu đọc
 - Thông báo coin được nhặt: [[Knowledge/Bevy/Message|Message]], [[Knowledge/Bevy/MessageWriter|MessageWriter]], [[Knowledge/Bevy/MessageReader|MessageReader]] và [[Knowledge/Bevy/add_message|add_message]].
 - Tạo kẻ địch theo chu kỳ: [[Knowledge/Bevy/Timer|Timer]] và [[Knowledge/Bevy/TimerMode|TimerMode]], với [[Knowledge/Rust/Duration|Duration]] cho khoảng thời gian mỗi lượt.
 - Điểm và tâm ngắm: [[Knowledge/Bevy/Text|Text]], [[Knowledge/Bevy/Node|Node]], [[Knowledge/Bevy/Val|Val]], [[Knowledge/Bevy/PositionType|PositionType]], [[Knowledge/Bevy/UiRect|UiRect]] và [[Knowledge/Bevy/BackgroundColor|BackgroundColor]].
+- Nút bắt đầu trong menu: [[Knowledge/Bevy/Button|Button]], kết hợp bố cục và chữ giao diện.
 - Đường bắn: [[Knowledge/Game-Development/Ray casting|đường bắn bằng tia]], [[Knowledge/Bevy/Ray3d|Ray3d]], [[Knowledge/Bevy/Dir3|Dir3]], [[Knowledge/Bevy/MeshRayCast|MeshRayCast]], [[Knowledge/Bevy/MeshRayCastSettings|MeshRayCastSettings]], [[Knowledge/Bevy/RayMeshHit|RayMeshHit]], [[Knowledge/Bevy/RayCastVisibility|RayCastVisibility]] và [[Knowledge/Bevy/RayCastBackfaces|RayCastBackfaces]].
 - Dữ liệu hỗ trợ kiểm tra tia: [[Knowledge/Bevy/Aabb|Aabb]], [[Knowledge/Bevy/GlobalTransform|GlobalTransform]] và [[Knowledge/Bevy/Visibility|Visibility]].
 

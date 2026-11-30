@@ -22,22 +22,12 @@ tags:
 
 ## Định nghĩa và tác dụng
 
-## Ví dụ độc lập 1
+Định nghĩa khái niệm; khi cần phân biệt các hàm liên quan, so sánh ngay tại đây.
 
-Điều kiện, file, code, một lệnh chạy, kết quả dự kiến và cách thử gây lỗi compiler.
-
-## Ví dụ độc lập 2
-
-Điều kiện, file, code, một lệnh chạy, kết quả dự kiến và cách thử gây lỗi compiler.
-
-## Ví dụ độc lập 3
+## Ví dụ độc lập
 
 Điều kiện, file, code, một lệnh chạy, kết quả dự kiến và cách thử gây lỗi compiler.
 
 ## Liên hệ
 
 Liên kết đến note hoặc heading tồn tại và giải thích mối quan hệ.
-
-## Tự kiểm tra
-
-Câu hỏi hoặc bài tập thực hành để tự đánh giá mức độ hiểu.

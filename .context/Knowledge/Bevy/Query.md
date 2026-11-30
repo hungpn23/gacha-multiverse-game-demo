@@ -25,9 +25,9 @@ edition = "2024"
 bevy = { version = "=0.20.1", features = ["dynamic_linking"] }
 ```
 
-Với từng ví dụ, chép code vào `tmp/query-learning/src/main.rs`, chạy lệnh ngay dưới ví dụ. Ví dụ độc lập và không mở cửa sổ; Cargo có thể cần tải dependency.
+Với ví dụ, chép code vào `tmp/query-learning/src/main.rs`, chạy lệnh ngay dưới ví dụ. Ví dụ độc lập và không mở cửa sổ; Cargo có thể cần tải dependency.
 
-## Ví dụ 1 — Đọc component
+## Ví dụ — Đọc component
 
 ```rust
 use bevy::prelude::*;
@@ -52,71 +52,9 @@ Chạy: `cargo run --manifest-path tmp/query-learning/Cargo.toml`. Kết quả: 
 
 **Thử lỗi compiler:** bỏ `#[derive(Component)]`; `Health` không đáp ứng yêu cầu component.
 
-## Ví dụ 2 — Sửa component
-
-```rust
-use bevy::prelude::*;
-
-#[derive(Component)]
-struct Health(i32);
-
-fn heal(mut query: Query<&mut Health>) {
-    for mut health in &mut query { health.0 += 1; }
-}
-
-fn main() {
-    let mut app = App::new();
-    let world = app.world_mut();
-    let entity = world.spawn(Health(10));
-    let entity = entity.id();
-    app.add_systems(Update, heal);
-    app.update();
-    let world = app.world();
-    let Some(health) = world.get::<Health>(entity) else { return };
-    println!("{}", health.0);
-}
-```
-
-Chạy: `cargo run --manifest-path tmp/query-learning/Cargo.toml`. Kết quả: `11`.
-
-**Thử lỗi compiler:** đổi `Query<&mut Health>` thành `Query<&Health>`; dữ liệu chỉ đọc không thể tăng `health.0`.
-
-## Ví dụ 3 — Chọn đối tượng có đủ hai component
-
-```rust
-use bevy::prelude::*;
-
-#[derive(Component)]
-struct Health(i32);
-#[derive(Component)]
-struct Player;
-
-fn show(query: Query<(&Health, &Player)>) {
-    for (health, _) in &query { println!("{}", health.0); }
-}
-
-fn main() {
-    let mut app = App::new();
-    let world = app.world_mut();
-    world.spawn((Health(10), Player));
-    world.spawn(Health(99));
-    app.add_systems(Update, show);
-    app.update();
-}
-```
-
-Chạy: `cargo run --manifest-path tmp/query-learning/Cargo.toml`. Kết quả: chỉ in `10`, vì đối tượng thứ hai thiếu `Player`.
-
-**Thử lỗi compiler:** bỏ `#[derive(Component)]` khỏi `Player`; `Player` không phải component hợp lệ.
-
 ## Kiểm tra và liên hệ
 
-Chưa chạy riêng các ví dụ hoặc kiểm tra lệnh với đường dẫn ở trên. API được đối chiếu với Bevy 0.20.1; các ví dụ không kiểm tra đồ họa.
+Chưa chạy riêng ví dụ hoặc kiểm tra lệnh với đường dẫn ở trên. API được đối chiếu với Bevy 0.20.1; ví dụ không kiểm tra đồ họa.
 
 - [[Maps/Bevy foundations|Kiến thức nền Bevy]]: giới thiệu entity, component và system; nên đọc để hiểu dữ liệu được chọn.
 - [[Knowledge/Bevy/Transform|Transform]]: query có thể truy cập dữ liệu vị trí và hướng của các đối tượng phù hợp.
-
-## Tự kiểm tra
-
-1. Query ví dụ 3 chọn những đối tượng có các component nào?
-2. Khi nào cần quyền sửa thay vì chỉ đọc dữ liệu?

@@ -10,7 +10,7 @@ tags:
 
 **Mức độ:** Chưa đánh giá.
 
-`BackgroundColor` đặt màu nền cho một `Node`; nó không đổi màu chữ. Game dùng nền trắng để vẽ hai hình chữ nhật nhỏ tạo thành tâm ngắm. Một component màu riêng không đảm bảo phần tử được vẽ nếu thiếu điều kiện hiển thị.
+`BackgroundColor` đặt màu nền cho một `Node`; nó không đổi màu chữ. Có thể dùng nền trắng để vẽ hai hình chữ nhật nhỏ tạo thành tâm ngắm. Một component màu riêng không đảm bảo phần tử được vẽ nếu thiếu điều kiện hiển thị.
 
 ## Chuẩn bị
 
@@ -32,9 +32,9 @@ opt-level = 1
 opt-level = 3
 ```
 
-Mỗi ví dụ độc lập: chép code vào `tmp/ui-learning/src/main.rs`, rồi chạy `cargo run --manifest-path tmp/ui-learning/Cargo.toml` từ root repo. Có thể cần tải dependency. Ví dụ mô phỏng dữ liệu HUD, chỉ in kết quả và không mở cửa sổ.
+Ví dụ độc lập: chép code vào `tmp/ui-learning/src/main.rs`, rồi chạy `cargo run --manifest-path tmp/ui-learning/Cargo.toml` từ root repo. Có thể cần tải dependency. Ví dụ mô phỏng dữ liệu HUD, chỉ in kết quả và không mở cửa sổ.
 
-## Ví dụ 1 — Chữ điểm ở góc trên
+## Ví dụ — Chữ điểm ở góc trên
 
 Mô phỏng nhãn điểm đặt cách mép trên và trái 20 pixel. Kết quả dự kiến: `Score: 0; top=Px(20.0); left=Px(20.0); white=true`.
 
@@ -59,78 +59,6 @@ Chạy: `cargo run --manifest-path tmp/ui-learning/Cargo.toml`.
 
 **Thử lỗi compiler:** Thay `BackgroundColor(Color::WHITE)` bằng `BackgroundColor(1.0)`; constructor cần `Color`. Nếu nhập sai vị trí hoặc kích thước nhưng vẫn dùng đúng kiểu, code có thể biên dịch nhưng bố cục sai; đó là kết quả hiển thị sai chứ không phải lỗi compiler.
 
-## Ví dụ 2 — Nét tâm ngắm tại giữa màn hình
-
-Mô phỏng một nét ngang rộng 16 pixel, neo tại 50% và lùi trái 8 pixel. Kết quả dự kiến: `width=Px(16.0); left=Percent(50.0); margin=Px(-8.0); white=true`.
-
-```rust
-use bevy::prelude::*;
-
-fn main() {
-    let text = Text::new("+");
-    let layout = Node {
-        position_type: PositionType::Absolute,
-        left: Val::Percent(50.0),
-        top: Val::Percent(50.0),
-        width: Val::Px(16.0),
-        height: Val::Px(2.0),
-        margin: UiRect { left: Val::Px(-8.0), ..Default::default() },
-        ..Default::default()
-    };
-    let background = BackgroundColor(Color::WHITE);
-    println!("width={:?}; left={:?}; margin={:?}; white={}", layout.width, layout.left, layout.margin.left, background.0 == Color::WHITE);
-    let _ = text;
-}
-```
-
-Chạy: `cargo run --manifest-path tmp/ui-learning/Cargo.toml`.
-
-**Thử lỗi compiler:** Thay `BackgroundColor(Color::WHITE)` bằng `BackgroundColor()`; constructor thiếu màu. Nếu nhập sai vị trí hoặc kích thước nhưng vẫn dùng đúng kiểu, code có thể biên dịch nhưng bố cục sai; đó là kết quả hiển thị sai chứ không phải lỗi compiler.
-
-## Ví dụ 3 — Cập nhật nhãn điểm
-
-Mô phỏng nhãn từ `Score: 0` thành `Score: 1`; kết quả dự kiến `Score: 1`. Chương trình chỉ in dữ liệu, chưa vẽ giao diện.
-
-```rust
-use bevy::prelude::*;
-
-#[derive(Component)]
-struct ScoreLabel;
-
-fn update_label(mut labels: Query<&mut Text, With<ScoreLabel>>) {
-    for mut text in &mut labels {
-        text.0 = "Score: 1".to_string();
-    }
-}
-
-fn main() {
-    let mut app = App::new();
-    let world = app.world_mut();
-    world.spawn((
-        ScoreLabel,
-        Text::new("Score: 0"),
-        Node {
-            position_type: PositionType::Absolute,
-            top: Val::Px(20.0),
-            margin: UiRect::all(Val::Px(0.0)),
-            ..Default::default()
-        },
-        BackgroundColor(Color::WHITE),
-    ));
-    app.add_systems(Update, update_label);
-    app.update();
-    let world = app.world_mut();
-    let mut labels = world.query::<&Text>();
-    for text in labels.iter(world) {
-        println!("{}", text.0);
-    }
-}
-```
-
-Chạy: `cargo run --manifest-path tmp/ui-learning/Cargo.toml`.
-
-**Thử lỗi compiler:** Thay `BackgroundColor(Color::WHITE)` bằng `BackgroundColor("white")`; chuỗi không phải `Color`. Nếu nhập sai vị trí hoặc kích thước nhưng vẫn dùng đúng kiểu, code có thể biên dịch nhưng bố cục sai; đó là kết quả hiển thị sai chứ không phải lỗi compiler.
-
 ## Liên quan
 
 - [[Knowledge/Bevy/Text|Text]]: chứa nội dung chữ trong cùng giao diện.
@@ -144,11 +72,3 @@ Chạy: `cargo run --manifest-path tmp/ui-learning/Cargo.toml`.
 - [[Knowledge/Bevy/UiRect|UiRect]]: lưu các giá trị theo bốn cạnh trong cùng giao diện.
 
 - [[Knowledge/Bevy/Query|Query]]: tìm nhãn điểm để cập nhật nội dung.
-
-## Tự kiểm tra
-
-1. Trong game, khái niệm này được dùng ở phần điểm hay tâm ngắm như thế nào?
-2. Thử đổi một giá trị trong ví dụ phù hợp và dự đoán kết quả trước khi chạy.
-3. Vì sao kết quả in đúng không đủ để kết luận giao diện hiển thị đúng?
-
-Đã biên dịch và chạy ba ví dụ chung với Bevy 0.20.1, kết quả đúng như dự kiến. Chưa thử từng biến thể gây lỗi compiler; chưa xác nhận hiển thị thực tế vì ví dụ chỉ xử lý dữ liệu trong bộ nhớ.

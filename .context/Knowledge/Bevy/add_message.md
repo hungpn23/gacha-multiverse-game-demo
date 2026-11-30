@@ -10,9 +10,9 @@ tags:
 
 **Mức độ:** Chưa đánh giá.
 
-`app.add_message::<T>()` đăng ký kiểu message `T` cho ứng dụng và thiết lập phần lưu trữ cần thiết. Trong game, phải đăng ký `CoinCollected` trước khi các system gửi hoặc đọc kiểu này.
+`app.add_message::<T>()` đăng ký kiểu message `T` cho ứng dụng và thiết lập phần lưu trữ cần thiết. Ví dụ, phải đăng ký `CoinCollected` trước khi các system gửi hoặc đọc kiểu này.
 
-Message là dữ liệu tồn tại ngắn hạn, không phải nơi lưu điểm lâu dài. Các ví dụ dưới đây giản lược game: không có đồ họa hay tính khoảng cách, chỉ mô phỏng việc coin đã được nhặt.
+Message là dữ liệu tồn tại ngắn hạn, không phải nơi lưu điểm lâu dài. Ví dụ dưới đây giản lược game: không có đồ họa hay tính khoảng cách, chỉ mô phỏng việc coin đã được nhặt.
 
 ## Chuẩn bị
 
@@ -34,9 +34,9 @@ opt-level = 1
 opt-level = 3
 ```
 
-Với từng ví dụ độc lập, chép toàn bộ code vào `tmp/message-learning/src/main.rs` rồi chạy `cargo run --manifest-path tmp/message-learning/Cargo.toml`. Các ví dụ không mở cửa sổ; Cargo có thể cần tải dependency.
+Với ví dụ độc lập, chép toàn bộ code vào `tmp/message-learning/src/main.rs` rồi chạy `cargo run --manifest-path tmp/message-learning/Cargo.toml`. Ví dụ không mở cửa sổ; Cargo có thể cần tải dependency.
 
-## Ví dụ 1 — Một coin được nhặt
+## Ví dụ — Một coin được nhặt
 
 Một thông báo tương ứng một coin; kết quả dự kiến là `Nhặt 1 coin`.
 
@@ -69,97 +69,9 @@ Chạy: `cargo run --manifest-path tmp/message-learning/Cargo.toml`.
 
 **Thử lỗi compiler:** Thay `CoinCollected` trong `add_message` bằng `u32`; `u32` không triển khai `Message`. Bỏ đăng ký `app.add_message` có thể vẫn biên dịch nhưng system thiếu dữ liệu message khi chạy; đây là lỗi runtime.
 
-## Ví dụ 2 — Thông báo mang số điểm
-
-Mỗi coin có thể mang điểm riêng; kết quả dự kiến lần lượt là `Điểm nhận: 1` và `Điểm nhận: 3`.
-
-```rust
-use bevy::prelude::*;
-
-#[derive(Message)]
-struct CoinCollected { points: u32 }
-
-fn collect(mut writer: MessageWriter<CoinCollected>) {
-    writer.write(CoinCollected { points: 1 });
-    writer.write(CoinCollected { points: 3 });
-}
-
-fn show(mut reader: MessageReader<CoinCollected>) {
-    for coin in reader.read() {
-        println!("Điểm nhận: {}", coin.points);
-    }
-}
-
-fn main() {
-    let mut app = App::new();
-    app.add_message::<CoinCollected>();
-    app.add_systems(Update, collect);
-    app.add_systems(Update, show.after(collect));
-    app.update();
-}
-```
-
-Chạy: `cargo run --manifest-path tmp/message-learning/Cargo.toml`.
-
-**Thử lỗi compiler:** Xóa tham số kiểu để thành `app.add_message()`; compiler không suy ra được kiểu message cần đăng ký. Bỏ đăng ký `app.add_message` có thể vẫn biên dịch nhưng system thiếu dữ liệu message khi chạy; đây là lỗi runtime.
-
-## Ví dụ 3 — Điểm và phản hồi đọc độc lập
-
-Hai system cùng nhận tin một coin; ví dụ đếm phản hồi thay cho phát âm thanh. Kết quả: `Điểm: 1, phản hồi: 1`.
-
-```rust
-use bevy::prelude::*;
-
-#[derive(Message)]
-struct CoinCollected;
-#[derive(Resource)]
-struct Score(u32);
-#[derive(Resource)]
-struct FeedbackCount(u32);
-
-fn collect(mut writer: MessageWriter<CoinCollected>) {
-    writer.write(CoinCollected);
-}
-
-fn add_points(mut reader: MessageReader<CoinCollected>, mut score: ResMut<Score>) {
-    for _ in reader.read() { score.0 += 1; }
-}
-
-fn count_feedback(mut reader: MessageReader<CoinCollected>, mut feedback: ResMut<FeedbackCount>) {
-    for _ in reader.read() { feedback.0 += 1; }
-}
-
-fn main() {
-    let mut app = App::new();
-    app.add_message::<CoinCollected>();
-    app.insert_resource(Score(0));
-    app.insert_resource(FeedbackCount(0));
-    app.add_systems(Update, collect);
-    app.add_systems(Update, add_points.after(collect));
-    app.add_systems(Update, count_feedback.after(collect));
-    app.update();
-    let world = app.world();
-    let score = world.resource::<Score>();
-    let feedback = world.resource::<FeedbackCount>();
-    println!("Điểm: {}, phản hồi: {}", score.0, feedback.0);
-}
-```
-
-Chạy: `cargo run --manifest-path tmp/message-learning/Cargo.toml`.
-
-**Thử lỗi compiler:** Đổi kiểu đăng ký thành `Score`; `Score` là resource, chưa triển khai `Message`. Bỏ đăng ký `app.add_message` có thể vẫn biên dịch nhưng system thiếu dữ liệu message khi chạy; đây là lỗi runtime.
-
 ## Liên quan
 
 - [[Knowledge/Bevy/Message|Message]]: định nghĩa thông tin được gửi.
 - [[Knowledge/Bevy/MessageWriter|MessageWriter]]: gửi thông tin sau khi nhặt coin.
 - [[Knowledge/Bevy/MessageReader|MessageReader]]: cho từng system đọc thông tin riêng.
 - [[Knowledge/Bevy/IntoScheduleConfigs|IntoScheduleConfigs]]: sắp thứ tự gửi trước đọc trong cùng lượt cập nhật.
-
-## Tự kiểm tra
-
-1. Chuyện gì xảy ra nếu chưa đăng ký kiểu message?
-2. Một coin được nhặt hai lần thì code cần gửi bao nhiêu thông báo?
-3. Vì sao hai system độc lập có thể cùng xử lý một thông báo?
-
-Đã biên dịch và chạy ba ví dụ với Bevy 0.20.1, kết quả đúng như dự kiến. Chưa kiểm tra đồ họa hoặc âm thanh; ví dụ phản hồi chỉ tăng bộ đếm.
