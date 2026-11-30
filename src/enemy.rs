@@ -4,6 +4,9 @@ use bevy::prelude::{
     Resource, Single, StandardMaterial, Time, Timer, TimerMode, Transform, Vec3, With, Without,
 };
 
+use crate::balance::{
+    ENEMY_MOVEMENT_SPEED, ENEMY_SPAWN_INTERVAL_SECONDS, ENEMY_STARTING_HEALTH, MAX_ENEMIES,
+};
 use crate::player::Player;
 
 // Task: enemy_chase_028; Subtasks: enemy_chase_028_01.
@@ -11,10 +14,6 @@ use crate::player::Player;
 pub(crate) struct Enemy {
     pub(crate) health: u32,
 }
-
-// Task: enemy_chase_028; Subtasks: enemy_chase_028_04.
-const ENEMY_SPAWN_INTERVAL_SECONDS: f32 = 5.0;
-const MAX_ENEMIES: usize = 5;
 
 // Task: enemy_chase_028; Subtasks: enemy_chase_028_04.
 #[derive(Resource)]
@@ -64,7 +63,9 @@ fn spawn_enemy(
     meshes: &mut Assets<Mesh>,
     materials: &mut Assets<StandardMaterial>,
 ) {
-    let enemy = Enemy { health: 3 };
+    let enemy = Enemy {
+        health: ENEMY_STARTING_HEALTH,
+    };
     println!("Kẻ địch xuất hiện với {} máu", enemy.health);
 
     // Task: shoot_001; Subtasks: shoot_001_02.
@@ -87,8 +88,7 @@ pub(crate) fn chase_player(
     time: Res<Time>,
 ) {
     // Without<Enemy> loại kẻ địch khỏi tập entity đọc, tránh xung đột khi sửa Transform.
-    let enemy_speed = 1.5;
-    let movement_distance = enemy_speed * time.delta_secs();
+    let movement_distance = ENEMY_MOVEMENT_SPEED * time.delta_secs();
 
     for (mut enemy_transform, _) in &mut enemies {
         // Chỉ tìm hướng trên mặt sàn để kẻ địch không bay lên khi nhân vật nhảy.

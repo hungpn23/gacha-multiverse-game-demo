@@ -3,6 +3,7 @@ use bevy::prelude::{
     Single, Transform, With,
 };
 
+use crate::balance::COIN_PICKUP_RADIUS;
 use crate::player::Player;
 
 // Tasks: collect_score_021; Subtasks: collect_score_021_01, collect_score_021_02.
@@ -28,8 +29,7 @@ pub(crate) fn collect_nearby_coins(
     mut collected_coins: MessageWriter<CoinCollected>,
 ) {
     // Xét khoảng cách trên mặt sàn: nhảy không làm thay đổi vùng nhặt coin.
-    let pickup_radius = 0.8;
-    let pickup_radius_squared = pickup_radius * pickup_radius;
+    let pickup_radius_squared = COIN_PICKUP_RADIUS * COIN_PICKUP_RADIUS;
 
     for (coin_entity, coin_transform) in &coins {
         let distance_x = player.translation.x - coin_transform.translation.x;

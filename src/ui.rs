@@ -3,8 +3,9 @@ use bevy::prelude::{
     Text, Time, UiRect, Val, With,
 };
 
+use crate::balance::PLAYER_STARTING_HEALTH;
 use crate::coin::Score;
-use crate::player::{PLAYER_STARTING_HEALTH, Player, PlayerHealth};
+use crate::player::{Player, PlayerHealth};
 use crate::weapon::WeaponState;
 
 // Task: collect_score_021; Subtasks: collect_score_021_04.

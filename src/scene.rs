@@ -7,8 +7,9 @@ use bevy::{
     },
 };
 
+use crate::balance::PLAYER_STARTING_HEALTH;
 use crate::coin::Coin;
-use crate::player::{PLAYER_GROUND_CAMERA_HEIGHT, PLAYER_STARTING_HEALTH, Player, PlayerHealth};
+use crate::player::{PLAYER_GROUND_CAMERA_HEIGHT, Player, PlayerHealth};
 
 // Tasks: jump_bounds_006, arena_layout_007; Subtasks: jump_bounds_006_01, arena_layout_007_01.
 // Sàn rộng và sâu 14 đơn vị, nên tâm sàn cách mỗi mép 7 đơn vị.

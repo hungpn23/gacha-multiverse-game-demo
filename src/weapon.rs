@@ -8,14 +8,13 @@ use bevy::{
 };
 
 use crate::{
+    balance::{SHOT_DAMAGE, SHOT_INTERVAL_SECONDS, SHOT_RANGE},
     coin::{Coin, Score},
     enemy::Enemy,
     player::Player,
 };
 
 // Task: shoot_001; Subtasks: shoot_001_02, shoot_001_03, shoot_001_04.
-const SHOT_RANGE: f32 = 30.0;
-const SHOT_INTERVAL_SECONDS: f32 = 0.25;
 const SHOT_FEEDBACK_SECONDS: f32 = 0.35;
 
 // Task: shoot_001; Subtasks: shoot_001_04.
@@ -124,7 +123,13 @@ pub(crate) fn apply_shot_hits(
                 break;
             }
 
-            enemy.health -= 1;
+            // Task: balance_003; Subtasks: balance_003_01.
+            // Giới hạn máu thấp nhất ở 0 khi sát thương lớn hơn máu còn lại.
+            if enemy.health > SHOT_DAMAGE {
+                enemy.health -= SHOT_DAMAGE;
+            } else {
+                enemy.health = 0;
+            }
             weapon.feedback_text = "Hit!";
             println!("Bắn trúng kẻ địch, còn {} máu", enemy.health);
 

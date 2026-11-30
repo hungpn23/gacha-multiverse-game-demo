@@ -1,3 +1,4 @@
+mod balance;
 mod coin;
 mod cursor;
 mod enemy;
