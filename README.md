@@ -1,6 +1,11 @@
 # Game project
 
-Dự án đang được chuẩn bị cho một game mới; cấu hình dự án được giữ lại, còn mã nguồn game mới chưa được tạo.
+Dự án đang được chuẩn bị cho một game kiểu Crossy Road: người chơi nhảy qua các hàng chướng ngại để tiến xa nhất có thể. Game mới chưa được triển khai; cấu hình dự án được giữ lại, nhưng chưa có mã nguồn để chạy.
+
+## Tài liệu dự án
+
+- [Tổng quan](.context/Overview.md)
+- [Yêu cầu chi tiết và hình ảnh tham khảo](.context/Requirements.md)
 
 ## Kiến thức đã học
 
