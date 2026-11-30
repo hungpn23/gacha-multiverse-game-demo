@@ -1,3 +1,4 @@
+use bevy::picking::mesh_picking::ray_cast::RayCastBackfaces;
 use bevy::prelude::{
     Assets, Color, Commands, Component, Cuboid, Mesh, Mesh3d, MeshMaterial3d, Query, Res, ResMut,
     Resource, Single, StandardMaterial, Time, Timer, TimerMode, Transform, Vec3, With, Without,
@@ -66,11 +67,15 @@ fn spawn_enemy(
     let enemy = Enemy { health: 3 };
     println!("Kẻ địch xuất hiện với {} máu", enemy.health);
 
-    // Khối cao 1.5 đơn vị đặt trên sàn, ở lối đi phía trước nhân vật.
+    // Task: shoot_001; Subtasks: shoot_001_02.
+    // Khối cao 1.8 đơn vị nằm trên sàn; tâm ngắm ở độ cao 1.5 vẫn nằm trong khối.
     commands.spawn((
-        Mesh3d(meshes.add(Cuboid::new(0.8, 1.5, 0.8))),
+        Mesh3d(meshes.add(Cuboid::new(0.8, 1.8, 0.8))),
         MeshMaterial3d(materials.add(Color::srgb(0.9, 0.1, 0.15))),
-        Transform::from_xyz(0.0, 0.75, -2.0),
+        Transform::from_xyz(0.0, 0.9, -2.0),
+        // Task: shoot_001; Subtasks: shoot_001_02.
+        // Cho phép tia trúng cả mặt trong nếu camera đang nằm trong khối kẻ địch.
+        RayCastBackfaces,
         enemy,
     ));
 }

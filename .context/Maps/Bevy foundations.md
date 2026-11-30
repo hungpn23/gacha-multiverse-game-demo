@@ -23,13 +23,15 @@ Các khái niệm dưới đây là phần tổng quan để bắt đầu đọc
 - Điều khiển chuột và cửa sổ: [[Knowledge/Bevy/CursorOptions|CursorOptions]], [[Knowledge/Bevy/CursorGrabMode|CursorGrabMode]], [[Knowledge/Bevy/MouseButton|MouseButton]], [[Knowledge/Bevy/Window|Window]] và [[Knowledge/Bevy/PrimaryWindow|PrimaryWindow]].
 - Chọn dữ liệu cửa sổ chính: [[Knowledge/Bevy/Single|Single]] và [[Knowledge/Bevy/With|With]].
 - Loại kẻ địch khi đọc vị trí nhân vật: [[Knowledge/Bevy/Without|Without]], kết hợp với [[Knowledge/Bevy/With|With]].
-- Hướng di chuyển: [[Knowledge/Bevy/Vec3|Vec3]] và [[Knowledge/Bevy/normalize_or_zero|normalize_or_zero]].
+- Hướng di chuyển: [[Knowledge/Game-Development/Normalized direction|hướng chuẩn hóa]], [[Knowledge/Bevy/Vec3|Vec3]] và [[Knowledge/Bevy/normalize_or_zero|normalize_or_zero]].
 - Thứ tự xử lý chuột và góc nhìn: [[Knowledge/Bevy/before|before]] và [[Knowledge/Bevy/IntoScheduleConfigs|IntoScheduleConfigs]].
 - Màu trong cảnh và giá trị mặc định: [[Knowledge/Bevy/Color|Color]] và [[Knowledge/Rust/Default|Default]].
 - Nhặt coin và xóa đối tượng: [[Knowledge/Bevy/despawn|despawn]], kết hợp [[Knowledge/Bevy/Commands|Commands]] và [[Knowledge/Bevy/ResMut|ResMut]].
 - Thông báo coin được nhặt: [[Knowledge/Bevy/Message|Message]], [[Knowledge/Bevy/MessageWriter|MessageWriter]], [[Knowledge/Bevy/MessageReader|MessageReader]] và [[Knowledge/Bevy/add_message|add_message]].
 - Tạo kẻ địch theo chu kỳ: [[Knowledge/Bevy/Timer|Timer]] và [[Knowledge/Bevy/TimerMode|TimerMode]], với [[Knowledge/Rust/Duration|Duration]] cho khoảng thời gian mỗi lượt.
 - Điểm và tâm ngắm: [[Knowledge/Bevy/Text|Text]], [[Knowledge/Bevy/Node|Node]], [[Knowledge/Bevy/Val|Val]], [[Knowledge/Bevy/PositionType|PositionType]], [[Knowledge/Bevy/UiRect|UiRect]] và [[Knowledge/Bevy/BackgroundColor|BackgroundColor]].
+- Đường bắn: [[Knowledge/Game-Development/Ray casting|đường bắn bằng tia]], [[Knowledge/Bevy/Ray3d|Ray3d]], [[Knowledge/Bevy/Dir3|Dir3]], [[Knowledge/Bevy/MeshRayCast|MeshRayCast]], [[Knowledge/Bevy/MeshRayCastSettings|MeshRayCastSettings]], [[Knowledge/Bevy/RayMeshHit|RayMeshHit]], [[Knowledge/Bevy/RayCastVisibility|RayCastVisibility]] và [[Knowledge/Bevy/RayCastBackfaces|RayCastBackfaces]].
+- Dữ liệu hỗ trợ kiểm tra tia: [[Knowledge/Bevy/Aabb|Aabb]], [[Knowledge/Bevy/GlobalTransform|GlobalTransform]] và [[Knowledge/Bevy/Visibility|Visibility]].
 
 ## Liên hệ
 

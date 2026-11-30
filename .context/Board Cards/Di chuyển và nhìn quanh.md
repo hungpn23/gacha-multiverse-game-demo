@@ -1,6 +1,6 @@
 ---
 task_id: move_004
-status: open
+status: done
 order: 2
 tags:
   - task
