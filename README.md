@@ -1,6 +1,8 @@
 # Game project
 
-Dự án đang được chuẩn bị cho một game kiểu Crossy Road: người chơi nhảy qua các hàng chướng ngại để tiến xa nhất có thể. Game mới chưa được triển khai; cấu hình dự án được giữ lại, nhưng chưa có mã nguồn để chạy.
+Dự án đang được phát triển thành một game kiểu Crossy Road: người chơi nhảy qua các hàng chướng ngại để tiến xa nhất có thể. Hiện tại dự án mới có cảnh thử ban đầu, chưa có lối chơi.
+
+Chạy cảnh thử từ thư mục gốc bằng `cargo run`.
 
 ## Tài liệu dự án
 

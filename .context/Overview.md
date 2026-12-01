@@ -17,4 +17,4 @@ Game có thế giới sinh liên tục, camera di chuyển theo tiến độ, đ
 
 ## Trạng thái hiện tại
 
-Game mới chưa được triển khai; cấu hình dự án đã được giữ lại, nhưng chưa có mã nguồn để chạy.
+Game mới đang ở bước tạo cảnh thử ban đầu với một mặt phẳng và khối đánh dấu; chưa có lối chơi.
