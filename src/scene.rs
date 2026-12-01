@@ -16,11 +16,15 @@ struct Lane {
     z_index: i32,
 }
 
+#[derive(Component)]
+pub(crate) struct Road;
+
 #[derive(Resource)]
 struct WorldGen {
     seed: u64,
     rng: ChaCha8Rng,
     next_row: i32,
+    consecutive_roads: u8,
 }
 
 impl Default for WorldGen {
@@ -30,6 +34,7 @@ impl Default for WorldGen {
             seed,
             rng: ChaCha8Rng::seed_from_u64(seed),
             next_row: config::WORLD_BEHIND_ROWS,
+            consecutive_roads: 0,
         }
     }
 }
@@ -38,6 +43,8 @@ impl Default for WorldGen {
 struct SceneAssets {
     cube: Handle<Mesh>,
     grass: [Handle<StandardMaterial>; 2],
+    road: Handle<StandardMaterial>,
+    stripe: Handle<StandardMaterial>,
     trunk: Handle<StandardMaterial>,
     foliage: Handle<StandardMaterial>,
     stone: Handle<StandardMaterial>,
@@ -101,6 +108,8 @@ fn setup_scene(
             matte_material(&mut materials, Color::srgb(0.59, 0.78, 0.46)),
             matte_material(&mut materials, Color::srgb(0.66, 0.83, 0.51)),
         ],
+        road: matte_material(&mut materials, Color::srgb(0.24, 0.29, 0.36)),
+        stripe: matte_material(&mut materials, Color::srgb(0.79, 0.83, 0.80)),
         trunk: matte_material(&mut materials, Color::srgb(0.42, 0.28, 0.18)),
         foliage: matte_material(&mut materials, Color::srgb(0.30, 0.57, 0.30)),
         stone: matte_material(&mut materials, Color::srgb(0.55, 0.58, 0.58)),
@@ -139,7 +148,20 @@ fn spawn_lane(
         Visibility::default(),
     ));
     let lane_entity = lane.id();
-    let grass = if z_index % 2 == 0 {
+    // Board 10: keep the opening safe and insert grass after three roads.
+    let is_road = z_index <= -config::WORLD_SAFE_ROWS
+        && world.consecutive_roads < config::WORLD_MAX_ROAD_ROWS
+        && world.rng.random_range(0..100) < config::WORLD_ROAD_PERCENT;
+    if is_road {
+        world.consecutive_roads += 1;
+        let mut lane = commands.entity(lane_entity);
+        lane.insert(Road);
+    } else {
+        world.consecutive_roads = 0;
+    }
+    let material = if is_road {
+        &assets.road
+    } else if z_index % 2 == 0 {
         &assets.grass[0]
     } else {
         &assets.grass[1]
@@ -150,10 +172,24 @@ fn spawn_lane(
         commands,
         lane_entity,
         &assets.cube,
-        grass,
+        material,
         Vec3::new(center, -0.05, 0.0),
         Vec3::new(width, 0.1, 1.0),
     );
+
+    if is_road {
+        for x in (config::WORLD_MIN_X..=config::WORLD_MAX_X).step_by(2) {
+            spawn_box(
+                commands,
+                lane_entity,
+                &assets.cube,
+                &assets.stripe,
+                Vec3::new(x as f32, 0.01, 0.43),
+                Vec3::new(0.9, 0.02, 0.06),
+            );
+        }
+        return;
+    }
 
     if z_index > -config::WORLD_SAFE_ROWS {
         return;
@@ -233,4 +269,5 @@ fn reset_world(
     blocked.0.clear();
     world.rng = ChaCha8Rng::seed_from_u64(world.seed);
     world.next_row = config::WORLD_BEHIND_ROWS;
+    world.consecutive_roads = 0;
 }
