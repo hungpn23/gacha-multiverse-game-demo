@@ -1,8 +1,12 @@
 use bevy::prelude::*;
 
+mod camera;
+mod config;
+
 fn main() {
     let mut app = App::new();
     app.add_plugins(DefaultPlugins);
+    app.add_plugins(camera::GameCameraPlugin);
     app.add_systems(Startup, setup_scene);
     app.run();
 }
@@ -25,16 +29,4 @@ fn setup_scene(
     ));
 
     commands.spawn((PointLight::default(), Transform::from_xyz(4.0, 8.0, 4.0)));
-
-    let projection = OrthographicProjection {
-        scale: 0.01,
-        ..OrthographicProjection::default_3d()
-    };
-    let mut camera_transform = Transform::from_xyz(5.0, 7.0, 9.0);
-    camera_transform.look_at(Vec3::ZERO, Vec3::Y);
-    commands.spawn((
-        Camera3d::default(),
-        Projection::Orthographic(projection),
-        camera_transform,
-    ));
 }

@@ -21,8 +21,8 @@
 - ScalingMode::FixedHorizontal, chiều rộng nhìn thấy khoảng 9 ô,
   để độ rộng thế giới nhìn thấy không đổi khi cửa sổ đổi tỉ lệ.
 - Các thông số nằm trong một Resource tên CameraRig, mặc định:
-    pitch    = 50° (độ cao nhìn xuống so với mặt phẳng ngang)
-    yaw      = 22° (xoay quanh trục đứng, làm các làn đường dốc nhẹ về bên phải màn hình)
+    pitch    = 48° (ước lượng từ ảnh tham khảo; độ cao nhìn xuống so với mặt phẳng ngang)
+    yaw      = 20° (ước lượng từ ảnh tham khảo; làm các làn đường dốc nhẹ về bên phải màn hình)
     distance = 40.0 (với ortho chỉ cần đủ xa để không bị clip)
     zoom_width = 9.0 ô
     follow_lerp = 5.0
