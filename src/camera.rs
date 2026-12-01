@@ -15,14 +15,14 @@ impl Plugin for GameCameraPlugin {
 }
 
 #[derive(Resource)]
-struct CameraRig {
+pub(crate) struct CameraRig {
     pitch: f32,
     yaw: f32,
     distance: f32,
     zoom_width: f32,
     follow_lerp: f32,
     furthest_z: f32,
-    scroll_z: f32,
+    pub(crate) scroll_z: f32,
     scroll_speed: f32,
 }
 
@@ -65,7 +65,7 @@ fn setup_camera(mut commands: Commands, rig: Res<CameraRig>) {
     ));
 }
 
-fn adjust_camera(
+pub(crate) fn adjust_camera(
     keys: Res<ButtonInput<KeyCode>>,
     time: Res<Time>,
     mut rig: ResMut<CameraRig>,

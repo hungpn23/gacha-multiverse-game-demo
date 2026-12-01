@@ -1,21 +1,61 @@
 use std::collections::HashSet;
 
 use bevy::{light::CascadeShadowConfigBuilder, prelude::*};
+use chacha20::ChaCha8Rng;
+use rand::{RngExt, SeedableRng};
+
+use crate::{camera::CameraRig, config, game::GameState, player::Player};
 
 pub struct ScenePlugin;
 
 #[derive(Default, Resource)]
 pub(crate) struct BlockedCells(pub(crate) HashSet<IVec2>);
 
+#[derive(Component)]
+struct Lane {
+    z_index: i32,
+}
+
+#[derive(Resource)]
+struct WorldGen {
+    seed: u64,
+    rng: ChaCha8Rng,
+    next_row: i32,
+}
+
+impl Default for WorldGen {
+    fn default() -> Self {
+        let seed = config::WORLD_SEED;
+        Self {
+            seed,
+            rng: ChaCha8Rng::seed_from_u64(seed),
+            next_row: config::WORLD_BEHIND_ROWS,
+        }
+    }
+}
+
+#[derive(Resource)]
+struct SceneAssets {
+    cube: Handle<Mesh>,
+    grass: [Handle<StandardMaterial>; 2],
+    trunk: Handle<StandardMaterial>,
+    foliage: Handle<StandardMaterial>,
+    stone: Handle<StandardMaterial>,
+}
+
 impl Plugin for ScenePlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<BlockedCells>();
+        app.init_resource::<WorldGen>();
         app.insert_resource(ClearColor(Color::srgb(0.75, 0.86, 0.91)));
         app.insert_resource(GlobalAmbientLight {
             brightness: 250.0,
             ..default()
         });
         app.add_systems(Startup, setup_scene);
+        let update_world = update_world.after(crate::camera::adjust_camera);
+        app.add_systems(Update, update_world.run_if(in_state(GameState::Playing)));
+        app.add_systems(OnExit(GameState::GameOver), reset_world);
     }
 }
 
@@ -34,6 +74,7 @@ pub(crate) fn matte_material(
 
 fn spawn_box(
     commands: &mut Commands,
+    parent: Entity,
     mesh: &Handle<Mesh>,
     material: &Handle<StandardMaterial>,
     position: Vec3,
@@ -45,6 +86,7 @@ fn spawn_box(
         Mesh3d(mesh.clone()),
         MeshMaterial3d(material.clone()),
         transform,
+        ChildOf(parent),
     ));
 }
 
@@ -52,72 +94,18 @@ fn setup_scene(
     mut commands: Commands,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
-    mut blocked: ResMut<BlockedCells>,
 ) {
-    let cube = meshes.add(Cuboid::new(1.0, 1.0, 1.0));
-    let grass = matte_material(&mut materials, Color::srgb(0.59, 0.78, 0.46));
-    let grass_alt = matte_material(&mut materials, Color::srgb(0.66, 0.83, 0.51));
-    let road = matte_material(&mut materials, Color::srgb(0.24, 0.29, 0.36));
-    let stripe = matte_material(&mut materials, Color::srgb(0.79, 0.83, 0.80));
-    let trunk = matte_material(&mut materials, Color::srgb(0.42, 0.28, 0.18));
-    let foliage = matte_material(&mut materials, Color::srgb(0.30, 0.57, 0.30));
-    let stone = matte_material(&mut materials, Color::srgb(0.55, 0.58, 0.58));
-
-    for row in -20..=8 {
-        let material = match row {
-            -4..=-2 => &road,
-            _ if row % 2 == 0 => &grass,
-            _ => &grass_alt,
-        };
-        spawn_box(
-            &mut commands,
-            &cube,
-            material,
-            Vec3::new(0.0, -0.05, row as f32),
-            Vec3::new(28.0, 0.1, 1.0),
-        );
-    }
-
-    for row in [-4.0, -3.0, -2.0] {
-        for column in -7..=7 {
-            spawn_box(
-                &mut commands,
-                &cube,
-                &stripe,
-                Vec3::new(column as f32 * 2.0, 0.01, row + 0.43),
-                Vec3::new(0.9, 0.02, 0.06),
-            );
-        }
-    }
-
-    for (x, z) in [(-3, 0), (3, -1), (-3, -6), (3, -7)] {
-        blocked.0.insert(IVec2::new(x, z));
-        let x = x as f32;
-        let z = z as f32;
-        spawn_box(
-            &mut commands,
-            &cube,
-            &trunk,
-            Vec3::new(x, 0.35, z),
-            Vec3::new(0.3, 0.7, 0.3),
-        );
-        spawn_box(
-            &mut commands,
-            &cube,
-            &foliage,
-            Vec3::new(x, 1.0, z),
-            Vec3::new(0.9, 0.8, 0.9),
-        );
-    }
-
-    blocked.0.insert(IVec2::new(1, 0));
-    spawn_box(
-        &mut commands,
-        &cube,
-        &stone,
-        Vec3::new(1.0, 0.2, 0.0),
-        Vec3::new(0.65, 0.4, 0.65),
-    );
+    let assets = SceneAssets {
+        cube: meshes.add(Cuboid::new(1.0, 1.0, 1.0)),
+        grass: [
+            matte_material(&mut materials, Color::srgb(0.59, 0.78, 0.46)),
+            matte_material(&mut materials, Color::srgb(0.66, 0.83, 0.51)),
+        ],
+        trunk: matte_material(&mut materials, Color::srgb(0.42, 0.28, 0.18)),
+        foliage: matte_material(&mut materials, Color::srgb(0.30, 0.57, 0.30)),
+        stone: matte_material(&mut materials, Color::srgb(0.55, 0.58, 0.58)),
+    };
+    commands.insert_resource(assets);
 
     let mut light_transform = Transform::from_xyz(4.0, 8.0, 4.0);
     light_transform.look_at(Vec3::ZERO, Vec3::Y);
@@ -136,4 +124,113 @@ fn setup_scene(
         light_transform,
         shadow_config.build(),
     ));
+}
+
+fn spawn_lane(
+    commands: &mut Commands,
+    world: &mut WorldGen,
+    blocked: &mut BlockedCells,
+    assets: &SceneAssets,
+    z_index: i32,
+) {
+    let lane = commands.spawn((
+        Lane { z_index },
+        Transform::from_xyz(0.0, 0.0, z_index as f32),
+        Visibility::default(),
+    ));
+    let lane_entity = lane.id();
+    let grass = if z_index % 2 == 0 {
+        &assets.grass[0]
+    } else {
+        &assets.grass[1]
+    };
+    let width = (config::WORLD_MAX_X - config::WORLD_MIN_X + 1) as f32;
+    let center = (config::WORLD_MIN_X + config::WORLD_MAX_X) as f32 / 2.0;
+    spawn_box(
+        commands,
+        lane_entity,
+        &assets.cube,
+        grass,
+        Vec3::new(center, -0.05, 0.0),
+        Vec3::new(width, 0.1, 1.0),
+    );
+
+    if z_index > -config::WORLD_SAFE_ROWS {
+        return;
+    }
+
+    // Keep the center column clear so there is always a route from the start.
+    for x in config::WORLD_MIN_X..=config::WORLD_MAX_X {
+        if x == 0 || world.rng.random_range(0..100) >= config::WORLD_OBSTACLE_PERCENT {
+            continue;
+        }
+        blocked.0.insert(IVec2::new(x, z_index));
+        let x = x as f32;
+
+        if world.rng.random_range(0..2) == 0 {
+            spawn_box(
+                commands,
+                lane_entity,
+                &assets.cube,
+                &assets.trunk,
+                Vec3::new(x, 0.35, 0.0),
+                Vec3::new(0.3, 0.7, 0.3),
+            );
+            spawn_box(
+                commands,
+                lane_entity,
+                &assets.cube,
+                &assets.foliage,
+                Vec3::new(x, 1.0, 0.0),
+                Vec3::new(0.9, 0.8, 0.9),
+            );
+        } else {
+            spawn_box(
+                commands,
+                lane_entity,
+                &assets.cube,
+                &assets.stone,
+                Vec3::new(x, 0.2, 0.0),
+                Vec3::new(0.65, 0.4, 0.65),
+            );
+        }
+    }
+}
+
+fn update_world(
+    mut commands: Commands,
+    mut world: ResMut<WorldGen>,
+    mut blocked: ResMut<BlockedCells>,
+    assets: Res<SceneAssets>,
+    lanes: Query<(Entity, &Lane)>,
+    player: Single<&Player>,
+    camera: Res<CameraRig>,
+) {
+    for (entity, lane) in &lanes {
+        if lane.z_index as f32 > camera.scroll_z + config::WORLD_BEHIND_ROWS as f32 {
+            blocked.0.retain(|cell| cell.y != lane.z_index);
+            commands.entity(entity).despawn();
+        }
+    }
+
+    let furthest_needed = player.grid_position.y - config::WORLD_AHEAD_ROWS;
+    while world.next_row >= furthest_needed {
+        let z_index = world.next_row;
+        spawn_lane(&mut commands, &mut world, &mut blocked, &assets, z_index);
+        world.next_row -= 1;
+    }
+}
+
+fn reset_world(
+    mut commands: Commands,
+    lanes: Query<Entity, With<Lane>>,
+    mut world: ResMut<WorldGen>,
+    mut blocked: ResMut<BlockedCells>,
+) {
+    for entity in &lanes {
+        commands.entity(entity).despawn();
+    }
+    blocked.0.clear();
+    world.rng = ChaCha8Rng::seed_from_u64(world.seed);
+    world.next_row = config::WORLD_BEHIND_ROWS;
 }

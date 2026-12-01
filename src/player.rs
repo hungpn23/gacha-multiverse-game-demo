@@ -48,6 +48,7 @@ impl Player {
         camera_transform: &GlobalTransform,
     ) {
         let destination = self.grid_position + direction;
+        if destination.x < config::WORLD_MIN_X || destination.x > config::WORLD_MAX_X { return; }
         if blocked.0.contains(&destination) { return; }
 
         if direction.y > 0 {
