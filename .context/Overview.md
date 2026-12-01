@@ -17,4 +17,4 @@ Game có thế giới sinh liên tục, camera di chuyển theo tiến độ, đ
 
 ## Trạng thái hiện tại
 
-Game sinh liên tục các hàng cỏ có cây, đá xen kẽ hàng đường có xe chạy và có giới hạn trái/phải; nhân vật có thể nhảy theo ô và bị cây đá chặn. Điểm thể hiện hàng xa nhất đã đạt tới. Camera theo dõi và tự tiến; nhân vật bị bỏ lại sẽ thua và có thể chơi lại. Va chạm với xe chưa được xử lý.
+Game sinh liên tục các hàng cỏ có cây, đá xen kẽ hàng đường có xe chạy và có giới hạn trái/phải; nhân vật có thể nhảy theo ô và bị cây đá chặn. Điểm thể hiện hàng xa nhất đã đạt tới. Camera theo dõi và tự tiến; nhân vật bị xe cán hoặc bị bỏ lại sẽ thua và có thể chơi lại.

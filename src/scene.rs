@@ -22,6 +22,8 @@ pub(crate) struct Road;
 #[derive(Component)]
 struct Vehicle {
     speed: f32,
+    row: i32,
+    half_length: f32,
 }
 
 #[derive(Resource)]
@@ -71,6 +73,9 @@ impl Plugin for ScenePlugin {
         let update_world = update_world.after(crate::camera::adjust_camera);
         app.add_systems(Update, update_world.run_if(in_state(GameState::Playing)));
         app.add_systems(Update, move_vehicles.run_if(in_state(GameState::Playing)));
+        let collision = check_vehicle_collision.after(move_vehicles);
+        let collision = collision.after(crate::player::move_player);
+        app.add_systems(Update, collision.run_if(in_state(GameState::Playing)));
         app.add_systems(OnExit(GameState::GameOver), reset_world);
     }
 }
@@ -273,7 +278,11 @@ fn spawn_traffic(
         let length = if is_truck { 2.4 } else { 1.3 };
         let x = -config::TRAFFIC_WRAP_X + phase + index as f32 * config::TRAFFIC_SPACING;
         let vehicle = commands.spawn((
-            Vehicle { speed },
+            Vehicle {
+                speed,
+                row: z_index,
+                half_length: length / 2.0,
+            },
             Transform::from_xyz(x, 0.0, 0.0),
             Visibility::default(),
             ChildOf(lane),
@@ -315,6 +324,25 @@ fn move_vehicles(time: Res<Time>, mut vehicles: Query<(&Vehicle, &mut Transform)
         let x = transform.translation.x + vehicle.speed * time.delta_secs();
         transform.translation.x =
             (x + config::TRAFFIC_WRAP_X).rem_euclid(width) - config::TRAFFIC_WRAP_X;
+    }
+}
+
+// Board 13: compare horizontal bounds only with vehicles on the player's row.
+#[rustfmt::skip]
+fn check_vehicle_collision(
+    player: Single<&mut Transform, With<Player>>,
+    vehicles: Query<(&Vehicle, &Transform), Without<Player>>,
+    mut next_state: ResMut<NextState<GameState>>,
+) {
+    let mut player = player.into_inner();
+    let row = player.translation.z.round() as i32;
+    for (vehicle, transform) in &vehicles {
+        if vehicle.row != row { continue; }
+        let distance = (player.translation.x - transform.translation.x).abs();
+        if distance > vehicle.half_length + config::PLAYER_COLLISION_HALF_WIDTH { continue; }
+        player.scale = Vec3::new(1.25, 0.15, 1.25);
+        next_state.set(GameState::GameOver);
+        return;
     }
 }
 

@@ -15,6 +15,7 @@ pub const PLAYER_HOP_DURATION: f32 = 0.12;
 pub const PLAYER_HOP_HEIGHT: f32 = 0.35;
 pub const PLAYER_LANDING_START: f32 = 0.75;
 pub const PLAYER_LANDING_SQUASH: f32 = 0.18;
+pub const PLAYER_COLLISION_HALF_WIDTH: f32 = 0.35;
 pub const WORLD_SEED: u64 = 20261201;
 pub const WORLD_MIN_X: i32 = -8;
 pub const WORLD_MAX_X: i32 = 8;
