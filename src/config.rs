@@ -24,3 +24,5 @@ pub const WORLD_SAFE_ROWS: i32 = 4;
 pub const WORLD_OBSTACLE_PERCENT: i32 = 14;
 pub const WORLD_ROAD_PERCENT: i32 = 40;
 pub const WORLD_MAX_ROAD_ROWS: u8 = 3;
+pub const TRAFFIC_WRAP_X: f32 = 24.0;
+pub const TRAFFIC_SPACING: f32 = 8.0;

@@ -19,6 +19,11 @@ struct Lane {
 #[derive(Component)]
 pub(crate) struct Road;
 
+#[derive(Component)]
+struct Vehicle {
+    speed: f32,
+}
+
 #[derive(Resource)]
 struct WorldGen {
     seed: u64,
@@ -45,6 +50,9 @@ struct SceneAssets {
     grass: [Handle<StandardMaterial>; 2],
     road: Handle<StandardMaterial>,
     stripe: Handle<StandardMaterial>,
+    vehicle_colors: [Handle<StandardMaterial>; 3],
+    vehicle_window: Handle<StandardMaterial>,
+    wheel: Handle<StandardMaterial>,
     trunk: Handle<StandardMaterial>,
     foliage: Handle<StandardMaterial>,
     stone: Handle<StandardMaterial>,
@@ -62,6 +70,7 @@ impl Plugin for ScenePlugin {
         app.add_systems(Startup, setup_scene);
         let update_world = update_world.after(crate::camera::adjust_camera);
         app.add_systems(Update, update_world.run_if(in_state(GameState::Playing)));
+        app.add_systems(Update, move_vehicles.run_if(in_state(GameState::Playing)));
         app.add_systems(OnExit(GameState::GameOver), reset_world);
     }
 }
@@ -110,6 +119,13 @@ fn setup_scene(
         ],
         road: matte_material(&mut materials, Color::srgb(0.24, 0.29, 0.36)),
         stripe: matte_material(&mut materials, Color::srgb(0.79, 0.83, 0.80)),
+        vehicle_colors: [
+            matte_material(&mut materials, Color::srgb(0.80, 0.22, 0.20)),
+            matte_material(&mut materials, Color::srgb(0.20, 0.55, 0.80)),
+            matte_material(&mut materials, Color::srgb(0.76, 0.65, 0.24)),
+        ],
+        vehicle_window: matte_material(&mut materials, Color::srgb(0.15, 0.20, 0.25)),
+        wheel: matte_material(&mut materials, Color::srgb(0.08, 0.08, 0.09)),
         trunk: matte_material(&mut materials, Color::srgb(0.42, 0.28, 0.18)),
         foliage: matte_material(&mut materials, Color::srgb(0.30, 0.57, 0.30)),
         stone: matte_material(&mut materials, Color::srgb(0.55, 0.58, 0.58)),
@@ -188,6 +204,7 @@ fn spawn_lane(
                 Vec3::new(0.9, 0.02, 0.06),
             );
         }
+        spawn_traffic(commands, world.seed, assets, lane_entity, z_index);
         return;
     }
 
@@ -230,6 +247,74 @@ fn spawn_lane(
                 Vec3::new(0.65, 0.4, 0.65),
             );
         }
+    }
+}
+
+// Board 11: use a separate seed per road so traffic does not change later terrain.
+fn spawn_traffic(
+    commands: &mut Commands,
+    seed: u64,
+    assets: &SceneAssets,
+    lane: Entity,
+    z_index: i32,
+) {
+    let mut rng = ChaCha8Rng::seed_from_u64(seed ^ (z_index as u64));
+    let direction = if rng.random_range(0..2) == 0 {
+        -1.0
+    } else {
+        1.0
+    };
+    let speed = direction * rng.random_range(1.5..3.0);
+    let phase = rng.random_range(0.0..config::TRAFFIC_SPACING);
+    let count = (2.0 * config::TRAFFIC_WRAP_X / config::TRAFFIC_SPACING) as i32;
+
+    for index in 0..count {
+        let is_truck = index % 3 == 0;
+        let length = if is_truck { 2.4 } else { 1.3 };
+        let x = -config::TRAFFIC_WRAP_X + phase + index as f32 * config::TRAFFIC_SPACING;
+        let vehicle = commands.spawn((
+            Vehicle { speed },
+            Transform::from_xyz(x, 0.0, 0.0),
+            Visibility::default(),
+            ChildOf(lane),
+        ));
+        let vehicle = vehicle.id();
+        let color = rng.random_range(0..assets.vehicle_colors.len());
+        spawn_box(
+            commands,
+            vehicle,
+            &assets.cube,
+            &assets.vehicle_colors[color],
+            Vec3::new(0.0, 0.36, 0.0),
+            Vec3::new(length, 0.45, 0.72),
+        );
+        spawn_box(
+            commands,
+            vehicle,
+            &assets.cube,
+            &assets.vehicle_window,
+            Vec3::new(direction * length * 0.2, 0.68, 0.0),
+            Vec3::new(0.65, 0.28, 0.65),
+        );
+        for x in [-length * 0.32, length * 0.32] {
+            spawn_box(
+                commands,
+                vehicle,
+                &assets.cube,
+                &assets.wheel,
+                Vec3::new(x, 0.18, 0.0),
+                Vec3::new(0.28, 0.3, 0.84),
+            );
+        }
+    }
+}
+
+fn move_vehicles(time: Res<Time>, mut vehicles: Query<(&Vehicle, &mut Transform)>) {
+    let width = config::TRAFFIC_WRAP_X * 2.0;
+    for (vehicle, mut transform) in &mut vehicles {
+        let x = transform.translation.x + vehicle.speed * time.delta_secs();
+        transform.translation.x =
+            (x + config::TRAFFIC_WRAP_X).rem_euclid(width) - config::TRAFFIC_WRAP_X;
     }
 }
 
