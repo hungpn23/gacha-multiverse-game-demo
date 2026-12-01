@@ -51,22 +51,40 @@ fn setup_camera(mut commands: Commands, rig: Res<CameraRig>) {
     commands.spawn((
         Camera3d::default(),
         Projection::Orthographic(projection),
+        Msaa::Sample4,
         camera_transform(&rig),
     ));
 }
 
-#[rustfmt::skip]
 fn adjust_camera(
     keys: Res<ButtonInput<KeyCode>>,
     mut rig: ResMut<CameraRig>,
     camera: Single<(&mut Transform, &mut Projection), With<Camera3d>>,
 ) {
-    if keys.just_pressed(KeyCode::Digit1) { rig.pitch -= config::CAMERA_ANGLE_STEP; }
-    if keys.just_pressed(KeyCode::Digit2) { rig.pitch += config::CAMERA_ANGLE_STEP; }
-    if keys.just_pressed(KeyCode::Digit3) { rig.yaw -= config::CAMERA_ANGLE_STEP; }
-    if keys.just_pressed(KeyCode::Digit4) { rig.yaw += config::CAMERA_ANGLE_STEP; }
-    if keys.just_pressed(KeyCode::Digit5) { rig.zoom_width -= config::CAMERA_WIDTH_STEP; }
-    if keys.just_pressed(KeyCode::Digit6) { rig.zoom_width += config::CAMERA_WIDTH_STEP; }
+    if keys.just_pressed(KeyCode::Digit1) {
+        rig.pitch -= config::CAMERA_ANGLE_STEP;
+    }
+
+    if keys.just_pressed(KeyCode::Digit2) {
+        rig.pitch += config::CAMERA_ANGLE_STEP;
+    }
+
+    if keys.just_pressed(KeyCode::Digit3) {
+        rig.yaw -= config::CAMERA_ANGLE_STEP;
+    }
+
+    if keys.just_pressed(KeyCode::Digit4) {
+        rig.yaw += config::CAMERA_ANGLE_STEP;
+    }
+
+    if keys.just_pressed(KeyCode::Digit5) {
+        rig.zoom_width -= config::CAMERA_WIDTH_STEP;
+    }
+
+    if keys.just_pressed(KeyCode::Digit6) {
+        rig.zoom_width += config::CAMERA_WIDTH_STEP;
+    }
+
     rig.pitch = rig
         .pitch
         .clamp(config::CAMERA_MIN_PITCH, config::CAMERA_MAX_PITCH);

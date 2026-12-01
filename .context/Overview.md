@@ -17,4 +17,4 @@ Game có thế giới sinh liên tục, camera di chuyển theo tiến độ, đ
 
 ## Trạng thái hiện tại
 
-Game mới đang ở bước tạo cảnh thử ban đầu với một mặt phẳng và khối đánh dấu; chưa có lối chơi.
+Game mới đang ở bước dựng cảnh tĩnh với các hàng cỏ, đường, cây và khối đánh dấu; chưa có lối chơi.
