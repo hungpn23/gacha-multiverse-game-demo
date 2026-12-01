@@ -20,6 +20,14 @@ struct Lane {
 pub(crate) struct Road;
 
 #[derive(Component)]
+struct River;
+
+#[derive(Component)]
+struct Log {
+    speed: f32,
+}
+
+#[derive(Component)]
 struct Vehicle {
     speed: f32,
     row: i32,
@@ -41,6 +49,7 @@ struct WorldGen {
     rng: ChaCha8Rng,
     next_row: i32,
     consecutive_hazards: u8,
+    consecutive_rivers: u8,
 }
 
 impl Default for WorldGen {
@@ -51,6 +60,7 @@ impl Default for WorldGen {
             rng: ChaCha8Rng::seed_from_u64(seed),
             next_row: config::WORLD_BEHIND_ROWS,
             consecutive_hazards: 0,
+            consecutive_rivers: 0,
         }
     }
 }
@@ -63,6 +73,7 @@ struct SceneAssets {
     stripe: Handle<StandardMaterial>,
     rail_ground: Handle<StandardMaterial>,
     rail_metal: Handle<StandardMaterial>,
+    water: Handle<StandardMaterial>,
     signal: Handle<StandardMaterial>,
     vehicle_colors: [Handle<StandardMaterial>; 3],
     vehicle_window: Handle<StandardMaterial>,
@@ -86,6 +97,7 @@ impl Plugin for ScenePlugin {
         app.add_systems(Update, update_world.run_if(in_state(GameState::Playing)));
         app.add_systems(Update, move_vehicles.run_if(in_state(GameState::Playing)));
         app.add_systems(Update, move_trains.run_if(in_state(GameState::Playing)));
+        app.add_systems(Update, move_logs.run_if(in_state(GameState::Playing)));
         let collision = check_vehicle_collision.after(move_vehicles);
         let collision = collision.after(move_trains);
         let collision = collision.after(crate::player::move_player);
@@ -140,6 +152,7 @@ fn setup_scene(
         stripe: matte_material(&mut materials, Color::srgb(0.79, 0.83, 0.80)),
         rail_ground: matte_material(&mut materials, Color::srgb(0.46, 0.40, 0.35)),
         rail_metal: matte_material(&mut materials, Color::srgb(0.65, 0.67, 0.66)),
+        water: matte_material(&mut materials, Color::srgb(0.15, 0.49, 0.72)),
         signal: matte_material(&mut materials, Color::srgb(1.0, 0.03, 0.03)),
         vehicle_colors: [
             matte_material(&mut materials, Color::srgb(0.80, 0.22, 0.20)),
@@ -186,7 +199,7 @@ fn spawn_lane(
         Visibility::default(),
     ));
     let lane_entity = lane.id();
-    // Board 10, 14: keep the opening safe and limit consecutive hazardous rows.
+    // Board 10, 14, 15: keep the opening safe and limit hazardous rows.
     let roll = if z_index <= -config::WORLD_SAFE_ROWS
         && world.consecutive_hazards < config::WORLD_MAX_HAZARD_ROWS
     {
@@ -196,7 +209,19 @@ fn spawn_lane(
     };
     let is_road = roll < config::WORLD_ROAD_PERCENT;
     let is_rail = !is_road && roll < config::WORLD_ROAD_PERCENT + config::WORLD_RAIL_PERCENT;
-    if is_road || is_rail {
+    let is_river = !is_road
+        && !is_rail
+        && roll
+            < config::WORLD_ROAD_PERCENT + config::WORLD_RAIL_PERCENT + config::WORLD_RIVER_PERCENT
+        && world.consecutive_rivers < config::WORLD_MAX_RIVER_ROWS;
+    if is_river {
+        world.consecutive_rivers += 1;
+        let mut lane = commands.entity(lane_entity);
+        lane.insert(River);
+    } else {
+        world.consecutive_rivers = 0;
+    }
+    if is_road || is_rail || is_river {
         world.consecutive_hazards += 1;
     } else {
         world.consecutive_hazards = 0;
@@ -209,6 +234,8 @@ fn spawn_lane(
         &assets.road
     } else if is_rail {
         &assets.rail_ground
+    } else if is_river {
+        &assets.water
     } else if z_index % 2 == 0 {
         &assets.grass[0]
     } else {
@@ -242,6 +269,11 @@ fn spawn_lane(
 
     if is_rail {
         spawn_railway(commands, world.seed, assets, lane_entity, z_index);
+        return;
+    }
+
+    if is_river {
+        spawn_logs(commands, world.seed, assets, lane_entity, z_index);
         return;
     }
 
@@ -486,6 +518,46 @@ fn move_vehicles(time: Res<Time>, mut vehicles: Query<(&Vehicle, &mut Transform)
     }
 }
 
+// Board 15: logs in the same river row share a direction and speed.
+fn spawn_logs(
+    commands: &mut Commands,
+    seed: u64,
+    assets: &SceneAssets,
+    lane: Entity,
+    z_index: i32,
+) {
+    let mut rng = ChaCha8Rng::seed_from_u64(seed ^ z_index as u64 ^ 15);
+    let direction = if rng.random_range(0..2) == 0 {
+        -1.0
+    } else {
+        1.0
+    };
+    let speed = direction * rng.random_range(0.8..1.5);
+    let phase = rng.random_range(0.0..config::LOG_SPACING);
+    let count = (2.0 * config::LOG_WRAP_X / config::LOG_SPACING) as i32;
+    for index in 0..count {
+        let x = -config::LOG_WRAP_X + phase + index as f32 * config::LOG_SPACING;
+        let length = rng.random_range(2.4..4.0);
+        let mut transform = Transform::from_xyz(x, 0.18, 0.0);
+        transform.scale = Vec3::new(length, 0.36, 0.8);
+        commands.spawn((
+            Log { speed },
+            Mesh3d(assets.cube.clone()),
+            MeshMaterial3d(assets.trunk.clone()),
+            transform,
+            ChildOf(lane),
+        ));
+    }
+}
+
+fn move_logs(time: Res<Time>, mut logs: Query<(&Log, &mut Transform)>) {
+    let width = config::LOG_WRAP_X * 2.0;
+    for (log, mut transform) in &mut logs {
+        let x = transform.translation.x + log.speed * time.delta_secs();
+        transform.translation.x = (x + config::LOG_WRAP_X).rem_euclid(width) - config::LOG_WRAP_X;
+    }
+}
+
 // Board 13, 14: compare horizontal bounds only with visible vehicles on the player's row.
 #[rustfmt::skip]
 fn check_vehicle_collision(
@@ -543,4 +615,5 @@ fn reset_world(
     world.rng = ChaCha8Rng::seed_from_u64(world.seed);
     world.next_row = config::WORLD_BEHIND_ROWS;
     world.consecutive_hazards = 0;
+    world.consecutive_rivers = 0;
 }

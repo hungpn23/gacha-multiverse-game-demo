@@ -17,4 +17,4 @@ Game có thế giới sinh liên tục, camera di chuyển theo tiến độ, đ
 
 ## Trạng thái hiện tại
 
-Game sinh liên tục các hàng cỏ có cây, đá xen kẽ đường có xe và đường ray có tàu, cùng giới hạn trái/phải. Đèn cảnh báo nhấp nháy trước khi tàu chạy qua. Điểm thể hiện hàng xa nhất đã đạt tới; nhân vật bị xe, tàu cán hoặc bị camera bỏ lại sẽ thua và có thể chơi lại.
+Game sinh liên tục các hàng cỏ có cây, đá xen kẽ đường có xe, đường ray có tàu và sông có gỗ trôi, cùng giới hạn trái/phải. Đèn cảnh báo nhấp nháy trước khi tàu chạy qua. Điểm thể hiện hàng xa nhất đã đạt tới; nhân vật bị xe, tàu cán hoặc bị camera bỏ lại sẽ thua và có thể chơi lại. Cơ chế đứng trên gỗ và rơi xuống nước chưa được xử lý.
