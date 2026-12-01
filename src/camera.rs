@@ -1,6 +1,6 @@
 use bevy::{camera::ScalingMode, prelude::*};
 
-use crate::{config, player::Player};
+use crate::{config, game::GameState, player::Player};
 
 pub struct GameCameraPlugin;
 
@@ -8,7 +8,9 @@ impl Plugin for GameCameraPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<CameraRig>();
         app.add_systems(Startup, setup_camera);
-        app.add_systems(Update, adjust_camera.after(crate::player::move_player));
+        let update_camera = adjust_camera.after(crate::player::move_player);
+        app.add_systems(Update, update_camera.run_if(in_state(GameState::Playing)));
+        app.add_systems(OnExit(GameState::GameOver), reset_camera);
     }
 }
 
@@ -20,6 +22,8 @@ struct CameraRig {
     zoom_width: f32,
     follow_lerp: f32,
     furthest_z: f32,
+    scroll_z: f32,
+    scroll_speed: f32,
 }
 
 impl Default for CameraRig {
@@ -31,6 +35,8 @@ impl Default for CameraRig {
             zoom_width: config::CAMERA_WIDTH,
             follow_lerp: config::CAMERA_FOLLOW_LERP,
             furthest_z: 0.0,
+            scroll_z: 0.0,
+            scroll_speed: config::CAMERA_SCROLL_SPEED,
         }
     }
 }
@@ -105,10 +111,13 @@ fn adjust_camera(
     let (mut transform, mut projection) = camera.into_inner();
     let (player, player_transform) = *player;
     rig.furthest_z = rig.furthest_z.min(player.grid_position.y as f32);
+    rig.scroll_z = rig.scroll_z.min(rig.furthest_z);
+    rig.scroll_z -= rig.scroll_speed * time.delta_secs();
+    rig.scroll_speed += config::CAMERA_SCROLL_ACCELERATION * time.delta_secs();
     let target = Vec3::new(
         player_transform.translation.x,
         0.0,
-        rig.furthest_z - config::CAMERA_LOOK_AHEAD,
+        rig.scroll_z - config::CAMERA_LOOK_AHEAD,
     );
     let desired = camera_transform(&rig, target);
     let follow_weight = (rig.follow_lerp * time.delta_secs()).min(1.0);
@@ -121,4 +130,13 @@ fn adjust_camera(
             viewport_width: rig.zoom_width,
         };
     }
+}
+
+fn reset_camera(mut rig: ResMut<CameraRig>, camera: Single<&mut Transform, With<Camera3d>>) {
+    rig.furthest_z = 0.0;
+    rig.scroll_z = 0.0;
+    rig.scroll_speed = config::CAMERA_SCROLL_SPEED;
+    let target = Vec3::new(0.0, 0.0, -config::CAMERA_LOOK_AHEAD);
+    let mut transform = camera.into_inner();
+    *transform = camera_transform(&rig, target);
 }

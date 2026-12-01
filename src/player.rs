@@ -2,6 +2,7 @@ use bevy::prelude::*;
 
 use crate::{
     config,
+    game::GameState,
     scene::{BlockedCells, matte_material},
 };
 
@@ -10,7 +11,8 @@ pub struct PlayerPlugin;
 impl Plugin for PlayerPlugin {
     fn build(&self, app: &mut App) {
         app.add_systems(Startup, spawn_player);
-        app.add_systems(Update, move_player);
+        app.add_systems(Update, move_player.run_if(in_state(GameState::Playing)));
+        app.add_systems(OnExit(GameState::GameOver), reset_player);
     }
 }
 
@@ -25,6 +27,15 @@ struct Hop {
     from: IVec2,
     to: IVec2,
     elapsed: f32,
+}
+
+fn reset_player(player: Single<(&mut Player, &mut Transform)>) {
+    let (mut player, mut transform) = player.into_inner();
+    player.grid_position = IVec2::ZERO;
+    player.hop = None;
+    player.buffered_direction = None;
+    transform.translation = Vec3::ZERO;
+    transform.scale = Vec3::ONE;
 }
 
 impl Player {
