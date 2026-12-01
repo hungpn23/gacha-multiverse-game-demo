@@ -63,7 +63,7 @@ fn setup_scene(
     let foliage = matte_material(&mut materials, Color::srgb(0.30, 0.57, 0.30));
     let stone = matte_material(&mut materials, Color::srgb(0.55, 0.58, 0.58));
 
-    for row in -8..=3 {
+    for row in -20..=8 {
         let material = match row {
             -4..=-2 => &road,
             _ if row % 2 == 0 => &grass,
@@ -74,12 +74,12 @@ fn setup_scene(
             &cube,
             material,
             Vec3::new(0.0, -0.05, row as f32),
-            Vec3::new(14.0, 0.1, 1.0),
+            Vec3::new(28.0, 0.1, 1.0),
         );
     }
 
     for row in [-4.0, -3.0, -2.0] {
-        for column in -3..=3 {
+        for column in -7..=7 {
             spawn_box(
                 &mut commands,
                 &cube,

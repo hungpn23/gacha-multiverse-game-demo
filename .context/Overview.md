@@ -17,4 +17,4 @@ Game có thế giới sinh liên tục, camera di chuyển theo tiến độ, đ
 
 ## Trạng thái hiện tại
 
-Game mới có cảnh tĩnh với các hàng cỏ, đường, cây, đá và nhân vật mẫu có thể nhảy theo ô; cây và đá chặn đường đi.
+Game mới có cảnh tĩnh với các hàng cỏ, đường, cây, đá và nhân vật mẫu có thể nhảy theo ô; cây và đá chặn đường đi, camera theo dõi nhân vật và không lùi theo khi nhân vật đi lùi.

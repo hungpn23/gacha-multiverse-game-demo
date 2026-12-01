@@ -15,8 +15,8 @@ impl Plugin for PlayerPlugin {
 }
 
 #[derive(Component)]
-struct Player {
-    grid_position: IVec2,
+pub(crate) struct Player {
+    pub(crate) grid_position: IVec2,
     hop: Option<Hop>,
     buffered_direction: Option<IVec2>,
 }
@@ -64,7 +64,7 @@ fn input_direction(keys: &ButtonInput<KeyCode>) -> Option<IVec2> {
 }
 
 #[rustfmt::skip]
-fn move_player(
+pub(crate) fn move_player(
     keys: Res<ButtonInput<KeyCode>>,
     time: Res<Time>,
     blocked: Res<BlockedCells>,

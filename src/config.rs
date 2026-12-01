@@ -1,8 +1,9 @@
 pub const CAMERA_PITCH: f32 = 48.0;
 pub const CAMERA_YAW: f32 = 20.0;
 pub const CAMERA_DISTANCE: f32 = 40.0;
-pub const CAMERA_WIDTH: f32 = 9.0;
-pub const CAMERA_LOOK_AHEAD: f32 = 2.0;
+pub const CAMERA_WIDTH: f32 = 20.0;
+pub const CAMERA_LOOK_AHEAD: f32 = 3.5;
+pub const CAMERA_FOLLOW_LERP: f32 = 5.0;
 pub const CAMERA_ANGLE_STEP: f32 = 2.0;
 pub const CAMERA_WIDTH_STEP: f32 = 0.5;
 pub const CAMERA_MIN_WIDTH: f32 = 1.0;

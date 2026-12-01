@@ -18,21 +18,21 @@
 
 ## 1. Camera (quan trọng nhất)
 - Dùng Camera3d với Projection::Orthographic. Không dùng perspective.
-- ScalingMode::FixedHorizontal, chiều rộng nhìn thấy khoảng 9 ô,
+- ScalingMode::FixedHorizontal, chiều rộng nhìn thấy khoảng 20 ô theo video tham khảo,
   để độ rộng thế giới nhìn thấy không đổi khi cửa sổ đổi tỉ lệ.
 - Các thông số nằm trong một Resource tên CameraRig, mặc định:
     pitch    = 48° (ước lượng từ ảnh tham khảo; độ cao nhìn xuống so với mặt phẳng ngang)
     yaw      = 20° (ước lượng từ ảnh tham khảo; làm các làn đường dốc nhẹ về bên phải màn hình)
     distance = 40.0 (với ortho chỉ cần đủ xa để không bị clip)
-    zoom_width = 9.0 ô
+    zoom_width = 20.0 ô
     follow_lerp = 5.0
 - Quy ước toạ độ: Y hướng lên, người chơi tiến về phía -Z, ô lưới 1.0 đơn vị.
 - Vị trí camera mỗi frame:
     offset = Quat::from_rotation_y(yaw) * Quat::from_rotation_x(-pitch) * Vec3::Z * distance
     camera.translation = lerp(camera.translation, target + offset, follow_lerp * dt)
-    rồi camera.look_at(target, Vec3::Y)
+    giữ hướng camera cố định theo pitch và yaw trong lúc di chuyển, như video tham khảo.
   Nếu thấy làn đường dốc sai bên (dốc trái thay vì phải), đổi dấu yaw.
-- Điểm target của camera không đặt đúng chỗ nhân vật. Dịch về phía trước khoảng 2 ô
+- Điểm target của camera không đặt đúng chỗ nhân vật. Dịch về phía trước khoảng 3,5 ô
   để nhân vật nằm ở khoảng 1/3 dưới màn hình, nhìn thấy nhiều hàng phía trước hơn phía sau.
 - Camera chỉ đi theo trục Z (tiến lên) và X nhẹ nhàng. Không bao giờ lùi lại
   khi người chơi đi lùi. Chỉ cập nhật target theo hàng xa nhất đã đạt tới.

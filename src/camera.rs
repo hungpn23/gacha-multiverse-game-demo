@@ -1,6 +1,6 @@
 use bevy::{camera::ScalingMode, prelude::*};
 
-use crate::config;
+use crate::{config, player::Player};
 
 pub struct GameCameraPlugin;
 
@@ -8,7 +8,7 @@ impl Plugin for GameCameraPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<CameraRig>();
         app.add_systems(Startup, setup_camera);
-        app.add_systems(Update, adjust_camera);
+        app.add_systems(Update, adjust_camera.after(crate::player::move_player));
     }
 }
 
@@ -18,6 +18,8 @@ struct CameraRig {
     yaw: f32,
     distance: f32,
     zoom_width: f32,
+    follow_lerp: f32,
+    furthest_z: f32,
 }
 
 impl Default for CameraRig {
@@ -27,12 +29,13 @@ impl Default for CameraRig {
             yaw: config::CAMERA_YAW,
             distance: config::CAMERA_DISTANCE,
             zoom_width: config::CAMERA_WIDTH,
+            follow_lerp: config::CAMERA_FOLLOW_LERP,
+            furthest_z: 0.0,
         }
     }
 }
 
-fn camera_transform(rig: &CameraRig) -> Transform {
-    let target = Vec3::new(0.0, 0.0, -config::CAMERA_LOOK_AHEAD);
+fn camera_transform(rig: &CameraRig, target: Vec3) -> Transform {
     let pitch = rig.pitch.to_radians();
     let yaw = rig.yaw.to_radians();
     let offset = Quat::from_rotation_y(yaw) * Quat::from_rotation_x(-pitch) * Vec3::Z;
@@ -52,13 +55,15 @@ fn setup_camera(mut commands: Commands, rig: Res<CameraRig>) {
         Camera3d::default(),
         Projection::Orthographic(projection),
         Msaa::Sample4,
-        camera_transform(&rig),
+        camera_transform(&rig, Vec3::new(0.0, 0.0, -config::CAMERA_LOOK_AHEAD)),
     ));
 }
 
 fn adjust_camera(
     keys: Res<ButtonInput<KeyCode>>,
+    time: Res<Time>,
     mut rig: ResMut<CameraRig>,
+    player: Single<(&Player, &Transform), Without<Camera3d>>,
     camera: Single<(&mut Transform, &mut Projection), With<Camera3d>>,
 ) {
     if keys.just_pressed(KeyCode::Digit1) {
@@ -98,7 +103,19 @@ fn adjust_camera(
     }
 
     let (mut transform, mut projection) = camera.into_inner();
-    *transform = camera_transform(&rig);
+    let (player, player_transform) = *player;
+    rig.furthest_z = rig.furthest_z.min(player.grid_position.y as f32);
+    let target = Vec3::new(
+        player_transform.translation.x,
+        0.0,
+        rig.furthest_z - config::CAMERA_LOOK_AHEAD,
+    );
+    let desired = camera_transform(&rig, target);
+    let follow_weight = (rig.follow_lerp * time.delta_secs()).min(1.0);
+    transform.translation = transform
+        .translation
+        .lerp(desired.translation, follow_weight);
+    transform.rotation = desired.rotation;
     if let Projection::Orthographic(orthographic) = &mut *projection {
         orthographic.scaling_mode = ScalingMode::FixedHorizontal {
             viewport_width: rig.zoom_width,
