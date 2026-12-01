@@ -160,6 +160,92 @@ fn spawn_box(
     ));
 }
 
+// Board 09: the same tree shape is used in grass and at the map edges.
+fn spawn_tree(
+    commands: &mut Commands,
+    assets: &SceneAssets,
+    parent: Entity,
+    x: f32,
+    height_scale: f32,
+) {
+    spawn_box(
+        commands,
+        parent,
+        &assets.cube,
+        &assets.trunk,
+        Vec3::new(x, 0.35 * height_scale, 0.0),
+        Vec3::new(0.3, 0.7 * height_scale, 0.3),
+    );
+    spawn_box(
+        commands,
+        parent,
+        &assets.cube,
+        &assets.foliage,
+        Vec3::new(x, height_scale, 0.0),
+        Vec3::new(0.9, 0.8 * height_scale, 0.9),
+    );
+}
+
+// Board 09: trees and rocks fill both sides outside the playable area.
+fn spawn_boundaries(
+    commands: &mut Commands,
+    assets: &SceneAssets,
+    blocked: &mut BlockedCells,
+    lane: Entity,
+    z_index: i32,
+    seed: u64,
+) {
+    let mut rng = ChaCha8Rng::seed_from_u64(seed ^ z_index as u64 ^ 90);
+    let grass = if z_index % 2 == 0 {
+        &assets.grass[0]
+    } else {
+        &assets.grass[1]
+    };
+
+    for (edge_x, side) in [(config::WORLD_MIN_X - 1, -1), (config::WORLD_MAX_X + 1, 1)] {
+        let bank_x = edge_x as f32 + side as f32 * 0.5;
+        spawn_box(
+            commands,
+            lane,
+            &assets.cube,
+            grass,
+            Vec3::new(bank_x, -0.05, 0.0),
+            Vec3::new(2.0, 0.1, 1.0),
+        );
+    }
+
+    let forests = [
+        (
+            config::WORLD_MIN_X - 2,
+            -config::WORLD_PLAYABLE_HALF_WIDTH - 1,
+        ),
+        (
+            config::WORLD_PLAYABLE_HALF_WIDTH + 1,
+            config::WORLD_MAX_X + 2,
+        ),
+    ];
+
+    for (start_x, end_x) in forests {
+        for x in start_x..=end_x {
+            blocked.0.insert(IVec2::new(x, z_index));
+
+            if rng.random_range(0..4) == 0 {
+                spawn_box(
+                    commands,
+                    lane,
+                    &assets.cube,
+                    &assets.stone,
+                    Vec3::new(x as f32, 0.4, 0.0),
+                    Vec3::new(0.9, 0.8, 0.9),
+                );
+            } else {
+                let height_scale = rng.random_range(0.8..1.4);
+                spawn_tree(commands, assets, lane, x as f32, height_scale);
+            }
+        }
+    }
+}
+
 fn setup_scene(
     mut commands: Commands,
     mut meshes: ResMut<Assets<Mesh>>,
@@ -223,6 +309,7 @@ fn spawn_lane(
         Visibility::default(),
     ));
     let lane_entity = lane.id();
+    spawn_boundaries(commands, assets, blocked, lane_entity, z_index, world.seed);
     // Board 20: farther rows increase difficulty up to a fixed maximum.
     let distance = (-z_index - config::WORLD_SAFE_ROWS).max(0) as f32;
     let difficulty = (distance / config::DIFFICULTY_RAMP_ROWS).min(1.0);
@@ -325,35 +412,24 @@ fn spawn_lane(
         if x == 0 || world.rng.random_range(0..100) >= obstacle_percent {
             continue;
         }
-        blocked.0.insert(IVec2::new(x, z_index));
-        let x = x as f32;
+        // Board 09: keep the terrain RNG sequence when the forest covers a cell.
+        let is_tree = world.rng.random_range(0..2) == 0;
+        let position = IVec2::new(x, z_index);
+        if blocked.0.insert(position) {
+            let x = x as f32;
 
-        if world.rng.random_range(0..2) == 0 {
-            spawn_box(
-                commands,
-                lane_entity,
-                &assets.cube,
-                &assets.trunk,
-                Vec3::new(x, 0.35, 0.0),
-                Vec3::new(0.3, 0.7, 0.3),
-            );
-            spawn_box(
-                commands,
-                lane_entity,
-                &assets.cube,
-                &assets.foliage,
-                Vec3::new(x, 1.0, 0.0),
-                Vec3::new(0.9, 0.8, 0.9),
-            );
-        } else {
-            spawn_box(
-                commands,
-                lane_entity,
-                &assets.cube,
-                &assets.stone,
-                Vec3::new(x, 0.2, 0.0),
-                Vec3::new(0.65, 0.4, 0.65),
-            );
+            if is_tree {
+                spawn_tree(commands, assets, lane_entity, x, 1.0);
+            } else {
+                spawn_box(
+                    commands,
+                    lane_entity,
+                    &assets.cube,
+                    &assets.stone,
+                    Vec3::new(x, 0.2, 0.0),
+                    Vec3::new(0.65, 0.4, 0.65),
+                );
+            }
         }
     }
     spawn_coins(commands, world.seed, blocked, assets, lane_entity, z_index);
@@ -564,7 +640,7 @@ fn spawn_railway(
     } else {
         1.0
     };
-    let speed = direction * rng.random_range(12.0..16.0);
+    let speed = direction * rng.random_range(40.0..44.0);
     let elapsed = rng.random_range(0.0..config::TRAIN_WAIT);
     let train = commands.spawn((
         Train { elapsed, signal },
@@ -609,7 +685,7 @@ fn move_trains(
         let warning_end = config::TRAIN_WAIT + config::TRAIN_WARNING;
         let distance = 2.0 * (config::TRAIN_START_X + config::TRAIN_HALF_LENGTH);
         let travel_duration = distance / vehicle.speed.abs();
-        let cycle = warning_end + travel_duration + 2.0;
+        let cycle = warning_end + travel_duration;
         train.elapsed = (train.elapsed + time.delta_secs()).rem_euclid(cycle);
         let warning = train.elapsed >= config::TRAIN_WAIT && train.elapsed < warning_end;
         let blinking = (train.elapsed - config::TRAIN_WAIT).rem_euclid(0.4) < 0.2;
@@ -686,10 +762,11 @@ fn move_logs(time: Res<Time>, mut logs: Query<(&Log, &mut Transform)>) {
     }
 }
 
-// Board 16: a landed player is carried by the supporting log, or falls into water.
+// Board 09, 16: logs carry the player until a tree or rock blocks the way.
 #[rustfmt::skip]
 fn ride_logs(
     time: Res<Time>,
+    blocked: Res<BlockedCells>,
     player: Single<(&mut Player, &mut Transform)>,
     rivers: Query<&Lane, With<River>>,
     logs: Query<(Entity, &Log, &Transform), Without<Player>>,
@@ -709,7 +786,9 @@ fn ride_logs(
     }
 
     if let Some(log_entity) = player.riding && let Ok((_, log, _)) = logs.get(log_entity) {
-        transform.translation.x += log.speed * time.delta_secs();
+        let next_x = transform.translation.x + log.speed * time.delta_secs();
+        let next_cell = IVec2::new(next_x.round() as i32, row);
+        if !blocked.0.contains(&next_cell) { transform.translation.x = next_x; }
     }
 
     for (entity, log, log_transform) in &logs {
