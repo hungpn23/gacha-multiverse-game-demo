@@ -1,18 +1,86 @@
 use bevy::prelude::*;
 
-use crate::scene::matte_material;
+use crate::{config, scene::matte_material};
 
 pub struct PlayerPlugin;
 
 impl Plugin for PlayerPlugin {
     fn build(&self, app: &mut App) {
         app.add_systems(Startup, spawn_player);
+        app.add_systems(Update, move_player);
     }
 }
 
 #[derive(Component)]
 struct Player {
     grid_position: IVec2,
+    hop: Option<Hop>,
+    buffered_direction: Option<IVec2>,
+}
+
+struct Hop {
+    from: IVec2,
+    to: IVec2,
+    elapsed: f32,
+}
+
+impl Player {
+    fn start_hop(&mut self, direction: IVec2) {
+        self.hop = Some(Hop {
+            from: self.grid_position,
+            to: self.grid_position + direction,
+            elapsed: 0.0,
+        });
+    }
+}
+
+#[rustfmt::skip]
+fn input_direction(keys: &ButtonInput<KeyCode>) -> Option<IVec2> {
+    if keys.just_pressed(KeyCode::KeyW) || keys.just_pressed(KeyCode::ArrowUp) { return Some(IVec2::new(0, -1)); }
+    if keys.just_pressed(KeyCode::KeyS) || keys.just_pressed(KeyCode::ArrowDown) { return Some(IVec2::new(0, 1)); }
+    if keys.just_pressed(KeyCode::KeyA) || keys.just_pressed(KeyCode::ArrowLeft) { return Some(IVec2::new(-1, 0)); }
+    if keys.just_pressed(KeyCode::KeyD) || keys.just_pressed(KeyCode::ArrowRight) { return Some(IVec2::new(1, 0)); }
+    None
+}
+
+#[rustfmt::skip]
+fn move_player(
+    keys: Res<ButtonInput<KeyCode>>,
+    time: Res<Time>,
+    player: Single<(&mut Player, &mut Transform)>,
+) {
+    let (mut player, mut transform) = player.into_inner();
+
+    if let Some(direction) = input_direction(&keys) {
+        if player.hop.is_some() {
+            if player.buffered_direction.is_none() { player.buffered_direction = Some(direction); }
+        } else {
+            player.start_hop(direction);
+        }
+    }
+
+    let Some(mut hop) = player.hop.take() else { return };
+    hop.elapsed += time.delta_secs();
+    let progress = (hop.elapsed / config::PLAYER_HOP_DURATION).min(1.0);
+    let eased = progress * progress * (3.0 - 2.0 * progress);
+    let from = Vec3::new(hop.from.x as f32, 0.0, hop.from.y as f32);
+    let to = Vec3::new(hop.to.x as f32, 0.0, hop.to.y as f32);
+    transform.translation = from.lerp(to, eased);
+    transform.translation.y = 4.0 * config::PLAYER_HOP_HEIGHT * progress * (1.0 - progress);
+
+    let landing = (progress - config::PLAYER_LANDING_START).max(0.0);
+    let landing = landing / (1.0 - config::PLAYER_LANDING_START);
+    let squash = landing * config::PLAYER_LANDING_SQUASH;
+    transform.scale = Vec3::new(1.0 + squash, 1.0 - squash, 1.0 + squash);
+
+    if progress >= 1.0 {
+        player.grid_position = hop.to;
+        transform.translation = to;
+        transform.scale = Vec3::ONE;
+        if let Some(direction) = player.buffered_direction.take() { player.start_hop(direction); }
+    } else {
+        player.hop = Some(hop);
+    }
 }
 
 fn spawn_part(
@@ -45,6 +113,8 @@ fn spawn_player(
 
     let player = Player {
         grid_position: IVec2::ZERO,
+        hop: None,
+        buffered_direction: None,
     };
     // The second grid coordinate maps to Z; forward is negative Z.
     let position = Vec3::new(
