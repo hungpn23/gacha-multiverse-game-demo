@@ -57,150 +57,165 @@ Chờ 3 giây, báo 1 giây, nửa chiều dài tàu 3 => cả tàu dài 6; tâm
 
 ### spawn_railway: ray, đèn và tàu
 
-Nguồn: `src/scene.rs`, dòng 586–677.
+Nguồn: `src/scene.rs`, dòng 640–739.
 
 ```rust
- 586 | // Board 14: tracks, a flashing signal and a train share the lane's lifetime.
- 587 | fn spawn_railway(
- 588 |     commands: &mut Commands,
- 589 |     seed: u64,
- 590 |     assets: &SceneAssets,
- 591 |     lane: Entity,
- 592 |     z_index: i32,
- 593 | ) {
- 594 |     let width = (config::WORLD_MAX_X - config::WORLD_MIN_X + 1) as f32;
- 595 |     let center = (config::WORLD_MIN_X + config::WORLD_MAX_X) as f32 / 2.0;
- 596 |     for z in [-0.3, 0.3] {
- 597 |         spawn_box(
- 598 |             commands,
- 599 |             lane,
- 600 |             &assets.cube,
- 601 |             &assets.rail_metal,
- 602 |             Vec3::new(center, 0.04, z),
- 603 |             Vec3::new(width, 0.08, 0.08),
- 604 |         );
- 605 |     }
- 606 |     for x in config::WORLD_MIN_X..=config::WORLD_MAX_X {
- 607 |         spawn_box(
- 608 |             commands,
- 609 |             lane,
- 610 |             &assets.cube,
- 611 |             &assets.trunk,
- 612 |             Vec3::new(x as f32, 0.01, 0.0),
- 613 |             Vec3::new(0.16, 0.04, 0.85),
- 614 |         );
- 615 |     }
- 616 |
- 617 |     spawn_box(
- 618 |         commands,
- 619 |         lane,
- 620 |         &assets.cube,
- 621 |         &assets.wheel,
- 622 |         Vec3::new(4.0, 0.45, 0.35),
- 623 |         Vec3::new(0.14, 0.9, 0.14),
- 624 |     );
- 625 |     let mut signal_transform = Transform::from_xyz(4.0, 1.0, 0.35);
- 626 |     signal_transform.scale = Vec3::splat(0.32);
- 627 |     let signal = commands.spawn((
- 628 |         RailSignal,
- 629 |         Mesh3d(assets.cube.clone()),
- 630 |         MeshMaterial3d(assets.signal.clone()),
- 631 |         signal_transform,
- 632 |         Visibility::Hidden,
- 633 |         ChildOf(lane),
- 634 |     ));
- 635 |     let signal = signal.id();
- 636 |
- 637 |     let mut rng = ChaCha8Rng::seed_from_u64(seed ^ z_index as u64 ^ 14);
- 638 |     let direction = if rng.random_range(0..2) == 0 {
- 639 |         -1.0
- 640 |     } else {
- 641 |         1.0
- 642 |     };
- 643 |     let speed = direction * rng.random_range(40.0..44.0);
- 644 |     let elapsed = rng.random_range(0.0..config::TRAIN_WAIT);
- 645 |     let train = commands.spawn((
- 646 |         Train { elapsed, signal },
- 647 |         Vehicle {
- 648 |             speed,
- 649 |             row: z_index,
- 650 |             half_length: config::TRAIN_HALF_LENGTH,
- 651 |         },
- 652 |         Transform::from_xyz(
- 653 |             -direction * (config::TRAIN_START_X + config::TRAIN_HALF_LENGTH),
- 654 |             0.0,
- 655 |             0.0,
- 656 |         ),
- 657 |         Visibility::Hidden,
- 658 |         ChildOf(lane),
- 659 |     ));
- 660 |     let train = train.id();
- 661 |     spawn_box(
- 662 |         commands,
- 663 |         train,
- 664 |         &assets.cube,
- 665 |         &assets.vehicle_colors[0],
- 666 |         Vec3::new(0.0, 0.65, 0.0),
- 667 |         Vec3::new(config::TRAIN_HALF_LENGTH * 2.0, 1.2, 0.8),
- 668 |     );
- 669 |     spawn_box(
- 670 |         commands,
- 671 |         train,
- 672 |         &assets.cube,
- 673 |         &assets.vehicle_window,
- 674 |         Vec3::new(direction * 2.2, 1.0, 0.0),
- 675 |         Vec3::new(0.8, 0.35, 0.82),
- 676 |     );
- 677 | }
+ 640 | // Board 14: tracks, a flashing signal and a train share the lane's lifetime.
+ 641 | fn spawn_railway(
+ 642 |     commands: &mut Commands,
+ 643 |     seed: u64,
+ 644 |     assets: &SceneAssets,
+ 645 |     lane: Entity,
+ 646 |     z_index: i32,
+ 647 | ) {
+ 648 |     let width = (config::WORLD_MAX_X - config::WORLD_MIN_X + 1) as f32;
+ 649 |     let center = (config::WORLD_MIN_X + config::WORLD_MAX_X) as f32 / 2.0;
+ 650 |
+ 651 |     for z in [-0.3, 0.3] {
+ 652 |         spawn_box(
+ 653 |             commands,
+ 654 |             lane,
+ 655 |             &assets.cube,
+ 656 |             &assets.rail_metal,
+ 657 |             Vec3::new(center, 0.04, z),
+ 658 |             Vec3::new(width, 0.08, 0.08),
+ 659 |         );
+ 660 |     }
+ 661 |
+ 662 |     for x in config::WORLD_MIN_X..=config::WORLD_MAX_X {
+ 663 |         spawn_box(
+ 664 |             commands,
+ 665 |             lane,
+ 666 |             &assets.cube,
+ 667 |             &assets.trunk,
+ 668 |             Vec3::new(x as f32, 0.01, 0.0),
+ 669 |             Vec3::new(0.16, 0.04, 0.85),
+ 670 |         );
+ 671 |     }
+ 672 |
+ 673 |     spawn_box(
+ 674 |         commands,
+ 675 |         lane,
+ 676 |         &assets.cube,
+ 677 |         &assets.wheel,
+ 678 |         Vec3::new(4.0, 0.45, 0.35),
+ 679 |         Vec3::new(0.14, 0.9, 0.14),
+ 680 |     );
+ 681 |
+ 682 |     let mut signal_transform = Transform::from_xyz(4.0, 1.0, 0.35);
+ 683 |
+ 684 |     signal_transform.scale = Vec3::splat(0.32);
+ 685 |
+ 686 |     let signal = commands.spawn((
+ 687 |         RailSignal,
+ 688 |         Mesh3d(assets.cube.clone()),
+ 689 |         MeshMaterial3d(assets.signal.clone()),
+ 690 |         signal_transform,
+ 691 |         Visibility::Hidden,
+ 692 |         ChildOf(lane),
+ 693 |     ));
+ 694 |     let signal = signal.id();
+ 695 |
+ 696 |     let mut rng = ChaCha8Rng::seed_from_u64(seed ^ z_index as u64 ^ 14);
+ 697 |
+ 698 |     let direction = if rng.random_range(0..2) == 0 {
+ 699 |         -1.0
+ 700 |     } else {
+ 701 |         1.0
+ 702 |     };
+ 703 |
+ 704 |     let speed = direction * rng.random_range(40.0..44.0);
+ 705 |     let elapsed = rng.random_range(0.0..config::TRAIN_WAIT);
+ 706 |     let train = commands.spawn((
+ 707 |         Train { elapsed, signal },
+ 708 |         Vehicle {
+ 709 |             speed,
+ 710 |             row: z_index,
+ 711 |             half_length: config::TRAIN_HALF_LENGTH,
+ 712 |         },
+ 713 |         Transform::from_xyz(
+ 714 |             -direction * (config::TRAIN_START_X + config::TRAIN_HALF_LENGTH),
+ 715 |             0.0,
+ 716 |             0.0,
+ 717 |         ),
+ 718 |         Visibility::Hidden,
+ 719 |         ChildOf(lane),
+ 720 |     ));
+ 721 |     let train = train.id();
+ 722 |
+ 723 |     spawn_box(
+ 724 |         commands,
+ 725 |         train,
+ 726 |         &assets.cube,
+ 727 |         &assets.vehicle_colors[0],
+ 728 |         Vec3::new(0.0, 0.65, 0.0),
+ 729 |         Vec3::new(config::TRAIN_HALF_LENGTH * 2.0, 1.2, 0.8),
+ 730 |     );
+ 731 |     spawn_box(
+ 732 |         commands,
+ 733 |         train,
+ 734 |         &assets.cube,
+ 735 |         &assets.vehicle_window,
+ 736 |         Vec3::new(direction * 2.2, 1.0, 0.0),
+ 737 |         Vec3::new(0.8, 0.35, 0.82),
+ 738 |     );
+ 739 | }
 ```
 
-Dòng 594–605 tạo hai thanh kim loại nằm ở Z cục bộ -0,3 và +0,3 trải khắp bề rộng; 606–615 tạo tà vẹt gỗ theo từng cột. 617–624 tạo cột đèn. 625–635 tạo hộp đỏ, ban đầu ẩn, dưới cùng hàng và lấy ID.
+Dòng 648–660 tạo hai thanh kim loại nằm ở Z cục bộ -0,3 và +0,3 trải khắp bề rộng; 662–671 tạo tà vẹt gỗ theo từng cột. 673–680 tạo cột đèn. 682–694 tạo hộp đỏ, ban đầu ẩn, dưới cùng hàng và lấy ID.
 
-Dòng 637 tạo RNG riêng có thêm XOR 14, để lựa chọn của tàu không tiêu thụ chuỗi địa hình; 638–644 chọn chiều, tốc độ và thời gian khởi tạo trong [0,3). Dòng 645–659 tạo entity có cả `Train`, `Vehicle`, transform, visibility ẩn, quan hệ con; vị trí đầu là `−direction×(18+3)`. 661–676 tạo thân dài 6 và cửa sổ. Cùng tốc độ có dấu được dùng trong tính vị trí lẫn va chạm.
+Dòng 696 tạo RNG riêng có thêm XOR 14, để lựa chọn của tàu không tiêu thụ chuỗi địa hình; 698–705 chọn chiều, tốc độ và thời gian khởi tạo trong [0,3). Dòng 706–720 tạo entity có cả `Train`, `Vehicle`, transform, visibility ẩn, quan hệ con; vị trí đầu là `−direction×(18+3)`. 723–738 tạo thân dài 6 và cửa sổ. Cùng tốc độ có dấu được dùng trong tính vị trí lẫn va chạm.
 
 ### move_trains: chu kỳ chờ, nháy, chạy
 
-Nguồn: `src/scene.rs`, dòng 679–711.
+Nguồn: `src/scene.rs`, dòng 741–780.
 
 ```rust
- 679 | fn move_trains(
- 680 |     time: Res<Time>,
- 681 |     mut trains: Query<(&mut Train, &Vehicle, &mut Transform, &mut Visibility), Without<RailSignal>>,
- 682 |     mut signals: Query<&mut Visibility, (With<RailSignal>, Without<Train>)>,
- 683 | ) {
- 684 |     for (mut train, vehicle, mut transform, mut visibility) in &mut trains {
- 685 |         let warning_end = config::TRAIN_WAIT + config::TRAIN_WARNING;
- 686 |         let distance = 2.0 * (config::TRAIN_START_X + config::TRAIN_HALF_LENGTH);
- 687 |         let travel_duration = distance / vehicle.speed.abs();
- 688 |         let cycle = warning_end + travel_duration;
- 689 |         train.elapsed = (train.elapsed + time.delta_secs()).rem_euclid(cycle);
- 690 |         let warning = train.elapsed >= config::TRAIN_WAIT && train.elapsed < warning_end;
- 691 |         let blinking = (train.elapsed - config::TRAIN_WAIT).rem_euclid(0.4) < 0.2;
- 692 |         if let Ok(mut signal) = signals.get_mut(train.signal) {
- 693 |             *signal = if warning && blinking {
- 694 |                 Visibility::Inherited
- 695 |             } else {
- 696 |                 Visibility::Hidden
- 697 |             };
- 698 |         }
- 699 |         let moving = train.elapsed >= warning_end && train.elapsed < warning_end + travel_duration;
- 700 |         *visibility = if moving {
- 701 |             Visibility::Inherited
- 702 |         } else {
- 703 |             Visibility::Hidden
- 704 |         };
- 705 |         if moving {
- 706 |             let direction = vehicle.speed.signum();
- 707 |             let start = -direction * (config::TRAIN_START_X + config::TRAIN_HALF_LENGTH);
- 708 |             transform.translation.x = start + vehicle.speed * (train.elapsed - warning_end);
- 709 |         }
- 710 |     }
- 711 | }
+ 741 | fn move_trains(
+ 742 |     time: Res<Time>,
+ 743 |     mut trains: Query<(&mut Train, &Vehicle, &mut Transform, &mut Visibility), Without<RailSignal>>,
+ 744 |     mut signals: Query<&mut Visibility, (With<RailSignal>, Without<Train>)>,
+ 745 | ) {
+ 746 |     for (mut train, vehicle, mut transform, mut visibility) in &mut trains {
+ 747 |         let warning_end = config::TRAIN_WAIT + config::TRAIN_WARNING;
+ 748 |         let distance = 2.0 * (config::TRAIN_START_X + config::TRAIN_HALF_LENGTH);
+ 749 |         let travel_duration = distance / vehicle.speed.abs();
+ 750 |         let cycle = warning_end + travel_duration;
+ 751 |
+ 752 |         train.elapsed = (train.elapsed + time.delta_secs()).rem_euclid(cycle);
+ 753 |
+ 754 |         let warning = train.elapsed >= config::TRAIN_WAIT && train.elapsed < warning_end;
+ 755 |         let blinking = (train.elapsed - config::TRAIN_WAIT).rem_euclid(0.4) < 0.2;
+ 756 |
+ 757 |         if let Ok(mut signal) = signals.get_mut(train.signal) {
+ 758 |             *signal = if warning && blinking {
+ 759 |                 Visibility::Inherited
+ 760 |             } else {
+ 761 |                 Visibility::Hidden
+ 762 |             };
+ 763 |         }
+ 764 |
+ 765 |         let moving = train.elapsed >= warning_end && train.elapsed < warning_end + travel_duration;
+ 766 |
+ 767 |         *visibility = if moving {
+ 768 |             Visibility::Inherited
+ 769 |         } else {
+ 770 |             Visibility::Hidden
+ 771 |         };
+ 772 |
+ 773 |         if moving {
+ 774 |             let direction = vehicle.speed.signum();
+ 775 |             let start = -direction * (config::TRAIN_START_X + config::TRAIN_HALF_LENGTH);
+ 776 |
+ 777 |             transform.translation.x = start + vehicle.speed * (train.elapsed - warning_end);
+ 778 |         }
+ 779 |     }
+ 780 | }
 ```
 
-Dòng 680–682 nhận thời gian, tàu và đèn; các bộ lọc `Without` giúp Bevy phân biệt hai truy vấn có quyền sửa visibility. Dòng 685: hết cảnh báo ở `3+1=4` giây. 686–688: tàu đi từ -21 tới +21 hoặc ngược lại, tổng 42 đơn vị; `travel_duration = 42/abs(speed)`; toàn chu kỳ là `4 + travel_duration` giây. Ví dụ tốc độ 42 => chạy 1 giây, chu kỳ 5 giây. Tàu chạy xong thì bắt đầu ngay 3 giây chờ của chu kỳ tiếp theo.
+Dòng 742–744 nhận thời gian, tàu và đèn; các bộ lọc `Without` giúp Bevy phân biệt hai truy vấn có quyền sửa visibility. Dòng 747: hết cảnh báo ở `3+1=4` giây. 748–750: tàu đi từ -21 tới +21 hoặc ngược lại, tổng 42 đơn vị; `travel_duration = 42/abs(speed)`; toàn chu kỳ là `4 + travel_duration` giây. Ví dụ tốc độ 42 => chạy 1 giây, chu kỳ 5 giây. Tàu chạy xong thì bắt đầu ngay 3 giây chờ của chu kỳ tiếp theo.
 
-Dòng 689 cộng thời gian rồi lấy phần dư không âm theo chu kỳ. 690 chọn khoảng cảnh báo `[3,4)`. 691 chia chu kỳ nháy .4 giây: nửa đầu .2 bật, nửa sau tắt; 692–698 tìm đèn qua ID, nếu còn thì đặt visibility theo cả `warning` và `blinking`. 699–704 hiện tàu chỉ trong khoảng di chuyển. 705–709 tính X từ vị trí xuất phát cộng `speed×thời_gian_kể_từ_lúc_bắt_đầu_chạy`. Khi tàu ẩn, hàm kiểm tra va chạm bỏ qua theo visibility; đọc task 13.
+Dòng 752 cộng thời gian rồi lấy phần dư không âm theo chu kỳ. 754 chọn khoảng cảnh báo `[3,4)`. 755 chia chu kỳ nháy .4 giây: nửa đầu .2 bật, nửa sau tắt; 757–763 tìm đèn qua ID, nếu còn thì đặt visibility theo cả `warning` và `blinking`. 765–771 hiện tàu chỉ trong khoảng di chuyển. 773–778 tính X từ vị trí xuất phát cộng `speed×thời_gian_kể_từ_lúc_bắt_đầu_chạy`. Khi tàu ẩn, hàm kiểm tra va chạm bỏ qua theo visibility; đọc task 13.
 
 ## Đọc thêm kiến thức liên quan
 

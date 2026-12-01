@@ -40,13 +40,17 @@ impl Plugin for GamePlugin {
         );
         app.add_systems(OnEnter(GameState::Playing), show_score_hud);
         app.add_systems(OnExit(GameState::Playing), hide_score_hud);
+
         let update_score = update_score.after(move_player);
+
         app.add_systems(Update, update_score.run_if(in_state(GameState::Playing)));
         app.add_systems(OnEnter(GameState::GameOver), show_game_over);
         app.add_systems(OnExit(GameState::GameOver), reset_score);
         app.add_systems(Update, restart.run_if(in_state(GameState::GameOver)));
+
         let check = check_left_behind.after(TransformSystems::Propagate);
         let check = check.after(CameraUpdateSystems);
+
         app.add_systems(PostUpdate, check.run_if(in_state(GameState::Playing)));
     }
 }
@@ -78,14 +82,17 @@ fn hide_score_hud(mut label: Single<&mut Visibility, With<ScoreLabel>>) {
     **label = Visibility::Hidden;
 }
 
-#[rustfmt::skip]
 fn update_score(
     player: Single<&Player>,
     mut score: ResMut<Score>,
     mut label: Single<&mut Text, With<ScoreLabel>>,
 ) {
     let row = -player.grid_position.y;
-    if row <= score.0 { return; }
+
+    if row <= score.0 {
+        return;
+    }
+
     score.0 = row;
     label.0 = row.to_string();
 }
@@ -102,16 +109,20 @@ fn check_left_behind(
 ) {
     let (camera, camera_transform) = *camera;
     let (player, player_global, mut player_transform) = player.into_inner();
+
     let Some(viewport) = camera.logical_viewport_rect() else {
         return;
     };
+
     let Ok(position) = camera.world_to_viewport(camera_transform, player_global.translation())
     else {
         return;
     };
+
     if position.y > viewport.max.y {
         next_state.set(GameState::GameOver);
     }
+
     // Board 16: drifting past either side of the screen ends the run.
     if player.riding.is_some() && (position.x < viewport.min.x || position.x > viewport.max.x) {
         player_transform.translation.y = -0.25;
@@ -134,6 +145,7 @@ fn show_menu(mut commands: Commands) {
 fn show_game_over(mut commands: Commands, score: Res<Score>) {
     let best = save_high_score(score.0);
     let detail = format!("Score: {}\n{}", score.0, best);
+
     show_screen(
         &mut commands,
         GameState::GameOver,
@@ -144,12 +156,12 @@ fn show_game_over(mut commands: Commands, score: Res<Score>) {
 }
 
 // Board 19: keep the old record intact if reading or writing fails.
-#[rustfmt::skip]
 fn save_high_score(score: i32) -> String {
     let best = match fs::read_to_string(HIGH_SCORE_FILE) {
         Ok(contents) => {
             let contents = contents.trim();
             let parsed = contents.parse::<u32>();
+
             match parsed {
                 Ok(best) => best,
                 Err(error) => {
@@ -166,16 +178,21 @@ fn save_high_score(score: i32) -> String {
     };
 
     let score = score as u32;
-    if score <= best { return format!("Best: {best}"); }
+
+    if score <= best {
+        return format!("Best: {best}");
+    }
 
     if let Err(error) = fs::write(HIGH_SCORE_TEMP_FILE, score.to_string()) {
         error!("Cannot save high score to {HIGH_SCORE_TEMP_FILE}: {error}");
         return format!("Best: {score} (not saved)");
     }
+
     if let Err(error) = fs::rename(HIGH_SCORE_TEMP_FILE, HIGH_SCORE_FILE) {
         error!("Cannot replace {HIGH_SCORE_FILE}: {error}");
         return format!("Best: {score} (not saved)");
     }
+
     format!("Best: {score}")
 }
 

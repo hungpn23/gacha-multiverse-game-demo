@@ -46,113 +46,122 @@ Cỏ có vật cản cơ bản 14%, có thể thêm tối đa 16 điểm phần 
 
 ### Tính độ khó và chọn vật cản
 
-Nguồn: `src/scene.rs`, dòng 299–330.
+Nguồn: `src/scene.rs`, dòng 316–351.
 
 ```rust
- 299 | fn spawn_lane(
- 300 |     commands: &mut Commands,
- 301 |     world: &mut WorldGen,
- 302 |     blocked: &mut BlockedCells,
- 303 |     assets: &SceneAssets,
- 304 |     z_index: i32,
- 305 | ) {
- 306 |     let lane = commands.spawn((
- 307 |         Lane { z_index },
- 308 |         Transform::from_xyz(0.0, 0.0, z_index as f32),
- 309 |         Visibility::default(),
- 310 |     ));
- 311 |     let lane_entity = lane.id();
- 312 |     spawn_boundaries(commands, assets, blocked, lane_entity, z_index, world.seed);
- 313 |     // Board 20: farther rows increase difficulty up to a fixed maximum.
- 314 |     let distance = (-z_index - config::WORLD_SAFE_ROWS).max(0) as f32;
- 315 |     let difficulty = (distance / config::DIFFICULTY_RAMP_ROWS).min(1.0);
- 316 |     // Board 10, 14, 15: keep the opening safe and limit hazardous rows.
- 317 |     let roll = if z_index <= -config::WORLD_SAFE_ROWS
- 318 |         && world.consecutive_hazards < config::WORLD_MAX_HAZARD_ROWS
- 319 |     {
- 320 |         world.rng.random_range(0..100)
- 321 |     } else {
- 322 |         100
- 323 |     };
- 324 |     let is_road = roll < config::WORLD_ROAD_PERCENT;
- 325 |     let is_rail = !is_road && roll < config::WORLD_ROAD_PERCENT + config::WORLD_RAIL_PERCENT;
- 326 |     let is_river = !is_road
- 327 |         && !is_rail
- 328 |         && roll
- 329 |             < config::WORLD_ROAD_PERCENT + config::WORLD_RAIL_PERCENT + config::WORLD_RIVER_PERCENT
- 330 |         && world.consecutive_rivers < config::WORLD_MAX_RIVER_ROWS;
+ 316 | fn spawn_lane(
+ 317 |     commands: &mut Commands,
+ 318 |     world: &mut WorldGen,
+ 319 |     blocked: &mut BlockedCells,
+ 320 |     assets: &SceneAssets,
+ 321 |     z_index: i32,
+ 322 | ) {
+ 323 |     let lane = commands.spawn((
+ 324 |         Lane { z_index },
+ 325 |         Transform::from_xyz(0.0, 0.0, z_index as f32),
+ 326 |         Visibility::default(),
+ 327 |     ));
+ 328 |     let lane_entity = lane.id();
+ 329 |
+ 330 |     spawn_boundaries(commands, assets, blocked, lane_entity, z_index, world.seed);
+ 331 |
+ 332 |     // Board 20: farther rows increase difficulty up to a fixed maximum.
+ 333 |     let distance = (-z_index - config::WORLD_SAFE_ROWS).max(0) as f32;
+ 334 |     let difficulty = (distance / config::DIFFICULTY_RAMP_ROWS).min(1.0);
+ 335 |
+ 336 |     // Board 10, 14, 15: keep the opening safe and limit hazardous rows.
+ 337 |     let roll = if z_index <= -config::WORLD_SAFE_ROWS
+ 338 |         && world.consecutive_hazards < config::WORLD_MAX_HAZARD_ROWS
+ 339 |     {
+ 340 |         world.rng.random_range(0..100)
+ 341 |     } else {
+ 342 |         100
+ 343 |     };
+ 344 |
+ 345 |     let is_road = roll < config::WORLD_ROAD_PERCENT;
+ 346 |     let is_rail = !is_road && roll < config::WORLD_ROAD_PERCENT + config::WORLD_RAIL_PERCENT;
+ 347 |     let is_river = !is_road
+ 348 |         && !is_rail
+ 349 |         && roll
+ 350 |             < config::WORLD_ROAD_PERCENT + config::WORLD_RAIL_PERCENT + config::WORLD_RIVER_PERCENT
+ 351 |         && world.consecutive_rivers < config::WORLD_MAX_RIVER_ROWS;
 ```
 
-Dòng 314: `distance = max(-z_index - 4, 0)`; dòng 315: `difficulty = min(distance/80,1)`. Ví dụ hàng -4 có distance 0, difficulty 0; hàng -44 có distance 40, difficulty .5; từ hàng -84 trở đi difficulty 1. Công thức dựa trên **chỉ số hàng đang sinh**, không đọc `Score` trực tiếp và cũng không thay đổi lại hàng đã sinh khi điểm tăng.
+Dòng 333: `distance = max(-z_index - 4, 0)`; dòng 334: `difficulty = min(distance/80,1)`. Ví dụ hàng -4 có distance 0, difficulty 0; hàng -44 có distance 40, difficulty .5; từ hàng -84 trở đi difficulty 1. Công thức dựa trên **chỉ số hàng đang sinh**, không đọc `Score` trực tiếp và cũng không thay đổi lại hàng đã sinh khi điểm tăng.
 
 ### Mật độ cây đá
 
-Nguồn: `src/scene.rs`, dòng 408–435.
+Nguồn: `src/scene.rs`, dòng 440–471.
 
 ```rust
- 408 |     // Keep the center column clear so there is always a route from the start.
- 409 |     let obstacle_extra = difficulty * config::WORLD_OBSTACLE_EXTRA_PERCENT as f32;
- 410 |     let obstacle_percent = config::WORLD_OBSTACLE_PERCENT + obstacle_extra.round() as i32;
- 411 |     for x in config::WORLD_MIN_X..=config::WORLD_MAX_X {
- 412 |         if x == 0 || world.rng.random_range(0..100) >= obstacle_percent {
- 413 |             continue;
- 414 |         }
- 415 |         // Board 09: keep the terrain RNG sequence when the forest covers a cell.
- 416 |         let is_tree = world.rng.random_range(0..2) == 0;
- 417 |         let position = IVec2::new(x, z_index);
- 418 |         if blocked.0.insert(position) {
- 419 |             let x = x as f32;
- 420 |
- 421 |             if is_tree {
- 422 |                 spawn_tree(commands, assets, lane_entity, x, 1.0);
- 423 |             } else {
- 424 |                 spawn_box(
- 425 |                     commands,
- 426 |                     lane_entity,
- 427 |                     &assets.cube,
- 428 |                     &assets.stone,
- 429 |                     Vec3::new(x, 0.2, 0.0),
- 430 |                     Vec3::new(0.65, 0.4, 0.65),
- 431 |                 );
- 432 |             }
- 433 |         }
- 434 |     }
- 435 |     spawn_coins(commands, world.seed, blocked, assets, lane_entity, z_index);
+ 440 |     // Keep the center column clear so there is always a route from the start.
+ 441 |     let obstacle_extra = difficulty * config::WORLD_OBSTACLE_EXTRA_PERCENT as f32;
+ 442 |     let obstacle_percent = config::WORLD_OBSTACLE_PERCENT + obstacle_extra.round() as i32;
+ 443 |
+ 444 |     for x in config::WORLD_MIN_X..=config::WORLD_MAX_X {
+ 445 |         if x == 0 || world.rng.random_range(0..100) >= obstacle_percent {
+ 446 |             continue;
+ 447 |         }
+ 448 |
+ 449 |         // Board 09: keep the terrain RNG sequence when the forest covers a cell.
+ 450 |         let is_tree = world.rng.random_range(0..2) == 0;
+ 451 |         let position = IVec2::new(x, z_index);
+ 452 |
+ 453 |         if blocked.0.insert(position) {
+ 454 |             let x = x as f32;
+ 455 |
+ 456 |             if is_tree {
+ 457 |                 spawn_tree(commands, assets, lane_entity, x, 1.0);
+ 458 |             } else {
+ 459 |                 spawn_box(
+ 460 |                     commands,
+ 461 |                     lane_entity,
+ 462 |                     &assets.cube,
+ 463 |                     &assets.stone,
+ 464 |                     Vec3::new(x, 0.2, 0.0),
+ 465 |                     Vec3::new(0.65, 0.4, 0.65),
+ 466 |                 );
+ 467 |             }
+ 468 |         }
+ 469 |     }
+ 470 |
+ 471 |     spawn_coins(commands, world.seed, blocked, assets, lane_entity, z_index);
 ```
 
-Dòng 409–410: `obstacle_percent = 14 + round(difficulty×16)`. Các ví dụ trên cho 14%, 22%, 30%; dòng 411–414 giữ cột 0 trống và xét ngẫu nhiên từng cột còn lại của nền chính. Đó là xác suất chọn thêm cây/đá trên hàng cỏ, không áp dụng để quyết định rừng biên vốn đã phủ kín. Dòng 416 vẫn rút loại vật cản trước khi `insert` ở dòng 418 kiểm tra ô trùng; chỉ ô mới được tạo thêm hình. Số cột được duyệt thay đổi có thể làm chuỗi rút khác phiên bản cũ. Cách sinh cây/đá được trình bày ở task 09.
+Dòng 441–442: `obstacle_percent = 14 + round(difficulty×16)`. Các ví dụ trên cho 14%, 22%, 30%; dòng 444–447 giữ cột 0 trống và xét ngẫu nhiên từng cột còn lại của nền chính. Đó là xác suất chọn thêm cây/đá trên hàng cỏ, không áp dụng để quyết định rừng biên vốn đã phủ kín. Dòng 450 vẫn rút loại vật cản trước khi `insert` ở dòng 453 kiểm tra ô trùng; chỉ ô mới được tạo thêm hình. Số cột được duyệt thay đổi có thể làm chuỗi rút khác phiên bản cũ. Cách sinh cây/đá được trình bày ở task 09.
 
 ### Tốc độ và số lượng xe
 
-Nguồn: `src/scene.rs`, dòng 518–540.
+Nguồn: `src/scene.rs`, dòng 568–591.
 
 ```rust
- 518 | // Board 11: use a separate seed per road so traffic does not change later terrain.
- 519 | fn spawn_traffic(
- 520 |     commands: &mut Commands,
- 521 |     seed: u64,
- 522 |     assets: &SceneAssets,
- 523 |     lane: Entity,
- 524 |     z_index: i32,
- 525 |     difficulty: f32,
- 526 | ) {
- 527 |     let mut rng = ChaCha8Rng::seed_from_u64(seed ^ (z_index as u64));
- 528 |     let direction = if rng.random_range(0..2) == 0 {
- 529 |         -1.0
- 530 |     } else {
- 531 |         1.0
- 532 |     };
- 533 |     let speed_multiplier = 1.0 + difficulty * config::TRAFFIC_SPEED_BOOST;
- 534 |     let speed = rng.random_range(config::TRAFFIC_MIN_SPEED..config::TRAFFIC_MAX_SPEED);
- 535 |     let speed = direction * speed * speed_multiplier;
- 536 |     let extra_count = difficulty * config::TRAFFIC_EXTRA_COUNT as f32;
- 537 |     let count = config::TRAFFIC_BASE_COUNT + extra_count.round() as i32;
- 538 |     let spacing = 2.0 * config::TRAFFIC_WRAP_X / count as f32;
- 539 |     let phase = rng.random_range(0.0..spacing);
- 540 |
+ 568 | // Board 11: use a separate seed per road so traffic does not change later terrain.
+ 569 | fn spawn_traffic(
+ 570 |     commands: &mut Commands,
+ 571 |     seed: u64,
+ 572 |     assets: &SceneAssets,
+ 573 |     lane: Entity,
+ 574 |     z_index: i32,
+ 575 |     difficulty: f32,
+ 576 | ) {
+ 577 |     let mut rng = ChaCha8Rng::seed_from_u64(seed ^ (z_index as u64));
+ 578 |
+ 579 |     let direction = if rng.random_range(0..2) == 0 {
+ 580 |         -1.0
+ 581 |     } else {
+ 582 |         1.0
+ 583 |     };
+ 584 |
+ 585 |     let speed_multiplier = 1.0 + difficulty * config::TRAFFIC_SPEED_BOOST;
+ 586 |     let speed = rng.random_range(config::TRAFFIC_MIN_SPEED..config::TRAFFIC_MAX_SPEED);
+ 587 |     let speed = direction * speed * speed_multiplier;
+ 588 |     let extra_count = difficulty * config::TRAFFIC_EXTRA_COUNT as f32;
+ 589 |     let count = config::TRAFFIC_BASE_COUNT + extra_count.round() as i32;
+ 590 |     let spacing = 2.0 * config::TRAFFIC_WRAP_X / count as f32;
+ 591 |     let phase = rng.random_range(0.0..spacing);
 ```
 
-Dòng 533: hệ số tốc độ `1 + difficulty×.8`: lần lượt 1; 1,4; 1,8 với khó 0; .5; 1. Dòng 534–535 nhân một tốc độ cơ sở được rút với hệ số và hướng; giá trị tối đa về mặt khoảng là dưới 3×1,8=5,4 đơn vị/giây. Dòng 536–538: số xe `6+round(difficulty×2)`: 6, 7, 8 trong ba ví dụ; khoảng cách tâm là `48/count`, tương ứng 8; khoảng 6,86; 6. `round()` tạo các bậc số nguyên, nên không tăng một chút ở mọi hàng. Không có phép tăng tốc tàu hay gỗ theo difficulty trong các hàm tương ứng.
+Dòng 585: hệ số tốc độ `1 + difficulty×.8`: lần lượt 1; 1,4; 1,8 với khó 0; .5; 1. Dòng 586–587 nhân một tốc độ cơ sở được rút với hệ số và hướng; giá trị tối đa về mặt khoảng là dưới 3×1,8=5,4 đơn vị/giây. Dòng 588–590: số xe `6+round(difficulty×2)`: 6, 7, 8 trong ba ví dụ; khoảng cách tâm là `48/count`, tương ứng 8; khoảng 6,86; 6. `round()` tạo các bậc số nguyên, nên không tăng một chút ở mọi hàng. Không có phép tăng tốc tàu hay gỗ theo difficulty trong các hàm tương ứng.
 
 ## Tính độ khó tại ba hàng cụ thể
 

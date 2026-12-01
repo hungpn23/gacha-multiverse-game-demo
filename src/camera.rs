@@ -8,7 +8,9 @@ impl Plugin for GameCameraPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<CameraRig>();
         app.add_systems(Startup, setup_camera);
+
         let update_camera = adjust_camera.after(crate::player::move_player);
+
         app.add_systems(Update, update_camera.run_if(in_state(GameState::Playing)));
         app.add_systems(OnExit(GameState::GameOver), reset_camera);
     }
@@ -39,30 +41,6 @@ impl Default for CameraRig {
             scroll_speed: config::CAMERA_SCROLL_SPEED,
         }
     }
-}
-
-fn camera_transform(rig: &CameraRig, target: Vec3) -> Transform {
-    let pitch = rig.pitch.to_radians();
-    let yaw = rig.yaw.to_radians();
-    let offset = Quat::from_rotation_y(yaw) * Quat::from_rotation_x(-pitch) * Vec3::Z;
-    let mut transform = Transform::from_translation(target + offset * rig.distance);
-    transform.look_at(target, Vec3::Y);
-    transform
-}
-
-fn setup_camera(mut commands: Commands, rig: Res<CameraRig>) {
-    let projection = OrthographicProjection {
-        scaling_mode: ScalingMode::FixedHorizontal {
-            viewport_width: rig.zoom_width,
-        },
-        ..OrthographicProjection::default_3d()
-    };
-    commands.spawn((
-        Camera3d::default(),
-        Projection::Orthographic(projection),
-        Msaa::Sample4,
-        camera_transform(&rig, Vec3::new(0.0, 0.0, -config::CAMERA_LOOK_AHEAD)),
-    ));
 }
 
 pub(crate) fn adjust_camera(
@@ -110,10 +88,12 @@ pub(crate) fn adjust_camera(
 
     let (mut transform, mut projection) = camera.into_inner();
     let (player, player_transform) = *player;
+
     rig.furthest_z = rig.furthest_z.min(player.grid_position.y as f32);
     rig.scroll_z = rig.scroll_z.min(rig.furthest_z);
     rig.scroll_z -= rig.scroll_speed * time.delta_secs();
     rig.scroll_speed += config::CAMERA_SCROLL_ACCELERATION * time.delta_secs();
+
     let target = Vec3::new(
         player_transform
             .translation
@@ -124,10 +104,12 @@ pub(crate) fn adjust_camera(
     );
     let desired = camera_transform(&rig, target);
     let follow_weight = (rig.follow_lerp * time.delta_secs()).min(1.0);
+
     transform.translation = transform
         .translation
         .lerp(desired.translation, follow_weight);
     transform.rotation = desired.rotation;
+
     if let Projection::Orthographic(orthographic) = &mut *projection {
         orthographic.scaling_mode = ScalingMode::FixedHorizontal {
             viewport_width: rig.zoom_width,
@@ -135,11 +117,39 @@ pub(crate) fn adjust_camera(
     }
 }
 
+fn camera_transform(rig: &CameraRig, target: Vec3) -> Transform {
+    let pitch = rig.pitch.to_radians();
+    let yaw = rig.yaw.to_radians();
+    let offset = Quat::from_rotation_y(yaw) * Quat::from_rotation_x(-pitch) * Vec3::Z;
+    let mut transform = Transform::from_translation(target + offset * rig.distance);
+
+    transform.look_at(target, Vec3::Y);
+    transform
+}
+
+fn setup_camera(mut commands: Commands, rig: Res<CameraRig>) {
+    let projection = OrthographicProjection {
+        scaling_mode: ScalingMode::FixedHorizontal {
+            viewport_width: rig.zoom_width,
+        },
+        ..OrthographicProjection::default_3d()
+    };
+
+    commands.spawn((
+        Camera3d::default(),
+        Projection::Orthographic(projection),
+        Msaa::Sample4,
+        camera_transform(&rig, Vec3::new(0.0, 0.0, -config::CAMERA_LOOK_AHEAD)),
+    ));
+}
+
 fn reset_camera(mut rig: ResMut<CameraRig>, camera: Single<&mut Transform, With<Camera3d>>) {
     rig.furthest_z = 0.0;
     rig.scroll_z = 0.0;
     rig.scroll_speed = config::CAMERA_SCROLL_SPEED;
+
     let target = Vec3::new(0.0, 0.0, -config::CAMERA_LOOK_AHEAD);
     let mut transform = camera.into_inner();
+
     *transform = camera_transform(&rig, target);
 }

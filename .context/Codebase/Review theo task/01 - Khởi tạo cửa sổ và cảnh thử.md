@@ -84,7 +84,7 @@ Nguồn: `Cargo.toml`, dòng 1–17.
 
 ### src/main.rs: nơi chương trình bắt đầu
 
-Nguồn: `src/main.rs`, dòng 1–17.
+Nguồn: `src/main.rs`, dòng 1–18.
 
 ```rust
    1 | use bevy::prelude::*;
@@ -97,21 +97,22 @@ Nguồn: `src/main.rs`, dòng 1–17.
    8 |
    9 | fn main() {
   10 |     let mut app = App::new();
-  11 |     app.add_plugins(DefaultPlugins);
-  12 |     app.add_plugins(game::GamePlugin);
-  13 |     app.add_plugins(camera::GameCameraPlugin);
-  14 |     app.add_plugins(scene::ScenePlugin);
-  15 |     app.add_plugins(player::PlayerPlugin);
-  16 |     app.run();
-  17 | }
+  11 |
+  12 |     app.add_plugins(DefaultPlugins);
+  13 |     app.add_plugins(game::GamePlugin);
+  14 |     app.add_plugins(camera::GameCameraPlugin);
+  15 |     app.add_plugins(scene::ScenePlugin);
+  16 |     app.add_plugins(player::PlayerPlugin);
+  17 |     app.run();
+  18 | }
 ```
 
 - Dòng 1: `use` đưa tên vào phạm vi; `bevy::prelude::*` chọn nhóm tên thông dụng, `::` nối các thành phần đường dẫn, `*` là glob import, không phải phép nhân ở đây. Xem [[Knowledge/Rust/use|use]] và [[Knowledge/Rust/Glob import|glob import]].
 - Dòng 3–7: `mod camera;` khai báo module; compiler tìm file module tương ứng trong `src/`. Mỗi tên là một phần tổ chức code, không tự chạy chức năng cho tới khi được đăng ký. Xem [[Knowledge/Rust/Module|module]].
 - Dòng 9: `fn main()` là điểm vào; `()` là danh sách tham số rỗng, `{}` bao thân hàm. Xem [[Knowledge/Rust/main|main]] và [[Knowledge/Rust/Function|function]].
 - Dòng 10: `let` tạo biến, `mut` cho phép thay đổi; `App::new()` gọi hàm gắn với kiểu `App`. Dấu `;` kết thúc câu lệnh. Khác JavaScript, tính thay đổi được khai báo rõ và Rust kiểm tra quyền truy cập khi biên dịch.
-- Dòng 11: `DefaultPlugins` đăng ký tập chức năng nền của Bevy. Dòng 12–15 thêm cấu hình trạng thái/UI, camera, cảnh và nhân vật. Thứ tự gọi cấu hình không có nghĩa mọi system cập nhật mặc nhiên chạy theo đúng thứ tự đó; hãy xem các ràng buộc `.after(...)` và trạng thái trong task 18.
-- Dòng 16: `run()` bắt đầu vòng chạy ứng dụng và xử lý các lần cập nhật cho đến khi kết thúc. Nó không chỉ gọi một lần từng hàm gameplay. Xem [[Knowledge/Bevy/Startup|Startup]], [[Knowledge/Bevy/Update|Update]] và [[Knowledge/Game-Development/Frame|frame]].
+- Dòng 12: `DefaultPlugins` đăng ký tập chức năng nền của Bevy. Dòng 13–16 thêm cấu hình trạng thái/UI, camera, cảnh và nhân vật. Thứ tự gọi cấu hình không có nghĩa mọi system cập nhật mặc nhiên chạy theo đúng thứ tự đó; hãy xem các ràng buộc `.after(...)` và trạng thái trong task 18.
+- Dòng 17: `run()` bắt đầu vòng chạy ứng dụng và xử lý các lần cập nhật cho đến khi kết thúc. Nó không chỉ gọi một lần từng hàm gameplay. Xem [[Knowledge/Bevy/Startup|Startup]], [[Knowledge/Bevy/Update|Update]] và [[Knowledge/Game-Development/Frame|frame]].
 
 ### Các file cấu hình và dữ liệu quanh mã nguồn
 

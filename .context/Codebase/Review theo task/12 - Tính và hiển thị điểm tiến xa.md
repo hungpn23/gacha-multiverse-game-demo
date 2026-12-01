@@ -34,7 +34,7 @@ Nguồn: `src/game.rs`, dòng 17–21.
 
 ### Đăng ký theo trạng thái
 
-Nguồn: `src/game.rs`, dòng 31–50.
+Nguồn: `src/game.rs`, dòng 31–54.
 
 ```rust
   31 | impl Plugin for GamePlugin {
@@ -49,71 +49,78 @@ Nguồn: `src/game.rs`, dòng 31–50.
   40 |         );
   41 |         app.add_systems(OnEnter(GameState::Playing), show_score_hud);
   42 |         app.add_systems(OnExit(GameState::Playing), hide_score_hud);
-  43 |         let update_score = update_score.after(move_player);
-  44 |         app.add_systems(Update, update_score.run_if(in_state(GameState::Playing)));
-  45 |         app.add_systems(OnEnter(GameState::GameOver), show_game_over);
-  46 |         app.add_systems(OnExit(GameState::GameOver), reset_score);
-  47 |         app.add_systems(Update, restart.run_if(in_state(GameState::GameOver)));
-  48 |         let check = check_left_behind.after(TransformSystems::Propagate);
-  49 |         let check = check.after(CameraUpdateSystems);
-  50 |         app.add_systems(PostUpdate, check.run_if(in_state(GameState::Playing)));
+  43 |
+  44 |         let update_score = update_score.after(move_player);
+  45 |
+  46 |         app.add_systems(Update, update_score.run_if(in_state(GameState::Playing)));
+  47 |         app.add_systems(OnEnter(GameState::GameOver), show_game_over);
+  48 |         app.add_systems(OnExit(GameState::GameOver), reset_score);
+  49 |         app.add_systems(Update, restart.run_if(in_state(GameState::GameOver)));
+  50 |
+  51 |         let check = check_left_behind.after(TransformSystems::Propagate);
+  52 |         let check = check.after(CameraUpdateSystems);
+  53 |
+  54 |         app.add_systems(PostUpdate, check.run_if(in_state(GameState::Playing)));
 ```
 
-Dòng 34 tạo resource điểm; 35 tạo HUD một lần; 41–42 hiện/ẩn khi vào/rời Playing. 43–44 yêu cầu `update_score` sau `move_player` và chỉ chạy khi Playing. 46 yêu cầu reset khi rời GameOver. Các dòng còn lại điều khiển menu và điều kiện thua, xem task 18.
+Dòng 34 tạo resource điểm; 35 tạo HUD một lần; 41–42 hiện/ẩn khi vào/rời Playing. 44–46 yêu cầu `update_score` sau `move_player` và chỉ chạy khi Playing. 48 yêu cầu reset khi rời GameOver. Các dòng còn lại điều khiển menu và điều kiện thua, xem task 18.
 
 ### show_score, update_score và reset_score
 
-Nguồn: `src/game.rs`, dòng 54–96.
+Nguồn: `src/game.rs`, dòng 58–103.
 
 ```rust
-  54 | // Board 12: score only increases when the player reaches a new furthest row.
-  55 | fn show_score(mut commands: Commands) {
-  56 |     commands.spawn((
-  57 |         ScoreLabel,
-  58 |         Visibility::Hidden,
-  59 |         Text::new("0"),
-  60 |         TextFont {
-  61 |             font_size: FontSize::Px(48.0),
-  62 |             ..default()
-  63 |         },
-  64 |         Node {
-  65 |             position_type: PositionType::Absolute,
-  66 |             top: px(20),
-  67 |             left: px(24),
-  68 |             ..default()
-  69 |         },
-  70 |     ));
-  71 | }
-  72 |
-  73 | fn show_score_hud(mut label: Single<&mut Visibility, With<ScoreLabel>>) {
-  74 |     **label = Visibility::Inherited;
+  58 | // Board 12: score only increases when the player reaches a new furthest row.
+  59 | fn show_score(mut commands: Commands) {
+  60 |     commands.spawn((
+  61 |         ScoreLabel,
+  62 |         Visibility::Hidden,
+  63 |         Text::new("0"),
+  64 |         TextFont {
+  65 |             font_size: FontSize::Px(48.0),
+  66 |             ..default()
+  67 |         },
+  68 |         Node {
+  69 |             position_type: PositionType::Absolute,
+  70 |             top: px(20),
+  71 |             left: px(24),
+  72 |             ..default()
+  73 |         },
+  74 |     ));
   75 | }
   76 |
-  77 | fn hide_score_hud(mut label: Single<&mut Visibility, With<ScoreLabel>>) {
-  78 |     **label = Visibility::Hidden;
+  77 | fn show_score_hud(mut label: Single<&mut Visibility, With<ScoreLabel>>) {
+  78 |     **label = Visibility::Inherited;
   79 | }
   80 |
-  81 | #[rustfmt::skip]
-  82 | fn update_score(
-  83 |     player: Single<&Player>,
-  84 |     mut score: ResMut<Score>,
-  85 |     mut label: Single<&mut Text, With<ScoreLabel>>,
-  86 | ) {
-  87 |     let row = -player.grid_position.y;
-  88 |     if row <= score.0 { return; }
-  89 |     score.0 = row;
-  90 |     label.0 = row.to_string();
-  91 | }
-  92 |
-  93 | fn reset_score(mut score: ResMut<Score>, mut label: Single<&mut Text, With<ScoreLabel>>) {
-  94 |     score.0 = 0;
-  95 |     label.0 = "0".to_string();
-  96 | }
+  81 | fn hide_score_hud(mut label: Single<&mut Visibility, With<ScoreLabel>>) {
+  82 |     **label = Visibility::Hidden;
+  83 | }
+  84 |
+  85 | fn update_score(
+  86 |     player: Single<&Player>,
+  87 |     mut score: ResMut<Score>,
+  88 |     mut label: Single<&mut Text, With<ScoreLabel>>,
+  89 | ) {
+  90 |     let row = -player.grid_position.y;
+  91 |
+  92 |     if row <= score.0 {
+  93 |         return;
+  94 |     }
+  95 |
+  96 |     score.0 = row;
+  97 |     label.0 = row.to_string();
+  98 | }
+  99 |
+ 100 | fn reset_score(mut score: ResMut<Score>, mut label: Single<&mut Text, With<ScoreLabel>>) {
+ 101 |     score.0 = 0;
+ 102 |     label.0 = "0".to_string();
+ 103 | }
 ```
 
-Dòng 55–70 tạo entity chữ `0`, ban đầu ẩn, cỡ 48 pixel giao diện, đặt cách trên 20 và trái 24; `Node` là bố cục UI. Dòng 73–79 chuyển visibility sang kế thừa hoặc ẩn khi đổi trạng thái; `**label` truy cập giá trị phía trong wrapper và tham chiếu có thể sửa. Xem [[Knowledge/Bevy/Node|Node]], [[Knowledge/Bevy/Text|Text]], [[Knowledge/Bevy/Visibility|Visibility]].
+Dòng 59–74 tạo entity chữ `0`, ban đầu ẩn, cỡ 48 pixel giao diện, đặt cách trên 20 và trái 24; `Node` là bố cục UI. Dòng 77–83 chuyển visibility sang kế thừa hoặc ẩn khi đổi trạng thái; `**label` truy cập giá trị phía trong wrapper và tham chiếu có thể sửa. Xem [[Knowledge/Bevy/Node|Node]], [[Knowledge/Bevy/Text|Text]], [[Knowledge/Bevy/Visibility|Visibility]].
 
-Dòng 82–86 system nhận nhân vật, điểm dùng chung được sửa và đúng một chữ điểm. Dòng 87 đổi hàng Z âm thành điểm dương: `row = -grid_position.y`. Dòng 88 thoát nếu `row <= score.0`; dòng 89–90 lưu số mới và chuyển sang chuỗi hiển thị. Ví dụ đi từ 0 tới -3 được điểm 3; lùi về -1 rồi tới -3 vẫn 3; tới -4 mới thành 4. Đi ngang không đổi điểm. Việc chỉ cập nhật ô khi đáp có nghĩa điểm cũng theo ô đã đáp. Dòng 93–96 reset cả dữ liệu lẫn chữ về 0.
+Dòng 85–89 system nhận nhân vật, điểm dùng chung được sửa và đúng một chữ điểm. Dòng 90 đổi hàng Z âm thành điểm dương: `row = -grid_position.y`. Dòng 92 thoát nếu `row <= score.0`; dòng 96–97 lưu số mới và chuyển sang chuỗi hiển thị. Ví dụ đi từ 0 tới -3 được điểm 3; lùi về -1 rồi tới -3 vẫn 3; tới -4 mới thành 4. Đi ngang không đổi điểm. Việc chỉ cập nhật ô khi đáp có nghĩa điểm cũng theo ô đã đáp. Dòng 100–103 reset cả dữ liệu lẫn chữ về 0.
 
 ## Đọc thêm kiến thức liên quan
 

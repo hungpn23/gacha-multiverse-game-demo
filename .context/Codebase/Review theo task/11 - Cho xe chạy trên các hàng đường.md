@@ -51,97 +51,103 @@ Phạm vi quay vòng là [-24,24), dài 48. Số xe ban đầu 6, tăng tối đ
 
 ### spawn_traffic: chọn làn và ghép xe
 
-Nguồn: `src/scene.rs`, dòng 518–584.
+Nguồn: `src/scene.rs`, dòng 568–638.
 
 ```rust
- 518 | // Board 11: use a separate seed per road so traffic does not change later terrain.
- 519 | fn spawn_traffic(
- 520 |     commands: &mut Commands,
- 521 |     seed: u64,
- 522 |     assets: &SceneAssets,
- 523 |     lane: Entity,
- 524 |     z_index: i32,
- 525 |     difficulty: f32,
- 526 | ) {
- 527 |     let mut rng = ChaCha8Rng::seed_from_u64(seed ^ (z_index as u64));
- 528 |     let direction = if rng.random_range(0..2) == 0 {
- 529 |         -1.0
- 530 |     } else {
- 531 |         1.0
- 532 |     };
- 533 |     let speed_multiplier = 1.0 + difficulty * config::TRAFFIC_SPEED_BOOST;
- 534 |     let speed = rng.random_range(config::TRAFFIC_MIN_SPEED..config::TRAFFIC_MAX_SPEED);
- 535 |     let speed = direction * speed * speed_multiplier;
- 536 |     let extra_count = difficulty * config::TRAFFIC_EXTRA_COUNT as f32;
- 537 |     let count = config::TRAFFIC_BASE_COUNT + extra_count.round() as i32;
- 538 |     let spacing = 2.0 * config::TRAFFIC_WRAP_X / count as f32;
- 539 |     let phase = rng.random_range(0.0..spacing);
- 540 |
- 541 |     for index in 0..count {
- 542 |         let is_truck = index % 3 == 0;
- 543 |         let length = if is_truck { 2.4 } else { 1.3 };
- 544 |         let x = -config::TRAFFIC_WRAP_X + phase + index as f32 * spacing;
- 545 |         let vehicle = commands.spawn((
- 546 |             Vehicle {
- 547 |                 speed,
- 548 |                 row: z_index,
- 549 |                 half_length: length / 2.0,
- 550 |             },
- 551 |             Transform::from_xyz(x, 0.0, 0.0),
- 552 |             Visibility::default(),
- 553 |             ChildOf(lane),
- 554 |         ));
- 555 |         let vehicle = vehicle.id();
- 556 |         let color = rng.random_range(0..assets.vehicle_colors.len());
- 557 |         spawn_box(
- 558 |             commands,
- 559 |             vehicle,
- 560 |             &assets.cube,
- 561 |             &assets.vehicle_colors[color],
- 562 |             Vec3::new(0.0, 0.36, 0.0),
- 563 |             Vec3::new(length, 0.45, 0.72),
- 564 |         );
- 565 |         spawn_box(
- 566 |             commands,
- 567 |             vehicle,
- 568 |             &assets.cube,
- 569 |             &assets.vehicle_window,
- 570 |             Vec3::new(direction * length * 0.2, 0.68, 0.0),
- 571 |             Vec3::new(0.65, 0.28, 0.65),
- 572 |         );
- 573 |         for x in [-length * 0.32, length * 0.32] {
- 574 |             spawn_box(
- 575 |                 commands,
- 576 |                 vehicle,
- 577 |                 &assets.cube,
- 578 |                 &assets.wheel,
- 579 |                 Vec3::new(x, 0.18, 0.0),
- 580 |                 Vec3::new(0.28, 0.3, 0.84),
- 581 |             );
- 582 |         }
- 583 |     }
- 584 | }
+ 568 | // Board 11: use a separate seed per road so traffic does not change later terrain.
+ 569 | fn spawn_traffic(
+ 570 |     commands: &mut Commands,
+ 571 |     seed: u64,
+ 572 |     assets: &SceneAssets,
+ 573 |     lane: Entity,
+ 574 |     z_index: i32,
+ 575 |     difficulty: f32,
+ 576 | ) {
+ 577 |     let mut rng = ChaCha8Rng::seed_from_u64(seed ^ (z_index as u64));
+ 578 |
+ 579 |     let direction = if rng.random_range(0..2) == 0 {
+ 580 |         -1.0
+ 581 |     } else {
+ 582 |         1.0
+ 583 |     };
+ 584 |
+ 585 |     let speed_multiplier = 1.0 + difficulty * config::TRAFFIC_SPEED_BOOST;
+ 586 |     let speed = rng.random_range(config::TRAFFIC_MIN_SPEED..config::TRAFFIC_MAX_SPEED);
+ 587 |     let speed = direction * speed * speed_multiplier;
+ 588 |     let extra_count = difficulty * config::TRAFFIC_EXTRA_COUNT as f32;
+ 589 |     let count = config::TRAFFIC_BASE_COUNT + extra_count.round() as i32;
+ 590 |     let spacing = 2.0 * config::TRAFFIC_WRAP_X / count as f32;
+ 591 |     let phase = rng.random_range(0.0..spacing);
+ 592 |
+ 593 |     for index in 0..count {
+ 594 |         let is_truck = index % 3 == 0;
+ 595 |         let length = if is_truck { 2.4 } else { 1.3 };
+ 596 |         let x = -config::TRAFFIC_WRAP_X + phase + index as f32 * spacing;
+ 597 |         let vehicle = commands.spawn((
+ 598 |             Vehicle {
+ 599 |                 speed,
+ 600 |                 row: z_index,
+ 601 |                 half_length: length / 2.0,
+ 602 |             },
+ 603 |             Transform::from_xyz(x, 0.0, 0.0),
+ 604 |             Visibility::default(),
+ 605 |             ChildOf(lane),
+ 606 |         ));
+ 607 |         let vehicle = vehicle.id();
+ 608 |         let color = rng.random_range(0..assets.vehicle_colors.len());
+ 609 |
+ 610 |         spawn_box(
+ 611 |             commands,
+ 612 |             vehicle,
+ 613 |             &assets.cube,
+ 614 |             &assets.vehicle_colors[color],
+ 615 |             Vec3::new(0.0, 0.36, 0.0),
+ 616 |             Vec3::new(length, 0.45, 0.72),
+ 617 |         );
+ 618 |         spawn_box(
+ 619 |             commands,
+ 620 |             vehicle,
+ 621 |             &assets.cube,
+ 622 |             &assets.vehicle_window,
+ 623 |             Vec3::new(direction * length * 0.2, 0.68, 0.0),
+ 624 |             Vec3::new(0.65, 0.28, 0.65),
+ 625 |         );
+ 626 |
+ 627 |         for x in [-length * 0.32, length * 0.32] {
+ 628 |             spawn_box(
+ 629 |                 commands,
+ 630 |                 vehicle,
+ 631 |                 &assets.cube,
+ 632 |                 &assets.wheel,
+ 633 |                 Vec3::new(x, 0.18, 0.0),
+ 634 |                 Vec3::new(0.28, 0.3, 0.84),
+ 635 |             );
+ 636 |         }
+ 637 |     }
+ 638 | }
 ```
 
-- Dòng 527: tạo RNG riêng từ `seed ^ (z_index as u64)`; `^` là XOR bit, không phải lũy thừa. Chuyển hàng âm sang `u64` là phép chuyển kiểu số nguyên của Rust; đừng đọc nó như giá trị tuyệt đối. Tách RNG để rút thông số xe không làm thay đổi chuỗi rút địa hình chính.
-- Dòng 528–535: chọn hướng -1 hoặc 1; rút tốc độ, nhân với hướng và hệ số `1 + difficulty × 0,8`. Mọi xe của một hàng dùng cùng tốc độ và hướng.
-- Dòng 536–540: `count = 6 + round(difficulty × 2)`; `spacing = 48/count`; `phase` ngẫu nhiên từ 0 đến dưới spacing. Ví dụ ở đầu game 6 xe cách nhau 8 đơn vị theo tâm, ở độ khó tối đa 8 xe cách 6 đơn vị theo tâm.
-- Dòng 541–555: lặp index từ 0 tới `count−1`; mỗi index chia hết cho 3 là xe tải dài 2,4, còn lại xe dài 1,3. Tâm X = `−24 + phase + index×spacing`; nửa chiều dài bằng `length/2`. Tạo entity cha cho xe dưới hàng, có transform và visibility.
-- Dòng 556–572 chọn một trong ba màu và tạo thân cùng cửa sổ; vị trí cửa sổ phụ thuộc chiều, `direction×length×.2`. Dòng 573–581 tạo hai hộp bánh tại `±.32×length`. Vì các xe cùng làn có cùng tốc độ và tâm ban đầu đều nhau, khoảng cách tâm được giữ khi quay vòng; khoảng cách mép phụ thuộc kích thước xe.
+- Dòng 577: tạo RNG riêng từ `seed ^ (z_index as u64)`; `^` là XOR bit, không phải lũy thừa. Chuyển hàng âm sang `u64` là phép chuyển kiểu số nguyên của Rust; đừng đọc nó như giá trị tuyệt đối. Tách RNG để rút thông số xe không làm thay đổi chuỗi rút địa hình chính.
+- Dòng 579–587: chọn hướng -1 hoặc 1; rút tốc độ, nhân với hướng và hệ số `1 + difficulty × 0,8`. Mọi xe của một hàng dùng cùng tốc độ và hướng.
+- Dòng 588–591: `count = 6 + round(difficulty × 2)`; `spacing = 48/count`; `phase` ngẫu nhiên từ 0 đến dưới spacing. Ví dụ ở đầu game 6 xe cách nhau 8 đơn vị theo tâm, ở độ khó tối đa 8 xe cách 6 đơn vị theo tâm.
+- Dòng 593–607: lặp index từ 0 tới `count−1`; mỗi index chia hết cho 3 là xe tải dài 2,4, còn lại xe dài 1,3. Tâm X = `−24 + phase + index×spacing`; nửa chiều dài bằng `length/2`. Tạo entity cha cho xe dưới hàng, có transform và visibility.
+- Dòng 608–625 chọn một trong ba màu và tạo thân cùng cửa sổ; vị trí cửa sổ phụ thuộc chiều, `direction×length×.2`. Dòng 627–635 tạo hai hộp bánh tại `±.32×length`. Vì các xe cùng làn có cùng tốc độ và tâm ban đầu đều nhau, khoảng cách tâm được giữ khi quay vòng; khoảng cách mép phụ thuộc kích thước xe.
 
 ### move_vehicles: chuyển động và quay vòng
 
-Nguồn: `src/scene.rs`, dòng 713–720.
+Nguồn: `src/scene.rs`, dòng 782–791.
 
 ```rust
- 713 | fn move_vehicles(time: Res<Time>, mut vehicles: Query<(&Vehicle, &mut Transform), Without<Train>>) {
- 714 |     let width = config::TRAFFIC_WRAP_X * 2.0;
- 715 |     for (vehicle, mut transform) in &mut vehicles {
- 716 |         let x = transform.translation.x + vehicle.speed * time.delta_secs();
- 717 |         transform.translation.x =
- 718 |             (x + config::TRAFFIC_WRAP_X).rem_euclid(width) - config::TRAFFIC_WRAP_X;
- 719 |     }
- 720 | }
+ 782 | fn move_vehicles(time: Res<Time>, mut vehicles: Query<(&Vehicle, &mut Transform), Without<Train>>) {
+ 783 |     let width = config::TRAFFIC_WRAP_X * 2.0;
+ 784 |
+ 785 |     for (vehicle, mut transform) in &mut vehicles {
+ 786 |         let x = transform.translation.x + vehicle.speed * time.delta_secs();
+ 787 |
+ 788 |         transform.translation.x =
+ 789 |             (x + config::TRAFFIC_WRAP_X).rem_euclid(width) - config::TRAFFIC_WRAP_X;
+ 790 |     }
+ 791 | }
 ```
 
 `Query<(&Vehicle,&mut Transform), Without<Train>>` chọn các xe thường, loại tàu ra; `&Vehicle` chỉ đọc còn transform có thể sửa. `width=48`; mỗi bước tính `x = old_x + speed×delta_seconds`. Sau đó `(x+24).rem_euclid(48)−24` đưa tâm vào [-24,24), kể cả khi X âm hoặc bước vượt biên nhiều lần. Ví dụ x=24,2 thành -23,8. `rem_euclid` khác phép dư `%` ở cách xử lý dấu khi số đầu vào âm. Chuyển vị phụ thuộc thời gian, không phải một đơn vị mỗi frame.

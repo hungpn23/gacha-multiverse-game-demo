@@ -31,56 +31,72 @@ Nhân vật được coi có nửa rộng 0,35 theo X. Đây là số cố đị
 
 ### check_vehicle_collision
 
-Nguồn: `src/scene.rs`, dòng 811–829.
+Nguồn: `src/scene.rs`, dòng 907–935.
 
 ```rust
- 811 | // Board 13, 14: compare horizontal bounds only with visible vehicles on the player's row.
- 812 | #[rustfmt::skip]
- 813 | fn check_vehicle_collision(
- 814 |     player: Single<&mut Transform, With<Player>>,
- 815 |     vehicles: Query<(&Vehicle, &Transform, &Visibility), Without<Player>>,
- 816 |     mut next_state: ResMut<NextState<GameState>>,
- 817 | ) {
- 818 |     let mut player = player.into_inner();
- 819 |     let row = player.translation.z.round() as i32;
- 820 |     for (vehicle, transform, visibility) in &vehicles {
- 821 |         if *visibility == Visibility::Hidden { continue; }
- 822 |         if vehicle.row != row { continue; }
- 823 |         let distance = (player.translation.x - transform.translation.x).abs();
- 824 |         if distance > vehicle.half_length + config::PLAYER_COLLISION_HALF_WIDTH { continue; }
- 825 |         player.scale = Vec3::new(1.25, 0.15, 1.25);
- 826 |         next_state.set(GameState::GameOver);
- 827 |         return;
- 828 |     }
- 829 | }
+ 907 | // Board 13, 14: compare horizontal bounds only with visible vehicles on the player's row.
+ 908 | fn check_vehicle_collision(
+ 909 |     player: Single<&mut Transform, With<Player>>,
+ 910 |     vehicles: Query<(&Vehicle, &Transform, &Visibility), Without<Player>>,
+ 911 |     mut next_state: ResMut<NextState<GameState>>,
+ 912 | ) {
+ 913 |     let mut player = player.into_inner();
+ 914 |     let row = player.translation.z.round() as i32;
+ 915 |
+ 916 |     for (vehicle, transform, visibility) in &vehicles {
+ 917 |         if *visibility == Visibility::Hidden {
+ 918 |             continue;
+ 919 |         }
+ 920 |
+ 921 |         if vehicle.row != row {
+ 922 |             continue;
+ 923 |         }
+ 924 |
+ 925 |         let distance = (player.translation.x - transform.translation.x).abs();
+ 926 |
+ 927 |         if distance > vehicle.half_length + config::PLAYER_COLLISION_HALF_WIDTH {
+ 928 |             continue;
+ 929 |         }
+ 930 |
+ 931 |         player.scale = Vec3::new(1.25, 0.15, 1.25);
+ 932 |         next_state.set(GameState::GameOver);
+ 933 |         return;
+ 934 |     }
+ 935 | }
 ```
 
-Dòng 813–817: lấy transform nhân vật, danh sách `Vehicle` kèm transform/visibility và quyền yêu cầu trạng thái mới. Query bao gồm cả tàu vì tàu cũng mang `Vehicle`; `Without<Player>` loại entity nhân vật. Dòng 818–819 lấy tọa độ Z **hiển thị**, làm tròn về hàng nguyên và ép `i32`; không dùng `player.grid_position` ở kiểm tra này, kể cả khi đang nhảy.
+Dòng 908–912: lấy transform nhân vật, danh sách `Vehicle` kèm transform/visibility và quyền yêu cầu trạng thái mới. Query bao gồm cả tàu vì tàu cũng mang `Vehicle`; `Without<Player>` loại entity nhân vật. Dòng 913–914 lấy tọa độ Z **hiển thị**, làm tròn về hàng nguyên và ép `i32`; không dùng `player.grid_position` ở kiểm tra này, kể cả khi đang nhảy.
 
-Dòng 820–822: duyệt từng xe/tàu, bỏ xe có `Visibility::Hidden`, bỏ xe khác hàng. Dòng 823: khoảng cách tâm theo ngang `d = |player_x − vehicle_x|`. Dòng 824: nếu `d > half_length_xe + .35` thì chưa chạm, bỏ qua; nếu bằng đúng ngưỡng thì tính là va chạm. Đây chính là kiểm tra hai đoạn trên trục X có giao nhau, kết hợp điều kiện cùng hàng Z đã làm tròn. Ví dụ xe dài 2,4 => nửa dài 1,2, cộng 0,35 thành 1,55: d=1,50 va chạm, d=1,60 thì không.
+Dòng 916–923: duyệt từng xe/tàu, bỏ xe có `Visibility::Hidden`, bỏ xe khác hàng. Dòng 925: khoảng cách tâm theo ngang `d = |player_x − vehicle_x|`. Dòng 927: nếu `d > half_length_xe + .35` thì chưa chạm, bỏ qua; nếu bằng đúng ngưỡng thì tính là va chạm. Đây chính là kiểm tra hai đoạn trên trục X có giao nhau, kết hợp điều kiện cùng hàng Z đã làm tròn. Ví dụ xe dài 2,4 => nửa dài 1,2, cộng 0,35 thành 1,55: d=1,50 va chạm, d=1,60 thì không.
 
-Dòng 825 nén scale Y xuống 0,15 và nới X/Z lên 1,25 để thấy hiệu ứng; 826 yêu cầu GameOver; 827 thoát sau lần chạm đầu. Không xét độ cao Y của nhân vật và không có phát hiện va chạm liên tục giữa hai frame; kết quả phụ thuộc vị trí được lấy mẫu. `visibility` ở đây là component Visibility của đối tượng được truy vấn, không phải một phép kiểm tra hình có đang nằm trong khung hình.
+Dòng 931 nén scale Y xuống 0,15 và nới X/Z lên 1,25 để thấy hiệu ứng; 932 yêu cầu GameOver; 933 thoát sau lần chạm đầu. Không xét độ cao Y của nhân vật và không có phát hiện va chạm liên tục giữa hai frame; kết quả phụ thuộc vị trí được lấy mẫu. `visibility` ở đây là component Visibility của đối tượng được truy vấn, không phải một phép kiểm tra hình có đang nằm trong khung hình.
 
 ### Thứ tự cập nhật
 
-Nguồn: `src/scene.rs`, dòng 115–126.
+Nguồn: `src/scene.rs`, dòng 118–135.
 
 ```rust
- 115 |         app.add_systems(Update, move_vehicles.run_if(in_state(GameState::Playing)));
- 116 |         app.add_systems(Update, move_trains.run_if(in_state(GameState::Playing)));
- 117 |         app.add_systems(Update, move_logs.run_if(in_state(GameState::Playing)));
- 118 |         let ride_logs = ride_logs.after(move_logs);
- 119 |         let ride_logs = ride_logs.after(crate::player::move_player);
- 120 |         app.add_systems(Update, ride_logs.run_if(in_state(GameState::Playing)));
- 121 |         let collision = check_vehicle_collision.after(move_vehicles);
- 122 |         let collision = collision.after(move_trains);
- 123 |         let collision = collision.after(crate::player::move_player);
- 124 |         app.add_systems(Update, collision.run_if(in_state(GameState::Playing)));
- 125 |         let collect_coins = collect_coins.after(crate::player::move_player);
- 126 |         app.add_systems(Update, collect_coins.run_if(in_state(GameState::Playing)));
+ 118 |         app.add_systems(Update, move_vehicles.run_if(in_state(GameState::Playing)));
+ 119 |         app.add_systems(Update, move_trains.run_if(in_state(GameState::Playing)));
+ 120 |         app.add_systems(Update, move_logs.run_if(in_state(GameState::Playing)));
+ 121 |
+ 122 |         let ride_logs = ride_logs.after(move_logs);
+ 123 |         let ride_logs = ride_logs.after(crate::player::move_player);
+ 124 |
+ 125 |         app.add_systems(Update, ride_logs.run_if(in_state(GameState::Playing)));
+ 126 |
+ 127 |         let collision = check_vehicle_collision.after(move_vehicles);
+ 128 |         let collision = collision.after(move_trains);
+ 129 |         let collision = collision.after(crate::player::move_player);
+ 130 |
+ 131 |         app.add_systems(Update, collision.run_if(in_state(GameState::Playing)));
+ 132 |
+ 133 |         let collect_coins = collect_coins.after(crate::player::move_player);
+ 134 |
+ 135 |         app.add_systems(Update, collect_coins.run_if(in_state(GameState::Playing)));
 ```
 
-Dòng 115–116 đăng ký di chuyển xe và tàu; 121–124 yêu cầu kiểm tra va chạm chạy sau `move_vehicles`, `move_trains` và `move_player`. Điều đó nói rõ thứ tự cần thiết cho các hệ thống được nêu, không khẳng định thứ tự tất cả hệ thống khác.
+Dòng 118–119 đăng ký di chuyển xe và tàu; 127–131 yêu cầu kiểm tra va chạm chạy sau `move_vehicles`, `move_trains` và `move_player`. Điều đó nói rõ thứ tự cần thiết cho các hệ thống được nêu, không khẳng định thứ tự tất cả hệ thống khác.
 
 ## Vẽ hai khoảng để tự kiểm tra phép va chạm
 

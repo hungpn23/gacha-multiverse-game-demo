@@ -31,22 +31,11 @@ struct Hop {
     elapsed: f32,
 }
 
-fn reset_player(player: Single<(&mut Player, &mut Transform)>) {
-    let (mut player, mut transform) = player.into_inner();
-    player.grid_position = IVec2::ZERO;
-    player.riding = None;
-    player.hop = None;
-    player.buffered_direction = None;
-    transform.translation = Vec3::ZERO;
-    transform.scale = Vec3::ONE;
-}
-
 impl Player {
     pub(crate) fn is_hopping(&self) -> bool {
         self.hop.is_some()
     }
 
-    #[rustfmt::skip]
     fn start_hop(
         &mut self,
         direction: IVec2,
@@ -56,14 +45,27 @@ impl Player {
         camera_transform: &GlobalTransform,
     ) {
         let destination = self.grid_position + direction;
+
         // Board 09: visible edge obstacles use the same blocked-cell check.
-        if blocked.0.contains(&destination) { return; }
+        if blocked.0.contains(&destination) {
+            return;
+        }
 
         if direction.y > 0 {
-            let Some(viewport) = camera.logical_viewport_rect() else { return };
+            let Some(viewport) = camera.logical_viewport_rect() else {
+                return;
+            };
+
             let world_position = Vec3::new(destination.x as f32, 0.0, destination.y as f32);
-            let Ok(screen_position) = camera.world_to_viewport(camera_transform, world_position) else { return };
-            if screen_position.y >= viewport.max.y { return; }
+
+            let Ok(screen_position) = camera.world_to_viewport(camera_transform, world_position)
+            else {
+                return;
+            };
+
+            if screen_position.y >= viewport.max.y {
+                return;
+            }
         }
 
         self.hop = Some(Hop {
@@ -76,16 +78,6 @@ impl Player {
     }
 }
 
-#[rustfmt::skip]
-fn input_direction(keys: &ButtonInput<KeyCode>) -> Option<IVec2> {
-    if keys.just_pressed(KeyCode::KeyW) || keys.just_pressed(KeyCode::ArrowUp) { return Some(IVec2::new(0, -1)); }
-    if keys.just_pressed(KeyCode::KeyS) || keys.just_pressed(KeyCode::ArrowDown) { return Some(IVec2::new(0, 1)); }
-    if keys.just_pressed(KeyCode::KeyA) || keys.just_pressed(KeyCode::ArrowLeft) { return Some(IVec2::new(-1, 0)); }
-    if keys.just_pressed(KeyCode::KeyD) || keys.just_pressed(KeyCode::ArrowRight) { return Some(IVec2::new(1, 0)); }
-    None
-}
-
-#[rustfmt::skip]
 pub(crate) fn move_player(
     keys: Res<ButtonInput<KeyCode>>,
     time: Res<Time>,
@@ -96,28 +88,50 @@ pub(crate) fn move_player(
     let (camera, camera_transform) = *camera;
     let (mut player, mut transform) = player.into_inner();
 
-    if player.hop.is_none() && let Some(direction) = player.buffered_direction.take() {
-        player.start_hop(direction, transform.translation, &blocked, camera, camera_transform);
+    if player.hop.is_none()
+        && let Some(direction) = player.buffered_direction.take()
+    {
+        player.start_hop(
+            direction,
+            transform.translation,
+            &blocked,
+            camera,
+            camera_transform,
+        );
     }
 
     if let Some(direction) = input_direction(&keys) {
         if player.hop.is_some() {
-            if player.buffered_direction.is_none() { player.buffered_direction = Some(direction); }
+            if player.buffered_direction.is_none() {
+                player.buffered_direction = Some(direction);
+            }
         } else {
-            player.start_hop(direction, transform.translation, &blocked, camera, camera_transform);
+            player.start_hop(
+                direction,
+                transform.translation,
+                &blocked,
+                camera,
+                camera_transform,
+            );
         }
     }
 
-    let Some(mut hop) = player.hop.take() else { return };
+    let Some(mut hop) = player.hop.take() else {
+        return;
+    };
+
     hop.elapsed += time.delta_secs();
+
     let progress = (hop.elapsed / config::PLAYER_HOP_DURATION).min(1.0);
     let eased = progress * progress * (3.0 - 2.0 * progress);
+
     transform.translation = hop.from.lerp(hop.to, eased);
     transform.translation.y += 4.0 * config::PLAYER_HOP_HEIGHT * progress * (1.0 - progress);
 
     let landing = (progress - config::PLAYER_LANDING_START).max(0.0);
     let landing = landing / (1.0 - config::PLAYER_LANDING_START);
     let squash = landing * config::PLAYER_LANDING_SQUASH;
+
     transform.scale = Vec3::new(1.0 + squash, 1.0 - squash, 1.0 + squash);
 
     if progress >= 1.0 {
@@ -129,6 +143,37 @@ pub(crate) fn move_player(
     }
 }
 
+fn reset_player(player: Single<(&mut Player, &mut Transform)>) {
+    let (mut player, mut transform) = player.into_inner();
+
+    player.grid_position = IVec2::ZERO;
+    player.riding = None;
+    player.hop = None;
+    player.buffered_direction = None;
+    transform.translation = Vec3::ZERO;
+    transform.scale = Vec3::ONE;
+}
+
+fn input_direction(keys: &ButtonInput<KeyCode>) -> Option<IVec2> {
+    if keys.just_pressed(KeyCode::KeyW) || keys.just_pressed(KeyCode::ArrowUp) {
+        return Some(IVec2::new(0, -1));
+    }
+
+    if keys.just_pressed(KeyCode::KeyS) || keys.just_pressed(KeyCode::ArrowDown) {
+        return Some(IVec2::new(0, 1));
+    }
+
+    if keys.just_pressed(KeyCode::KeyA) || keys.just_pressed(KeyCode::ArrowLeft) {
+        return Some(IVec2::new(-1, 0));
+    }
+
+    if keys.just_pressed(KeyCode::KeyD) || keys.just_pressed(KeyCode::ArrowRight) {
+        return Some(IVec2::new(1, 0));
+    }
+
+    None
+}
+
 fn spawn_part(
     commands: &mut Commands,
     parent: Entity,
@@ -138,6 +183,7 @@ fn spawn_part(
     size: Vec3,
 ) {
     let mut transform = Transform::from_translation(position);
+
     transform.scale = size;
     commands.spawn((
         Mesh3d(mesh.clone()),

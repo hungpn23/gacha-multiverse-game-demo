@@ -35,112 +35,129 @@ Ban đầu tốc độ tự cuộn là 0,45 đơn vị/giây, gia tốc 0,015 đ
 
 ### Camera tự tiến và đặt lại
 
-Nguồn: `src/camera.rs`, dòng 111–145.
+Nguồn: `src/camera.rs`, dòng 89–118.
 
 ```rust
- 111 |     let (mut transform, mut projection) = camera.into_inner();
- 112 |     let (player, player_transform) = *player;
- 113 |     rig.furthest_z = rig.furthest_z.min(player.grid_position.y as f32);
- 114 |     rig.scroll_z = rig.scroll_z.min(rig.furthest_z);
- 115 |     rig.scroll_z -= rig.scroll_speed * time.delta_secs();
- 116 |     rig.scroll_speed += config::CAMERA_SCROLL_ACCELERATION * time.delta_secs();
- 117 |     let target = Vec3::new(
- 118 |         player_transform
- 119 |             .translation
- 120 |             .x
- 121 |             .clamp(config::WORLD_MIN_X as f32, config::WORLD_MAX_X as f32),
- 122 |         0.0,
- 123 |         rig.scroll_z - config::CAMERA_LOOK_AHEAD,
- 124 |     );
- 125 |     let desired = camera_transform(&rig, target);
- 126 |     let follow_weight = (rig.follow_lerp * time.delta_secs()).min(1.0);
- 127 |     transform.translation = transform
- 128 |         .translation
- 129 |         .lerp(desired.translation, follow_weight);
- 130 |     transform.rotation = desired.rotation;
- 131 |     if let Projection::Orthographic(orthographic) = &mut *projection {
- 132 |         orthographic.scaling_mode = ScalingMode::FixedHorizontal {
- 133 |             viewport_width: rig.zoom_width,
- 134 |         };
- 135 |     }
- 136 | }
- 137 |
- 138 | fn reset_camera(mut rig: ResMut<CameraRig>, camera: Single<&mut Transform, With<Camera3d>>) {
- 139 |     rig.furthest_z = 0.0;
- 140 |     rig.scroll_z = 0.0;
- 141 |     rig.scroll_speed = config::CAMERA_SCROLL_SPEED;
- 142 |     let target = Vec3::new(0.0, 0.0, -config::CAMERA_LOOK_AHEAD);
- 143 |     let mut transform = camera.into_inner();
- 144 |     *transform = camera_transform(&rig, target);
- 145 | }
+  89 |     let (mut transform, mut projection) = camera.into_inner();
+  90 |     let (player, player_transform) = *player;
+  91 |
+  92 |     rig.furthest_z = rig.furthest_z.min(player.grid_position.y as f32);
+  93 |     rig.scroll_z = rig.scroll_z.min(rig.furthest_z);
+  94 |     rig.scroll_z -= rig.scroll_speed * time.delta_secs();
+  95 |     rig.scroll_speed += config::CAMERA_SCROLL_ACCELERATION * time.delta_secs();
+  96 |
+  97 |     let target = Vec3::new(
+  98 |         player_transform
+  99 |             .translation
+ 100 |             .x
+ 101 |             .clamp(config::WORLD_MIN_X as f32, config::WORLD_MAX_X as f32),
+ 102 |         0.0,
+ 103 |         rig.scroll_z - config::CAMERA_LOOK_AHEAD,
+ 104 |     );
+ 105 |     let desired = camera_transform(&rig, target);
+ 106 |     let follow_weight = (rig.follow_lerp * time.delta_secs()).min(1.0);
+ 107 |
+ 108 |     transform.translation = transform
+ 109 |         .translation
+ 110 |         .lerp(desired.translation, follow_weight);
+ 111 |     transform.rotation = desired.rotation;
+ 112 |
+ 113 |     if let Projection::Orthographic(orthographic) = &mut *projection {
+ 114 |         orthographic.scaling_mode = ScalingMode::FixedHorizontal {
+ 115 |             viewport_width: rig.zoom_width,
+ 116 |         };
+ 117 |     }
+ 118 | }
 ```
 
-Dòng 113–114 kết hợp tiến độ xa nhất như task 07. Dòng 115: `scroll_z -= speed × delta_seconds`, nên trục Z giảm theo thời gian. Dòng 116 tăng tốc độ bằng `acceleration × delta_seconds`. Ví dụ trong một bước 0,1 giây lúc đầu: vị trí giảm khoảng 0,045 và tốc độ thành 0,4515; đây là tích phân từng bước, không phải công thức liên tục chính xác tuyệt đối. Mức bám mượt ở dòng 125–130 khiến vị trí camera hiển thị có thể trễ so với đích.
+Nguồn: `src/camera.rs`, dòng 146–155.
 
-Dòng 138–145: khi rời GameOver, đặt lại hàng xa nhất, cuộn và tốc độ ban đầu; dựng target và đặt lại toàn bộ transform camera. Góc pitch/yaw/zoom đã chỉnh không được reset trong hàm này; đừng suy ra mọi trường CameraRig trở về mặc định.
+```rust
+ 146 | fn reset_camera(mut rig: ResMut<CameraRig>, camera: Single<&mut Transform, With<Camera3d>>) {
+ 147 |     rig.furthest_z = 0.0;
+ 148 |     rig.scroll_z = 0.0;
+ 149 |     rig.scroll_speed = config::CAMERA_SCROLL_SPEED;
+ 150 |
+ 151 |     let target = Vec3::new(0.0, 0.0, -config::CAMERA_LOOK_AHEAD);
+ 152 |     let mut transform = camera.into_inner();
+ 153 |
+ 154 |     *transform = camera_transform(&rig, target);
+ 155 | }
+```
+
+Dòng 92–93 kết hợp tiến độ xa nhất như task 07. Dòng 94: `scroll_z -= speed × delta_seconds`, nên trục Z giảm theo thời gian. Dòng 95 tăng tốc độ bằng `acceleration × delta_seconds`. Ví dụ trong một bước 0,1 giây lúc đầu: vị trí giảm khoảng 0,045 và tốc độ thành 0,4515; đây là tích phân từng bước, không phải công thức liên tục chính xác tuyệt đối. Mức bám mượt ở dòng 105–111 khiến vị trí camera hiển thị có thể trễ so với đích.
+
+Dòng 146–155: khi rời GameOver, đặt lại hàng xa nhất, cuộn và tốc độ ban đầu; dựng target và đặt lại toàn bộ transform camera. Góc pitch/yaw/zoom đã chỉnh không được reset trong hàm này; đừng suy ra mọi trường CameraRig trở về mặc định.
 
 ### check_left_behind: chiếu ra màn hình để xét thua
 
-Nguồn: `src/game.rs`, dòng 98–121.
+Nguồn: `src/game.rs`, dòng 105–132.
 
 ```rust
-  98 | fn check_left_behind(
-  99 |     camera: Single<(&Camera, &GlobalTransform), With<Camera3d>>,
- 100 |     player: Single<(&Player, &GlobalTransform, &mut Transform)>,
- 101 |     mut next_state: ResMut<NextState<GameState>>,
- 102 | ) {
- 103 |     let (camera, camera_transform) = *camera;
- 104 |     let (player, player_global, mut player_transform) = player.into_inner();
- 105 |     let Some(viewport) = camera.logical_viewport_rect() else {
- 106 |         return;
- 107 |     };
- 108 |     let Ok(position) = camera.world_to_viewport(camera_transform, player_global.translation())
- 109 |     else {
- 110 |         return;
- 111 |     };
- 112 |     if position.y > viewport.max.y {
- 113 |         next_state.set(GameState::GameOver);
- 114 |     }
- 115 |     // Board 16: drifting past either side of the screen ends the run.
- 116 |     if player.riding.is_some() && (position.x < viewport.min.x || position.x > viewport.max.x) {
- 117 |         player_transform.translation.y = -0.25;
- 118 |         player_transform.scale = Vec3::new(1.1, 0.4, 1.1);
- 119 |         next_state.set(GameState::GameOver);
- 120 |     }
- 121 | }
+ 105 | fn check_left_behind(
+ 106 |     camera: Single<(&Camera, &GlobalTransform), With<Camera3d>>,
+ 107 |     player: Single<(&Player, &GlobalTransform, &mut Transform)>,
+ 108 |     mut next_state: ResMut<NextState<GameState>>,
+ 109 | ) {
+ 110 |     let (camera, camera_transform) = *camera;
+ 111 |     let (player, player_global, mut player_transform) = player.into_inner();
+ 112 |
+ 113 |     let Some(viewport) = camera.logical_viewport_rect() else {
+ 114 |         return;
+ 115 |     };
+ 116 |
+ 117 |     let Ok(position) = camera.world_to_viewport(camera_transform, player_global.translation())
+ 118 |     else {
+ 119 |         return;
+ 120 |     };
+ 121 |
+ 122 |     if position.y > viewport.max.y {
+ 123 |         next_state.set(GameState::GameOver);
+ 124 |     }
+ 125 |
+ 126 |     // Board 16: drifting past either side of the screen ends the run.
+ 127 |     if player.riding.is_some() && (position.x < viewport.min.x || position.x > viewport.max.x) {
+ 128 |         player_transform.translation.y = -0.25;
+ 129 |         player_transform.scale = Vec3::new(1.1, 0.4, 1.1);
+ 130 |         next_state.set(GameState::GameOver);
+ 131 |     }
+ 132 | }
 ```
 
-Dòng 99–104 lấy đúng một camera và một nhân vật; `GlobalTransform` biểu diễn transform toàn cục, khác transform cục bộ. Dòng 105–107 lấy hình chữ nhật viewport; nếu chưa có thì dừng, chưa quyết định thua. Dòng 108–111 chiếu vị trí nhân vật từ thế giới 3D sang tọa độ viewport; nếu chuyển đổi thất bại cũng dừng. Dòng 112–114: nếu Y màn hình lớn hơn mép dưới thì đặt `NextState` là GameOver. Lưu ý ở đây là `>`; kiểm tra chặn bước lùi ở task 06 dùng `>=`.
+Dòng 106–111 lấy đúng một camera và một nhân vật; `GlobalTransform` biểu diễn transform toàn cục, khác transform cục bộ. Dòng 113–115 lấy hình chữ nhật viewport; nếu chưa có thì dừng, chưa quyết định thua. Dòng 117–120 chiếu vị trí nhân vật từ thế giới 3D sang tọa độ viewport; nếu chuyển đổi thất bại cũng dừng. Dòng 122–124: nếu Y màn hình lớn hơn mép dưới thì đặt `NextState` là GameOver. Lưu ý ở đây là `>`; kiểm tra chặn bước lùi ở task 06 dùng `>=`.
 
-Dòng 115–120 xét trường hợp riêng đang cưỡi gỗ mà trôi ra ngoài bên trái/phải: hạ thấp và làm dẹt hình rồi yêu cầu GameOver. Nhánh thua vì mép dưới không tự đặt hiệu ứng dẹt. Việc đặt trạng thái là yêu cầu chuyển trạng thái; các xử lý khi vào/rời trạng thái được giải thích ở task 18.
+Dòng 126–131 xét trường hợp riêng đang cưỡi gỗ mà trôi ra ngoài bên trái/phải: hạ thấp và làm dẹt hình rồi yêu cầu GameOver. Nhánh thua vì mép dưới không tự đặt hiệu ứng dẹt. Việc đặt trạng thái là yêu cầu chuyển trạng thái; các xử lý khi vào/rời trạng thái được giải thích ở task 18.
 
 ### Thứ tự kiểm tra và phím chơi lại
 
-Nguồn: `src/game.rs`, dòng 43–50.
+Nguồn: `src/game.rs`, dòng 44–54.
 
 ```rust
-  43 |         let update_score = update_score.after(move_player);
-  44 |         app.add_systems(Update, update_score.run_if(in_state(GameState::Playing)));
-  45 |         app.add_systems(OnEnter(GameState::GameOver), show_game_over);
-  46 |         app.add_systems(OnExit(GameState::GameOver), reset_score);
-  47 |         app.add_systems(Update, restart.run_if(in_state(GameState::GameOver)));
-  48 |         let check = check_left_behind.after(TransformSystems::Propagate);
-  49 |         let check = check.after(CameraUpdateSystems);
-  50 |         app.add_systems(PostUpdate, check.run_if(in_state(GameState::Playing)));
+  44 |         let update_score = update_score.after(move_player);
+  45 |
+  46 |         app.add_systems(Update, update_score.run_if(in_state(GameState::Playing)));
+  47 |         app.add_systems(OnEnter(GameState::GameOver), show_game_over);
+  48 |         app.add_systems(OnExit(GameState::GameOver), reset_score);
+  49 |         app.add_systems(Update, restart.run_if(in_state(GameState::GameOver)));
+  50 |
+  51 |         let check = check_left_behind.after(TransformSystems::Propagate);
+  52 |         let check = check.after(CameraUpdateSystems);
+  53 |
+  54 |         app.add_systems(PostUpdate, check.run_if(in_state(GameState::Playing)));
 ```
 
 Hàm kiểm tra được đăng ký trong `PostUpdate` sau `TransformSystems::Propagate` và `CameraUpdateSystems`, để sử dụng dữ liệu vị trí/camera đã được cập nhật trong lịch tương ứng. `.after(...)` thể hiện phụ thuộc thứ tự cụ thể, không chứng minh mọi system trong game đều được sắp xếp theo danh sách khai báo.
 
 ### restart
 
-Nguồn: `src/game.rs`, dòng 253–257.
+Nguồn: `src/game.rs`, dòng 270–274.
 
 ```rust
- 253 | fn restart(keys: Res<ButtonInput<KeyCode>>, mut next_state: ResMut<NextState<GameState>>) {
- 254 |     if keys.just_pressed(KeyCode::KeyR) || keys.just_pressed(KeyCode::Enter) {
- 255 |         next_state.set(GameState::Playing);
- 256 |     }
- 257 | }
+ 270 | fn restart(keys: Res<ButtonInput<KeyCode>>, mut next_state: ResMut<NextState<GameState>>) {
+ 271 |     if keys.just_pressed(KeyCode::KeyR) || keys.just_pressed(KeyCode::Enter) {
+ 272 |         next_state.set(GameState::Playing);
+ 273 |     }
+ 274 | }
 ```
 
 Khi GameOver, bấm R hoặc Enter sẽ yêu cầu Playing. Các resource và đối tượng được đặt lại bởi các system `OnExit(GameOver)`, không phải bản thân `restart` tự đặt lại từng trường. Task 18 trình bày toàn luồng.
