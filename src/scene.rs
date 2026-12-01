@@ -108,6 +108,8 @@ impl Plugin for ScenePlugin {
         });
         app.add_systems(Startup, setup_scene);
         app.add_systems(Startup, show_coin_count);
+        app.add_systems(OnEnter(GameState::Playing), show_coin_hud);
+        app.add_systems(OnExit(GameState::Playing), hide_coin_hud);
         let update_world = update_world.after(crate::camera::adjust_camera);
         app.add_systems(Update, update_world.run_if(in_state(GameState::Playing)));
         app.add_systems(Update, move_vehicles.run_if(in_state(GameState::Playing)));
@@ -379,6 +381,7 @@ fn spawn_coin(commands: &mut Commands, assets: &SceneAssets, lane: Entity, posit
 fn show_coin_count(mut commands: Commands) {
     commands.spawn((
         CoinLabel,
+        Visibility::Hidden,
         Text::new("Coin: 0"),
         TextFont {
             font_size: FontSize::Px(36.0),
@@ -391,6 +394,14 @@ fn show_coin_count(mut commands: Commands) {
             ..default()
         },
     ));
+}
+
+fn show_coin_hud(mut label: Single<&mut Visibility, With<CoinLabel>>) {
+    **label = Visibility::Inherited;
+}
+
+fn hide_coin_hud(mut label: Single<&mut Visibility, With<CoinLabel>>) {
+    **label = Visibility::Hidden;
 }
 
 #[rustfmt::skip]
