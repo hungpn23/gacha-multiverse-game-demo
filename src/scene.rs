@@ -26,12 +26,21 @@ struct Vehicle {
     half_length: f32,
 }
 
+#[derive(Component)]
+struct Train {
+    elapsed: f32,
+    signal: Entity,
+}
+
+#[derive(Component)]
+struct RailSignal;
+
 #[derive(Resource)]
 struct WorldGen {
     seed: u64,
     rng: ChaCha8Rng,
     next_row: i32,
-    consecutive_roads: u8,
+    consecutive_hazards: u8,
 }
 
 impl Default for WorldGen {
@@ -41,7 +50,7 @@ impl Default for WorldGen {
             seed,
             rng: ChaCha8Rng::seed_from_u64(seed),
             next_row: config::WORLD_BEHIND_ROWS,
-            consecutive_roads: 0,
+            consecutive_hazards: 0,
         }
     }
 }
@@ -52,6 +61,9 @@ struct SceneAssets {
     grass: [Handle<StandardMaterial>; 2],
     road: Handle<StandardMaterial>,
     stripe: Handle<StandardMaterial>,
+    rail_ground: Handle<StandardMaterial>,
+    rail_metal: Handle<StandardMaterial>,
+    signal: Handle<StandardMaterial>,
     vehicle_colors: [Handle<StandardMaterial>; 3],
     vehicle_window: Handle<StandardMaterial>,
     wheel: Handle<StandardMaterial>,
@@ -73,7 +85,9 @@ impl Plugin for ScenePlugin {
         let update_world = update_world.after(crate::camera::adjust_camera);
         app.add_systems(Update, update_world.run_if(in_state(GameState::Playing)));
         app.add_systems(Update, move_vehicles.run_if(in_state(GameState::Playing)));
+        app.add_systems(Update, move_trains.run_if(in_state(GameState::Playing)));
         let collision = check_vehicle_collision.after(move_vehicles);
+        let collision = collision.after(move_trains);
         let collision = collision.after(crate::player::move_player);
         app.add_systems(Update, collision.run_if(in_state(GameState::Playing)));
         app.add_systems(OnExit(GameState::GameOver), reset_world);
@@ -124,6 +138,9 @@ fn setup_scene(
         ],
         road: matte_material(&mut materials, Color::srgb(0.24, 0.29, 0.36)),
         stripe: matte_material(&mut materials, Color::srgb(0.79, 0.83, 0.80)),
+        rail_ground: matte_material(&mut materials, Color::srgb(0.46, 0.40, 0.35)),
+        rail_metal: matte_material(&mut materials, Color::srgb(0.65, 0.67, 0.66)),
+        signal: matte_material(&mut materials, Color::srgb(1.0, 0.03, 0.03)),
         vehicle_colors: [
             matte_material(&mut materials, Color::srgb(0.80, 0.22, 0.20)),
             matte_material(&mut materials, Color::srgb(0.20, 0.55, 0.80)),
@@ -169,19 +186,29 @@ fn spawn_lane(
         Visibility::default(),
     ));
     let lane_entity = lane.id();
-    // Board 10: keep the opening safe and insert grass after three roads.
-    let is_road = z_index <= -config::WORLD_SAFE_ROWS
-        && world.consecutive_roads < config::WORLD_MAX_ROAD_ROWS
-        && world.rng.random_range(0..100) < config::WORLD_ROAD_PERCENT;
+    // Board 10, 14: keep the opening safe and limit consecutive hazardous rows.
+    let roll = if z_index <= -config::WORLD_SAFE_ROWS
+        && world.consecutive_hazards < config::WORLD_MAX_HAZARD_ROWS
+    {
+        world.rng.random_range(0..100)
+    } else {
+        100
+    };
+    let is_road = roll < config::WORLD_ROAD_PERCENT;
+    let is_rail = !is_road && roll < config::WORLD_ROAD_PERCENT + config::WORLD_RAIL_PERCENT;
+    if is_road || is_rail {
+        world.consecutive_hazards += 1;
+    } else {
+        world.consecutive_hazards = 0;
+    }
     if is_road {
-        world.consecutive_roads += 1;
         let mut lane = commands.entity(lane_entity);
         lane.insert(Road);
-    } else {
-        world.consecutive_roads = 0;
     }
     let material = if is_road {
         &assets.road
+    } else if is_rail {
+        &assets.rail_ground
     } else if z_index % 2 == 0 {
         &assets.grass[0]
     } else {
@@ -210,6 +237,11 @@ fn spawn_lane(
             );
         }
         spawn_traffic(commands, world.seed, assets, lane_entity, z_index);
+        return;
+    }
+
+    if is_rail {
+        spawn_railway(commands, world.seed, assets, lane_entity, z_index);
         return;
     }
 
@@ -318,7 +350,134 @@ fn spawn_traffic(
     }
 }
 
-fn move_vehicles(time: Res<Time>, mut vehicles: Query<(&Vehicle, &mut Transform)>) {
+// Board 14: tracks, a flashing signal and a train share the lane's lifetime.
+fn spawn_railway(
+    commands: &mut Commands,
+    seed: u64,
+    assets: &SceneAssets,
+    lane: Entity,
+    z_index: i32,
+) {
+    let width = (config::WORLD_MAX_X - config::WORLD_MIN_X + 1) as f32;
+    let center = (config::WORLD_MIN_X + config::WORLD_MAX_X) as f32 / 2.0;
+    for z in [-0.3, 0.3] {
+        spawn_box(
+            commands,
+            lane,
+            &assets.cube,
+            &assets.rail_metal,
+            Vec3::new(center, 0.04, z),
+            Vec3::new(width, 0.08, 0.08),
+        );
+    }
+    for x in config::WORLD_MIN_X..=config::WORLD_MAX_X {
+        spawn_box(
+            commands,
+            lane,
+            &assets.cube,
+            &assets.trunk,
+            Vec3::new(x as f32, 0.01, 0.0),
+            Vec3::new(0.16, 0.04, 0.85),
+        );
+    }
+
+    spawn_box(
+        commands,
+        lane,
+        &assets.cube,
+        &assets.wheel,
+        Vec3::new(4.0, 0.45, 0.35),
+        Vec3::new(0.14, 0.9, 0.14),
+    );
+    let mut signal_transform = Transform::from_xyz(4.0, 1.0, 0.35);
+    signal_transform.scale = Vec3::splat(0.32);
+    let signal = commands.spawn((
+        RailSignal,
+        Mesh3d(assets.cube.clone()),
+        MeshMaterial3d(assets.signal.clone()),
+        signal_transform,
+        Visibility::Hidden,
+        ChildOf(lane),
+    ));
+    let signal = signal.id();
+
+    let mut rng = ChaCha8Rng::seed_from_u64(seed ^ z_index as u64 ^ 14);
+    let direction = if rng.random_range(0..2) == 0 {
+        -1.0
+    } else {
+        1.0
+    };
+    let speed = direction * rng.random_range(12.0..16.0);
+    let elapsed = rng.random_range(0.0..config::TRAIN_WAIT);
+    let train = commands.spawn((
+        Train { elapsed, signal },
+        Vehicle {
+            speed,
+            row: z_index,
+            half_length: config::TRAIN_HALF_LENGTH,
+        },
+        Transform::from_xyz(
+            -direction * (config::TRAIN_START_X + config::TRAIN_HALF_LENGTH),
+            0.0,
+            0.0,
+        ),
+        Visibility::Hidden,
+        ChildOf(lane),
+    ));
+    let train = train.id();
+    spawn_box(
+        commands,
+        train,
+        &assets.cube,
+        &assets.vehicle_colors[0],
+        Vec3::new(0.0, 0.65, 0.0),
+        Vec3::new(config::TRAIN_HALF_LENGTH * 2.0, 1.2, 0.8),
+    );
+    spawn_box(
+        commands,
+        train,
+        &assets.cube,
+        &assets.vehicle_window,
+        Vec3::new(direction * 2.2, 1.0, 0.0),
+        Vec3::new(0.8, 0.35, 0.82),
+    );
+}
+
+fn move_trains(
+    time: Res<Time>,
+    mut trains: Query<(&mut Train, &Vehicle, &mut Transform, &mut Visibility), Without<RailSignal>>,
+    mut signals: Query<&mut Visibility, (With<RailSignal>, Without<Train>)>,
+) {
+    for (mut train, vehicle, mut transform, mut visibility) in &mut trains {
+        let warning_end = config::TRAIN_WAIT + config::TRAIN_WARNING;
+        let distance = 2.0 * (config::TRAIN_START_X + config::TRAIN_HALF_LENGTH);
+        let travel_duration = distance / vehicle.speed.abs();
+        let cycle = warning_end + travel_duration + 2.0;
+        train.elapsed = (train.elapsed + time.delta_secs()).rem_euclid(cycle);
+        let warning = train.elapsed >= config::TRAIN_WAIT && train.elapsed < warning_end;
+        let blinking = (train.elapsed - config::TRAIN_WAIT).rem_euclid(0.4) < 0.2;
+        if let Ok(mut signal) = signals.get_mut(train.signal) {
+            *signal = if warning && blinking {
+                Visibility::Inherited
+            } else {
+                Visibility::Hidden
+            };
+        }
+        let moving = train.elapsed >= warning_end && train.elapsed < warning_end + travel_duration;
+        *visibility = if moving {
+            Visibility::Inherited
+        } else {
+            Visibility::Hidden
+        };
+        if moving {
+            let direction = vehicle.speed.signum();
+            let start = -direction * (config::TRAIN_START_X + config::TRAIN_HALF_LENGTH);
+            transform.translation.x = start + vehicle.speed * (train.elapsed - warning_end);
+        }
+    }
+}
+
+fn move_vehicles(time: Res<Time>, mut vehicles: Query<(&Vehicle, &mut Transform), Without<Train>>) {
     let width = config::TRAFFIC_WRAP_X * 2.0;
     for (vehicle, mut transform) in &mut vehicles {
         let x = transform.translation.x + vehicle.speed * time.delta_secs();
@@ -327,16 +486,17 @@ fn move_vehicles(time: Res<Time>, mut vehicles: Query<(&Vehicle, &mut Transform)
     }
 }
 
-// Board 13: compare horizontal bounds only with vehicles on the player's row.
+// Board 13, 14: compare horizontal bounds only with visible vehicles on the player's row.
 #[rustfmt::skip]
 fn check_vehicle_collision(
     player: Single<&mut Transform, With<Player>>,
-    vehicles: Query<(&Vehicle, &Transform), Without<Player>>,
+    vehicles: Query<(&Vehicle, &Transform, &Visibility), Without<Player>>,
     mut next_state: ResMut<NextState<GameState>>,
 ) {
     let mut player = player.into_inner();
     let row = player.translation.z.round() as i32;
-    for (vehicle, transform) in &vehicles {
+    for (vehicle, transform, visibility) in &vehicles {
+        if *visibility == Visibility::Hidden { continue; }
         if vehicle.row != row { continue; }
         let distance = (player.translation.x - transform.translation.x).abs();
         if distance > vehicle.half_length + config::PLAYER_COLLISION_HALF_WIDTH { continue; }
@@ -382,5 +542,5 @@ fn reset_world(
     blocked.0.clear();
     world.rng = ChaCha8Rng::seed_from_u64(world.seed);
     world.next_row = config::WORLD_BEHIND_ROWS;
-    world.consecutive_roads = 0;
+    world.consecutive_hazards = 0;
 }
