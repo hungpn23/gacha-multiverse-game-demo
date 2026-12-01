@@ -29,6 +29,17 @@ struct Log {
 }
 
 #[derive(Component)]
+struct Coin {
+    position: IVec2,
+}
+
+#[derive(Component)]
+struct CoinLabel;
+
+#[derive(Default, Resource)]
+struct CoinCount(u32);
+
+#[derive(Component)]
 struct Vehicle {
     speed: f32,
     row: i32,
@@ -75,6 +86,7 @@ struct SceneAssets {
     rail_ground: Handle<StandardMaterial>,
     rail_metal: Handle<StandardMaterial>,
     water: Handle<StandardMaterial>,
+    coin: Handle<StandardMaterial>,
     signal: Handle<StandardMaterial>,
     vehicle_colors: [Handle<StandardMaterial>; 3],
     vehicle_window: Handle<StandardMaterial>,
@@ -88,12 +100,14 @@ impl Plugin for ScenePlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<BlockedCells>();
         app.init_resource::<WorldGen>();
+        app.init_resource::<CoinCount>();
         app.insert_resource(ClearColor(Color::srgb(0.75, 0.86, 0.91)));
         app.insert_resource(GlobalAmbientLight {
             brightness: 250.0,
             ..default()
         });
         app.add_systems(Startup, setup_scene);
+        app.add_systems(Startup, show_coin_count);
         let update_world = update_world.after(crate::camera::adjust_camera);
         app.add_systems(Update, update_world.run_if(in_state(GameState::Playing)));
         app.add_systems(Update, move_vehicles.run_if(in_state(GameState::Playing)));
@@ -106,7 +120,10 @@ impl Plugin for ScenePlugin {
         let collision = collision.after(move_trains);
         let collision = collision.after(crate::player::move_player);
         app.add_systems(Update, collision.run_if(in_state(GameState::Playing)));
+        let collect_coins = collect_coins.after(crate::player::move_player);
+        app.add_systems(Update, collect_coins.run_if(in_state(GameState::Playing)));
         app.add_systems(OnExit(GameState::GameOver), reset_world);
+        app.add_systems(OnExit(GameState::GameOver), reset_coin_count);
     }
 }
 
@@ -157,6 +174,7 @@ fn setup_scene(
         rail_ground: matte_material(&mut materials, Color::srgb(0.46, 0.40, 0.35)),
         rail_metal: matte_material(&mut materials, Color::srgb(0.65, 0.67, 0.66)),
         water: matte_material(&mut materials, Color::srgb(0.15, 0.49, 0.72)),
+        coin: matte_material(&mut materials, Color::srgb(1.0, 0.75, 0.05)),
         signal: matte_material(&mut materials, Color::srgb(1.0, 0.03, 0.03)),
         vehicle_colors: [
             matte_material(&mut materials, Color::srgb(0.80, 0.22, 0.20)),
@@ -282,6 +300,9 @@ fn spawn_lane(
     }
 
     if z_index > -config::WORLD_SAFE_ROWS {
+        if z_index == -1 {
+            spawn_coin(commands, assets, lane_entity, IVec2::new(0, z_index));
+        }
         return;
     }
 
@@ -321,6 +342,78 @@ fn spawn_lane(
             );
         }
     }
+    spawn_coins(commands, world.seed, blocked, assets, lane_entity, z_index);
+}
+
+// Board 17: use a separate seed so coins never change the terrain layout.
+#[rustfmt::skip]
+fn spawn_coins(
+    commands: &mut Commands,
+    seed: u64,
+    blocked: &BlockedCells,
+    assets: &SceneAssets,
+    lane: Entity,
+    z_index: i32,
+) {
+    let mut rng = ChaCha8Rng::seed_from_u64(seed ^ z_index as u64 ^ 17);
+    for x in config::WORLD_MIN_X..=config::WORLD_MAX_X {
+        let position = IVec2::new(x, z_index);
+        if blocked.0.contains(&position) { continue; }
+        if rng.random_range(0..100) >= config::WORLD_COIN_PERCENT { continue; }
+        spawn_coin(commands, assets, lane, position);
+    }
+}
+
+fn spawn_coin(commands: &mut Commands, assets: &SceneAssets, lane: Entity, position: IVec2) {
+    let mut transform = Transform::from_xyz(position.x as f32, 0.45, 0.0);
+    transform.scale = Vec3::new(0.42, 0.65, 0.15);
+    commands.spawn((
+        Coin { position },
+        Mesh3d(assets.cube.clone()),
+        MeshMaterial3d(assets.coin.clone()),
+        transform,
+        ChildOf(lane),
+    ));
+}
+
+fn show_coin_count(mut commands: Commands) {
+    commands.spawn((
+        CoinLabel,
+        Text::new("Coin: 0"),
+        TextFont {
+            font_size: FontSize::Px(36.0),
+            ..default()
+        },
+        Node {
+            position_type: PositionType::Absolute,
+            top: px(20),
+            right: px(24),
+            ..default()
+        },
+    ));
+}
+
+#[rustfmt::skip]
+fn collect_coins(
+    mut commands: Commands,
+    player: Single<&Player>,
+    coins: Query<(Entity, &Coin)>,
+    mut count: ResMut<CoinCount>,
+    mut label: Single<&mut Text, With<CoinLabel>>,
+) {
+    if player.is_hopping() { return; }
+    for (entity, coin) in &coins {
+        if coin.position != player.grid_position { continue; }
+        let mut coin_entity = commands.entity(entity);
+        coin_entity.despawn();
+        count.0 += 1;
+        label.0 = format!("Coin: {}", count.0);
+    }
+}
+
+fn reset_coin_count(mut count: ResMut<CoinCount>, mut label: Single<&mut Text, With<CoinLabel>>) {
+    count.0 = 0;
+    label.0 = "Coin: 0".to_string();
 }
 
 // Board 11: use a separate seed per road so traffic does not change later terrain.

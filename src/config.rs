@@ -23,6 +23,7 @@ pub const WORLD_AHEAD_ROWS: i32 = 20;
 pub const WORLD_BEHIND_ROWS: i32 = 10;
 pub const WORLD_SAFE_ROWS: i32 = 4;
 pub const WORLD_OBSTACLE_PERCENT: i32 = 14;
+pub const WORLD_COIN_PERCENT: i32 = 8;
 pub const WORLD_ROAD_PERCENT: i32 = 40;
 pub const WORLD_RAIL_PERCENT: i32 = 12;
 pub const WORLD_RIVER_PERCENT: i32 = 18;
