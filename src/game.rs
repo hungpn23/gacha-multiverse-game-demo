@@ -87,14 +87,14 @@ fn update_score(
     mut score: ResMut<Score>,
     mut label: Single<&mut Text, With<ScoreLabel>>,
 ) {
-    let row = -player.grid_position.y;
+    let progress_rows = -player.grid_position.y;
 
-    if row <= score.0 {
+    if progress_rows <= score.0 {
         return;
     }
 
-    score.0 = row;
-    label.0 = row.to_string();
+    score.0 = progress_rows;
+    label.0 = progress_rows.to_string();
 }
 
 fn reset_score(mut score: ResMut<Score>, mut label: Single<&mut Text, With<ScoreLabel>>) {
@@ -143,7 +143,8 @@ fn show_menu(mut commands: Commands) {
 }
 
 fn show_game_over(mut commands: Commands, score: Res<Score>) {
-    let best = save_high_score(score.0);
+    let result = update_high_score(score.0);
+    let best = format_high_score_result(result);
     let detail = format!("Score: {}\n{}", score.0, best);
 
     show_screen(
@@ -155,8 +156,14 @@ fn show_game_over(mut commands: Commands, score: Res<Score>) {
     );
 }
 
+enum HighScoreResult {
+    Available(u32),
+    Unavailable,
+    NotSaved(u32),
+}
+
 // Board 19: keep the old record intact if reading or writing fails.
-fn save_high_score(score: i32) -> String {
+fn update_high_score(score: i32) -> HighScoreResult {
     let best = match fs::read_to_string(HIGH_SCORE_FILE) {
         Ok(contents) => {
             let contents = contents.trim();
@@ -166,34 +173,42 @@ fn save_high_score(score: i32) -> String {
                 Ok(best) => best,
                 Err(error) => {
                     error!("Cannot read high score from {HIGH_SCORE_FILE}: {error}");
-                    return "Best: unavailable".to_string();
+                    return HighScoreResult::Unavailable;
                 }
             }
         }
         Err(error) if error.kind() == ErrorKind::NotFound => 0,
         Err(error) => {
             error!("Cannot read high score from {HIGH_SCORE_FILE}: {error}");
-            return "Best: unavailable".to_string();
+            return HighScoreResult::Unavailable;
         }
     };
 
     let score = score as u32;
 
     if score <= best {
-        return format!("Best: {best}");
+        return HighScoreResult::Available(best);
     }
 
     if let Err(error) = fs::write(HIGH_SCORE_TEMP_FILE, score.to_string()) {
         error!("Cannot save high score to {HIGH_SCORE_TEMP_FILE}: {error}");
-        return format!("Best: {score} (not saved)");
+        return HighScoreResult::NotSaved(score);
     }
 
     if let Err(error) = fs::rename(HIGH_SCORE_TEMP_FILE, HIGH_SCORE_FILE) {
         error!("Cannot replace {HIGH_SCORE_FILE}: {error}");
-        return format!("Best: {score} (not saved)");
+        return HighScoreResult::NotSaved(score);
     }
 
-    format!("Best: {score}")
+    HighScoreResult::Available(score)
+}
+
+fn format_high_score_result(result: HighScoreResult) -> String {
+    match result {
+        HighScoreResult::Available(best) => format!("Best: {best}"),
+        HighScoreResult::Unavailable => "Best: unavailable".to_string(),
+        HighScoreResult::NotSaved(score) => format!("Best: {score} (not saved)"),
+    }
 }
 
 fn show_screen(commands: &mut Commands, state: GameState, title: &str, detail: &str, button: &str) {

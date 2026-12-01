@@ -13,7 +13,7 @@ pub(crate) struct BlockedCells(pub(crate) HashSet<IVec2>);
 
 #[derive(Component)]
 struct Lane {
-    z_index: i32,
+    row_index: i32,
 }
 
 #[derive(Component)]
@@ -25,7 +25,7 @@ struct River;
 #[derive(Component)]
 struct Log {
     speed: f32,
-    row: i32,
+    row_index: i32,
 }
 
 #[derive(Component)]
@@ -42,13 +42,13 @@ struct CoinCount(u32);
 #[derive(Component)]
 struct Vehicle {
     speed: f32,
-    row: i32,
+    row_index: i32,
     half_length: f32,
 }
 
 #[derive(Component)]
 struct Train {
-    elapsed: f32,
+    time_in_cycle_seconds: f32,
     signal: Entity,
 }
 
@@ -56,22 +56,22 @@ struct Train {
 struct RailSignal;
 
 #[derive(Resource)]
-struct WorldGen {
+struct WorldGenerator {
     seed: u64,
     rng: ChaCha8Rng,
-    next_row: i32,
+    next_row_to_spawn: i32,
     consecutive_hazards: u8,
     consecutive_rivers: u8,
 }
 
-impl Default for WorldGen {
+impl Default for WorldGenerator {
     fn default() -> Self {
         let seed = config::WORLD_SEED;
 
         Self {
             seed,
             rng: ChaCha8Rng::seed_from_u64(seed),
-            next_row: config::WORLD_BEHIND_ROWS,
+            next_row_to_spawn: config::WORLD_BEHIND_ROWS,
             consecutive_hazards: 0,
             consecutive_rivers: 0,
         }
@@ -100,7 +100,7 @@ struct SceneAssets {
 impl Plugin for ScenePlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<BlockedCells>();
-        app.init_resource::<WorldGen>();
+        app.init_resource::<WorldGenerator>();
         app.init_resource::<CoinCount>();
         app.insert_resource(ClearColor(Color::srgb(0.75, 0.86, 0.91)));
         app.insert_resource(GlobalAmbientLight {
@@ -202,26 +202,26 @@ fn spawn_boundaries(
     assets: &SceneAssets,
     blocked: &mut BlockedCells,
     lane: Entity,
-    z_index: i32,
+    row_index: i32,
     seed: u64,
 ) {
-    let mut rng = ChaCha8Rng::seed_from_u64(seed ^ z_index as u64 ^ 90);
+    let mut rng = ChaCha8Rng::seed_from_u64(seed ^ row_index as u64 ^ 90);
 
-    let grass = if z_index % 2 == 0 {
+    let grass = if row_index % 2 == 0 {
         &assets.grass[0]
     } else {
         &assets.grass[1]
     };
 
     for (edge_x, side) in [(config::WORLD_MIN_X - 1, -1), (config::WORLD_MAX_X + 1, 1)] {
-        let bank_x = edge_x as f32 + side as f32 * 0.5;
+        let side_grass_x = edge_x as f32 + side as f32 * 0.5;
 
         spawn_box(
             commands,
             lane,
             &assets.cube,
             grass,
-            Vec3::new(bank_x, -0.05, 0.0),
+            Vec3::new(side_grass_x, -0.05, 0.0),
             Vec3::new(2.0, 0.1, 1.0),
         );
     }
@@ -239,7 +239,7 @@ fn spawn_boundaries(
 
     for (start_x, end_x) in forests {
         for x in start_x..=end_x {
-            blocked.0.insert(IVec2::new(x, z_index));
+            blocked.0.insert(IVec2::new(x, row_index));
 
             if rng.random_range(0..4) == 0 {
                 spawn_box(
@@ -315,27 +315,34 @@ fn setup_scene(
 
 fn spawn_lane(
     commands: &mut Commands,
-    world: &mut WorldGen,
+    world: &mut WorldGenerator,
     blocked: &mut BlockedCells,
     assets: &SceneAssets,
-    z_index: i32,
+    row_index: i32,
 ) {
     let lane = commands.spawn((
-        Lane { z_index },
-        Transform::from_xyz(0.0, 0.0, z_index as f32),
+        Lane { row_index },
+        Transform::from_xyz(0.0, 0.0, row_index as f32),
         Visibility::default(),
     ));
     let lane_entity = lane.id();
 
-    spawn_boundaries(commands, assets, blocked, lane_entity, z_index, world.seed);
+    spawn_boundaries(
+        commands,
+        assets,
+        blocked,
+        lane_entity,
+        row_index,
+        world.seed,
+    );
 
     // Board 20: farther rows increase difficulty up to a fixed maximum.
-    let distance = (-z_index - config::WORLD_SAFE_ROWS).max(0) as f32;
+    let distance = (-row_index - config::WORLD_SAFE_ROWS).max(0) as f32;
     let difficulty = (distance / config::DIFFICULTY_RAMP_ROWS).min(1.0);
 
     // Board 10, 14, 15: keep the opening safe and limit hazardous rows.
-    let roll = if z_index <= -config::WORLD_SAFE_ROWS
-        && world.consecutive_hazards < config::WORLD_MAX_HAZARD_ROWS
+    let roll = if row_index <= -config::WORLD_SAFE_ROWS
+        && world.consecutive_hazards < config::WORLD_MAX_CONSECUTIVE_HAZARD_ROWS
     {
         world.rng.random_range(0..100)
     } else {
@@ -348,7 +355,7 @@ fn spawn_lane(
         && !is_rail
         && roll
             < config::WORLD_ROAD_PERCENT + config::WORLD_RAIL_PERCENT + config::WORLD_RIVER_PERCENT
-        && world.consecutive_rivers < config::WORLD_MAX_RIVER_ROWS;
+        && world.consecutive_rivers < config::WORLD_MAX_CONSECUTIVE_RIVER_ROWS;
 
     if is_river {
         world.consecutive_rivers += 1;
@@ -378,7 +385,7 @@ fn spawn_lane(
         &assets.rail_ground
     } else if is_river {
         &assets.water
-    } else if z_index % 2 == 0 {
+    } else if row_index % 2 == 0 {
         &assets.grass[0]
     } else {
         &assets.grass[1]
@@ -413,25 +420,25 @@ fn spawn_lane(
             world.seed,
             assets,
             lane_entity,
-            z_index,
+            row_index,
             difficulty,
         );
         return;
     }
 
     if is_rail {
-        spawn_railway(commands, world.seed, assets, lane_entity, z_index);
+        spawn_railway(commands, world.seed, assets, lane_entity, row_index);
         return;
     }
 
     if is_river {
-        spawn_logs(commands, world.seed, assets, lane_entity, z_index);
+        spawn_logs(commands, world.seed, assets, lane_entity, row_index);
         return;
     }
 
-    if z_index > -config::WORLD_SAFE_ROWS {
-        if z_index == -1 {
-            spawn_coin(commands, assets, lane_entity, IVec2::new(0, z_index));
+    if row_index > -config::WORLD_SAFE_ROWS {
+        if row_index == -1 {
+            spawn_coin(commands, assets, lane_entity, IVec2::new(0, row_index));
         }
 
         return;
@@ -448,7 +455,7 @@ fn spawn_lane(
 
         // Board 09: keep the terrain RNG sequence when the forest covers a cell.
         let is_tree = world.rng.random_range(0..2) == 0;
-        let position = IVec2::new(x, z_index);
+        let position = IVec2::new(x, row_index);
 
         if blocked.0.insert(position) {
             let x = x as f32;
@@ -468,7 +475,14 @@ fn spawn_lane(
         }
     }
 
-    spawn_coins(commands, world.seed, blocked, assets, lane_entity, z_index);
+    spawn_coins(
+        commands,
+        world.seed,
+        blocked,
+        assets,
+        lane_entity,
+        row_index,
+    );
 }
 
 // Board 17: use a separate seed so coins never change the terrain layout.
@@ -478,12 +492,12 @@ fn spawn_coins(
     blocked: &BlockedCells,
     assets: &SceneAssets,
     lane: Entity,
-    z_index: i32,
+    row_index: i32,
 ) {
-    let mut rng = ChaCha8Rng::seed_from_u64(seed ^ z_index as u64 ^ 17);
+    let mut rng = ChaCha8Rng::seed_from_u64(seed ^ row_index as u64 ^ 17);
 
     for x in config::WORLD_MIN_X..=config::WORLD_MAX_X {
-        let position = IVec2::new(x, z_index);
+        let position = IVec2::new(x, row_index);
 
         if blocked.0.contains(&position) {
             continue;
@@ -571,10 +585,10 @@ fn spawn_traffic(
     seed: u64,
     assets: &SceneAssets,
     lane: Entity,
-    z_index: i32,
+    row_index: i32,
     difficulty: f32,
 ) {
-    let mut rng = ChaCha8Rng::seed_from_u64(seed ^ (z_index as u64));
+    let mut rng = ChaCha8Rng::seed_from_u64(seed ^ (row_index as u64));
 
     let direction = if rng.random_range(0..2) == 0 {
         -1.0
@@ -582,7 +596,7 @@ fn spawn_traffic(
         1.0
     };
 
-    let speed_multiplier = 1.0 + difficulty * config::TRAFFIC_SPEED_BOOST;
+    let speed_multiplier = 1.0 + difficulty * config::TRAFFIC_DIFFICULTY_SPEED_FACTOR;
     let speed = rng.random_range(config::TRAFFIC_MIN_SPEED..config::TRAFFIC_MAX_SPEED);
     let speed = direction * speed * speed_multiplier;
     let extra_count = difficulty * config::TRAFFIC_EXTRA_COUNT as f32;
@@ -597,7 +611,7 @@ fn spawn_traffic(
         let vehicle = commands.spawn((
             Vehicle {
                 speed,
-                row: z_index,
+                row_index,
                 half_length: length / 2.0,
             },
             Transform::from_xyz(x, 0.0, 0.0),
@@ -643,7 +657,7 @@ fn spawn_railway(
     seed: u64,
     assets: &SceneAssets,
     lane: Entity,
-    z_index: i32,
+    row_index: i32,
 ) {
     let width = (config::WORLD_MAX_X - config::WORLD_MIN_X + 1) as f32;
     let center = (config::WORLD_MIN_X + config::WORLD_MAX_X) as f32 / 2.0;
@@ -693,7 +707,7 @@ fn spawn_railway(
     ));
     let signal = signal.id();
 
-    let mut rng = ChaCha8Rng::seed_from_u64(seed ^ z_index as u64 ^ 14);
+    let mut rng = ChaCha8Rng::seed_from_u64(seed ^ row_index as u64 ^ 14);
 
     let direction = if rng.random_range(0..2) == 0 {
         -1.0
@@ -702,12 +716,15 @@ fn spawn_railway(
     };
 
     let speed = direction * rng.random_range(40.0..44.0);
-    let elapsed = rng.random_range(0.0..config::TRAIN_WAIT);
+    let time_in_cycle_seconds = rng.random_range(0.0..config::TRAIN_WAIT);
     let train = commands.spawn((
-        Train { elapsed, signal },
+        Train {
+            time_in_cycle_seconds,
+            signal,
+        },
         Vehicle {
             speed,
-            row: z_index,
+            row_index,
             half_length: config::TRAIN_HALF_LENGTH,
         },
         Transform::from_xyz(
@@ -749,10 +766,12 @@ fn move_trains(
         let travel_duration = distance / vehicle.speed.abs();
         let cycle = warning_end + travel_duration;
 
-        train.elapsed = (train.elapsed + time.delta_secs()).rem_euclid(cycle);
+        train.time_in_cycle_seconds =
+            (train.time_in_cycle_seconds + time.delta_secs()).rem_euclid(cycle);
 
-        let warning = train.elapsed >= config::TRAIN_WAIT && train.elapsed < warning_end;
-        let blinking = (train.elapsed - config::TRAIN_WAIT).rem_euclid(0.4) < 0.2;
+        let warning = train.time_in_cycle_seconds >= config::TRAIN_WAIT
+            && train.time_in_cycle_seconds < warning_end;
+        let blinking = (train.time_in_cycle_seconds - config::TRAIN_WAIT).rem_euclid(0.4) < 0.2;
 
         if let Ok(mut signal) = signals.get_mut(train.signal) {
             *signal = if warning && blinking {
@@ -762,7 +781,8 @@ fn move_trains(
             };
         }
 
-        let moving = train.elapsed >= warning_end && train.elapsed < warning_end + travel_duration;
+        let moving = train.time_in_cycle_seconds >= warning_end
+            && train.time_in_cycle_seconds < warning_end + travel_duration;
 
         *visibility = if moving {
             Visibility::Inherited
@@ -774,7 +794,8 @@ fn move_trains(
             let direction = vehicle.speed.signum();
             let start = -direction * (config::TRAIN_START_X + config::TRAIN_HALF_LENGTH);
 
-            transform.translation.x = start + vehicle.speed * (train.elapsed - warning_end);
+            transform.translation.x =
+                start + vehicle.speed * (train.time_in_cycle_seconds - warning_end);
         }
     }
 }
@@ -796,9 +817,9 @@ fn spawn_logs(
     seed: u64,
     assets: &SceneAssets,
     lane: Entity,
-    z_index: i32,
+    row_index: i32,
 ) {
-    let mut rng = ChaCha8Rng::seed_from_u64(seed ^ z_index as u64 ^ 15);
+    let mut rng = ChaCha8Rng::seed_from_u64(seed ^ row_index as u64 ^ 15);
 
     let direction = if rng.random_range(0..2) == 0 {
         -1.0
@@ -817,10 +838,7 @@ fn spawn_logs(
 
         transform.scale = Vec3::new(length, 0.36, 0.8);
         commands.spawn((
-            Log {
-                speed,
-                row: z_index,
-            },
+            Log { speed, row_index },
             Mesh3d(assets.cube.clone()),
             MeshMaterial3d(assets.trunk.clone()),
             transform,
@@ -854,11 +872,11 @@ fn ride_logs(
         return;
     }
 
-    let row = player.grid_position.y;
+    let row_index = player.grid_position.y;
     let mut on_river = false;
 
     for river in &rivers {
-        if river.z_index == row {
+        if river.row_index == row_index {
             on_river = true;
             break;
         }
@@ -873,7 +891,7 @@ fn ride_logs(
         && let Ok((_, log, _)) = logs.get(log_entity)
     {
         let next_x = transform.translation.x + log.speed * time.delta_secs();
-        let next_cell = IVec2::new(next_x.round() as i32, row);
+        let next_cell = IVec2::new(next_x.round() as i32, row_index);
 
         if !blocked.0.contains(&next_cell) {
             transform.translation.x = next_x;
@@ -881,7 +899,7 @@ fn ride_logs(
     }
 
     for (entity, log, log_transform) in &logs {
-        if log.row != row {
+        if log.row_index != row_index {
             continue;
         }
 
@@ -911,14 +929,14 @@ fn check_vehicle_collision(
     mut next_state: ResMut<NextState<GameState>>,
 ) {
     let mut player = player.into_inner();
-    let row = player.translation.z.round() as i32;
+    let row_index = player.translation.z.round() as i32;
 
     for (vehicle, transform, visibility) in &vehicles {
         if *visibility == Visibility::Hidden {
             continue;
         }
 
-        if vehicle.row != row {
+        if vehicle.row_index != row_index {
             continue;
         }
 
@@ -936,7 +954,7 @@ fn check_vehicle_collision(
 
 fn update_world(
     mut commands: Commands,
-    mut world: ResMut<WorldGen>,
+    mut world: ResMut<WorldGenerator>,
     mut blocked: ResMut<BlockedCells>,
     assets: Res<SceneAssets>,
     lanes: Query<(Entity, &Lane)>,
@@ -944,26 +962,26 @@ fn update_world(
     camera: Res<CameraRig>,
 ) {
     for (entity, lane) in &lanes {
-        if lane.z_index as f32 > camera.scroll_z + config::WORLD_BEHIND_ROWS as f32 {
-            blocked.0.retain(|cell| cell.y != lane.z_index);
+        if lane.row_index as f32 > camera.scroll_z + config::WORLD_BEHIND_ROWS as f32 {
+            blocked.0.retain(|cell| cell.y != lane.row_index);
             commands.entity(entity).despawn();
         }
     }
 
-    let furthest_needed = player.grid_position.y - config::WORLD_AHEAD_ROWS;
+    let minimum_required_row_index = player.grid_position.y - config::WORLD_AHEAD_ROWS;
 
-    while world.next_row >= furthest_needed {
-        let z_index = world.next_row;
+    while world.next_row_to_spawn >= minimum_required_row_index {
+        let row_index = world.next_row_to_spawn;
 
-        spawn_lane(&mut commands, &mut world, &mut blocked, &assets, z_index);
-        world.next_row -= 1;
+        spawn_lane(&mut commands, &mut world, &mut blocked, &assets, row_index);
+        world.next_row_to_spawn -= 1;
     }
 }
 
 fn reset_world(
     mut commands: Commands,
     lanes: Query<Entity, With<Lane>>,
-    mut world: ResMut<WorldGen>,
+    mut world: ResMut<WorldGenerator>,
     mut blocked: ResMut<BlockedCells>,
 ) {
     for entity in &lanes {
@@ -972,7 +990,7 @@ fn reset_world(
 
     blocked.0.clear();
     world.rng = ChaCha8Rng::seed_from_u64(world.seed);
-    world.next_row = config::WORLD_BEHIND_ROWS;
+    world.next_row_to_spawn = config::WORLD_BEHIND_ROWS;
     world.consecutive_hazards = 0;
     world.consecutive_rivers = 0;
 }

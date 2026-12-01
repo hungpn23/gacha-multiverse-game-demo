@@ -28,7 +28,7 @@ struct Hop {
     from: Vec3,
     to: Vec3,
     destination: IVec2,
-    elapsed: f32,
+    time_since_hop_start_seconds: f32,
 }
 
 impl Player {
@@ -72,7 +72,7 @@ impl Player {
             from: position,
             to: Vec3::new(destination.x as f32, 0.0, destination.y as f32),
             destination,
-            elapsed: 0.0,
+            time_since_hop_start_seconds: 0.0,
         });
         self.riding = None;
     }
@@ -120,19 +120,23 @@ pub(crate) fn move_player(
         return;
     };
 
-    hop.elapsed += time.delta_secs();
+    hop.time_since_hop_start_seconds += time.delta_secs();
 
-    let progress = (hop.elapsed / config::PLAYER_HOP_DURATION).min(1.0);
-    let eased = progress * progress * (3.0 - 2.0 * progress);
+    let progress = (hop.time_since_hop_start_seconds / config::PLAYER_HOP_DURATION).min(1.0);
+    let smooth_progress = progress * progress * (3.0 - 2.0 * progress);
 
-    transform.translation = hop.from.lerp(hop.to, eased);
+    transform.translation = hop.from.lerp(hop.to, smooth_progress);
     transform.translation.y += 4.0 * config::PLAYER_HOP_HEIGHT * progress * (1.0 - progress);
 
-    let landing = (progress - config::PLAYER_LANDING_START).max(0.0);
-    let landing = landing / (1.0 - config::PLAYER_LANDING_START);
-    let squash = landing * config::PLAYER_LANDING_SQUASH;
+    let landing_progress = (progress - config::PLAYER_SQUASH_START_PROGRESS).max(0.0);
+    let landing_progress = landing_progress / (1.0 - config::PLAYER_SQUASH_START_PROGRESS);
+    let flatten_amount = landing_progress * config::PLAYER_LANDING_SQUASH;
 
-    transform.scale = Vec3::new(1.0 + squash, 1.0 - squash, 1.0 + squash);
+    transform.scale = Vec3::new(
+        1.0 + flatten_amount,
+        1.0 - flatten_amount,
+        1.0 + flatten_amount,
+    );
 
     if progress >= 1.0 {
         player.grid_position = hop.destination;
