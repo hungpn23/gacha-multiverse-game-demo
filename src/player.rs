@@ -1,6 +1,9 @@
 use bevy::prelude::*;
 
-use crate::{config, scene::matte_material};
+use crate::{
+    config,
+    scene::{BlockedCells, matte_material},
+};
 
 pub struct PlayerPlugin;
 
@@ -25,10 +28,27 @@ struct Hop {
 }
 
 impl Player {
-    fn start_hop(&mut self, direction: IVec2) {
+    #[rustfmt::skip]
+    fn start_hop(
+        &mut self,
+        direction: IVec2,
+        blocked: &BlockedCells,
+        camera: &Camera,
+        camera_transform: &GlobalTransform,
+    ) {
+        let destination = self.grid_position + direction;
+        if blocked.0.contains(&destination) { return; }
+
+        if direction.y > 0 {
+            let Some(viewport) = camera.logical_viewport_rect() else { return };
+            let world_position = Vec3::new(destination.x as f32, 0.0, destination.y as f32);
+            let Ok(screen_position) = camera.world_to_viewport(camera_transform, world_position) else { return };
+            if screen_position.y >= viewport.max.y { return; }
+        }
+
         self.hop = Some(Hop {
             from: self.grid_position,
-            to: self.grid_position + direction,
+            to: destination,
             elapsed: 0.0,
         });
     }
@@ -47,15 +67,18 @@ fn input_direction(keys: &ButtonInput<KeyCode>) -> Option<IVec2> {
 fn move_player(
     keys: Res<ButtonInput<KeyCode>>,
     time: Res<Time>,
+    blocked: Res<BlockedCells>,
+    camera: Single<(&Camera, &GlobalTransform), With<Camera3d>>,
     player: Single<(&mut Player, &mut Transform)>,
 ) {
+    let (camera, camera_transform) = *camera;
     let (mut player, mut transform) = player.into_inner();
 
     if let Some(direction) = input_direction(&keys) {
         if player.hop.is_some() {
             if player.buffered_direction.is_none() { player.buffered_direction = Some(direction); }
         } else {
-            player.start_hop(direction);
+            player.start_hop(direction, &blocked, camera, camera_transform);
         }
     }
 
@@ -77,7 +100,7 @@ fn move_player(
         player.grid_position = hop.to;
         transform.translation = to;
         transform.scale = Vec3::ONE;
-        if let Some(direction) = player.buffered_direction.take() { player.start_hop(direction); }
+        if let Some(direction) = player.buffered_direction.take() { player.start_hop(direction, &blocked, camera, camera_transform); }
     } else {
         player.hop = Some(hop);
     }

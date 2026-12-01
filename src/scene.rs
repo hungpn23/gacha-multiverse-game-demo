@@ -1,9 +1,15 @@
+use std::collections::HashSet;
+
 use bevy::{light::CascadeShadowConfigBuilder, prelude::*};
 
 pub struct ScenePlugin;
 
+#[derive(Default, Resource)]
+pub(crate) struct BlockedCells(pub(crate) HashSet<IVec2>);
+
 impl Plugin for ScenePlugin {
     fn build(&self, app: &mut App) {
+        app.init_resource::<BlockedCells>();
         app.insert_resource(ClearColor(Color::srgb(0.75, 0.86, 0.91)));
         app.insert_resource(GlobalAmbientLight {
             brightness: 250.0,
@@ -46,6 +52,7 @@ fn setup_scene(
     mut commands: Commands,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
+    mut blocked: ResMut<BlockedCells>,
 ) {
     let cube = meshes.add(Cuboid::new(1.0, 1.0, 1.0));
     let grass = matte_material(&mut materials, Color::srgb(0.59, 0.78, 0.46));
@@ -54,6 +61,7 @@ fn setup_scene(
     let stripe = matte_material(&mut materials, Color::srgb(0.79, 0.83, 0.80));
     let trunk = matte_material(&mut materials, Color::srgb(0.42, 0.28, 0.18));
     let foliage = matte_material(&mut materials, Color::srgb(0.30, 0.57, 0.30));
+    let stone = matte_material(&mut materials, Color::srgb(0.55, 0.58, 0.58));
 
     for row in -8..=3 {
         let material = match row {
@@ -82,7 +90,10 @@ fn setup_scene(
         }
     }
 
-    for (x, z) in [(-3.0, 0.0), (3.0, -1.0), (-3.0, -6.0), (3.0, -7.0)] {
+    for (x, z) in [(-3, 0), (3, -1), (-3, -6), (3, -7)] {
+        blocked.0.insert(IVec2::new(x, z));
+        let x = x as f32;
+        let z = z as f32;
         spawn_box(
             &mut commands,
             &cube,
@@ -98,6 +109,15 @@ fn setup_scene(
             Vec3::new(0.9, 0.8, 0.9),
         );
     }
+
+    blocked.0.insert(IVec2::new(1, 0));
+    spawn_box(
+        &mut commands,
+        &cube,
+        &stone,
+        Vec3::new(1.0, 0.2, 0.0),
+        Vec3::new(0.65, 0.4, 0.65),
+    );
 
     let mut light_transform = Transform::from_xyz(4.0, 8.0, 4.0);
     light_transform.look_at(Vec3::ZERO, Vec3::Y);
