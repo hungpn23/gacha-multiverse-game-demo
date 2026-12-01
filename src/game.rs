@@ -70,17 +70,25 @@ fn reset_score(mut score: ResMut<Score>, mut label: Single<&mut Text, With<Score
 
 fn check_left_behind(
     camera: Single<(&Camera, &GlobalTransform), With<Camera3d>>,
-    player: Single<&GlobalTransform, With<Player>>,
+    player: Single<(&Player, &GlobalTransform, &mut Transform)>,
     mut next_state: ResMut<NextState<GameState>>,
 ) {
     let (camera, camera_transform) = *camera;
+    let (player, player_global, mut player_transform) = player.into_inner();
     let Some(viewport) = camera.logical_viewport_rect() else {
         return;
     };
-    let Ok(position) = camera.world_to_viewport(camera_transform, player.translation()) else {
+    let Ok(position) = camera.world_to_viewport(camera_transform, player_global.translation())
+    else {
         return;
     };
     if position.y > viewport.max.y {
+        next_state.set(GameState::GameOver);
+    }
+    // Board 16: drifting past either side of the screen ends the run.
+    if player.riding.is_some() && (position.x < viewport.min.x || position.x > viewport.max.x) {
+        player_transform.translation.y = -0.25;
+        player_transform.scale = Vec3::new(1.1, 0.4, 1.1);
         next_state.set(GameState::GameOver);
     }
 }

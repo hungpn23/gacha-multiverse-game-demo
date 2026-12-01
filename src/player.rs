@@ -19,19 +19,22 @@ impl Plugin for PlayerPlugin {
 #[derive(Component)]
 pub(crate) struct Player {
     pub(crate) grid_position: IVec2,
+    pub(crate) riding: Option<Entity>,
     hop: Option<Hop>,
     buffered_direction: Option<IVec2>,
 }
 
 struct Hop {
-    from: IVec2,
-    to: IVec2,
+    from: Vec3,
+    to: Vec3,
+    destination: IVec2,
     elapsed: f32,
 }
 
 fn reset_player(player: Single<(&mut Player, &mut Transform)>) {
     let (mut player, mut transform) = player.into_inner();
     player.grid_position = IVec2::ZERO;
+    player.riding = None;
     player.hop = None;
     player.buffered_direction = None;
     transform.translation = Vec3::ZERO;
@@ -39,10 +42,15 @@ fn reset_player(player: Single<(&mut Player, &mut Transform)>) {
 }
 
 impl Player {
+    pub(crate) fn is_hopping(&self) -> bool {
+        self.hop.is_some()
+    }
+
     #[rustfmt::skip]
     fn start_hop(
         &mut self,
         direction: IVec2,
+        position: Vec3,
         blocked: &BlockedCells,
         camera: &Camera,
         camera_transform: &GlobalTransform,
@@ -59,10 +67,12 @@ impl Player {
         }
 
         self.hop = Some(Hop {
-            from: self.grid_position,
-            to: destination,
+            from: position,
+            to: Vec3::new(destination.x as f32, 0.0, destination.y as f32),
+            destination,
             elapsed: 0.0,
         });
+        self.riding = None;
     }
 }
 
@@ -86,11 +96,15 @@ pub(crate) fn move_player(
     let (camera, camera_transform) = *camera;
     let (mut player, mut transform) = player.into_inner();
 
+    if player.hop.is_none() && let Some(direction) = player.buffered_direction.take() {
+        player.start_hop(direction, transform.translation, &blocked, camera, camera_transform);
+    }
+
     if let Some(direction) = input_direction(&keys) {
         if player.hop.is_some() {
             if player.buffered_direction.is_none() { player.buffered_direction = Some(direction); }
         } else {
-            player.start_hop(direction, &blocked, camera, camera_transform);
+            player.start_hop(direction, transform.translation, &blocked, camera, camera_transform);
         }
     }
 
@@ -98,10 +112,8 @@ pub(crate) fn move_player(
     hop.elapsed += time.delta_secs();
     let progress = (hop.elapsed / config::PLAYER_HOP_DURATION).min(1.0);
     let eased = progress * progress * (3.0 - 2.0 * progress);
-    let from = Vec3::new(hop.from.x as f32, 0.0, hop.from.y as f32);
-    let to = Vec3::new(hop.to.x as f32, 0.0, hop.to.y as f32);
-    transform.translation = from.lerp(to, eased);
-    transform.translation.y = 4.0 * config::PLAYER_HOP_HEIGHT * progress * (1.0 - progress);
+    transform.translation = hop.from.lerp(hop.to, eased);
+    transform.translation.y += 4.0 * config::PLAYER_HOP_HEIGHT * progress * (1.0 - progress);
 
     let landing = (progress - config::PLAYER_LANDING_START).max(0.0);
     let landing = landing / (1.0 - config::PLAYER_LANDING_START);
@@ -109,10 +121,9 @@ pub(crate) fn move_player(
     transform.scale = Vec3::new(1.0 + squash, 1.0 - squash, 1.0 + squash);
 
     if progress >= 1.0 {
-        player.grid_position = hop.to;
-        transform.translation = to;
+        player.grid_position = hop.destination;
+        transform.translation = hop.to;
         transform.scale = Vec3::ONE;
-        if let Some(direction) = player.buffered_direction.take() { player.start_hop(direction, &blocked, camera, camera_transform); }
     } else {
         player.hop = Some(hop);
     }
@@ -148,6 +159,7 @@ fn spawn_player(
 
     let player = Player {
         grid_position: IVec2::ZERO,
+        riding: None,
         hop: None,
         buffered_direction: None,
     };

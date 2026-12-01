@@ -25,6 +25,7 @@ struct River;
 #[derive(Component)]
 struct Log {
     speed: f32,
+    row: i32,
 }
 
 #[derive(Component)]
@@ -98,6 +99,9 @@ impl Plugin for ScenePlugin {
         app.add_systems(Update, move_vehicles.run_if(in_state(GameState::Playing)));
         app.add_systems(Update, move_trains.run_if(in_state(GameState::Playing)));
         app.add_systems(Update, move_logs.run_if(in_state(GameState::Playing)));
+        let ride_logs = ride_logs.after(move_logs);
+        let ride_logs = ride_logs.after(crate::player::move_player);
+        app.add_systems(Update, ride_logs.run_if(in_state(GameState::Playing)));
         let collision = check_vehicle_collision.after(move_vehicles);
         let collision = collision.after(move_trains);
         let collision = collision.after(crate::player::move_player);
@@ -541,7 +545,10 @@ fn spawn_logs(
         let mut transform = Transform::from_xyz(x, 0.18, 0.0);
         transform.scale = Vec3::new(length, 0.36, 0.8);
         commands.spawn((
-            Log { speed },
+            Log {
+                speed,
+                row: z_index,
+            },
             Mesh3d(assets.cube.clone()),
             MeshMaterial3d(assets.trunk.clone()),
             transform,
@@ -556,6 +563,49 @@ fn move_logs(time: Res<Time>, mut logs: Query<(&Log, &mut Transform)>) {
         let x = transform.translation.x + log.speed * time.delta_secs();
         transform.translation.x = (x + config::LOG_WRAP_X).rem_euclid(width) - config::LOG_WRAP_X;
     }
+}
+
+// Board 16: a landed player is carried by the supporting log, or falls into water.
+#[rustfmt::skip]
+fn ride_logs(
+    time: Res<Time>,
+    player: Single<(&mut Player, &mut Transform)>,
+    rivers: Query<&Lane, With<River>>,
+    logs: Query<(Entity, &Log, &Transform), Without<Player>>,
+    mut next_state: ResMut<NextState<GameState>>,
+) {
+    let (mut player, mut transform) = player.into_inner();
+    if player.is_hopping() { return; }
+
+    let row = player.grid_position.y;
+    let mut on_river = false;
+    for river in &rivers {
+        if river.z_index == row { on_river = true; break; }
+    }
+    if !on_river {
+        player.riding = None;
+        return;
+    }
+
+    if let Some(log_entity) = player.riding && let Ok((_, log, _)) = logs.get(log_entity) {
+        transform.translation.x += log.speed * time.delta_secs();
+    }
+
+    for (entity, log, log_transform) in &logs {
+        if log.row != row { continue; }
+        let distance = (transform.translation.x - log_transform.translation.x).abs();
+        let safe_half_length = log_transform.scale.x / 2.0 - config::PLAYER_COLLISION_HALF_WIDTH;
+        if distance > safe_half_length { continue; }
+        player.riding = Some(entity);
+        player.grid_position.x = transform.translation.x.round() as i32;
+        transform.translation.y = log_transform.translation.y + log_transform.scale.y / 2.0;
+        return;
+    }
+
+    player.riding = None;
+    transform.translation.y = -0.25;
+    transform.scale = Vec3::new(1.1, 0.4, 1.1);
+    next_state.set(GameState::GameOver);
 }
 
 // Board 13, 14: compare horizontal bounds only with visible vehicles on the player's row.

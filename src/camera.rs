@@ -115,7 +115,10 @@ pub(crate) fn adjust_camera(
     rig.scroll_z -= rig.scroll_speed * time.delta_secs();
     rig.scroll_speed += config::CAMERA_SCROLL_ACCELERATION * time.delta_secs();
     let target = Vec3::new(
-        player_transform.translation.x,
+        player_transform
+            .translation
+            .x
+            .clamp(config::WORLD_MIN_X as f32, config::WORLD_MAX_X as f32),
         0.0,
         rig.scroll_z - config::CAMERA_LOOK_AHEAD,
     );
