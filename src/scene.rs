@@ -223,6 +223,9 @@ fn spawn_lane(
         Visibility::default(),
     ));
     let lane_entity = lane.id();
+    // Board 20: farther rows increase difficulty up to a fixed maximum.
+    let distance = (-z_index - config::WORLD_SAFE_ROWS).max(0) as f32;
+    let difficulty = (distance / config::DIFFICULTY_RAMP_ROWS).min(1.0);
     // Board 10, 14, 15: keep the opening safe and limit hazardous rows.
     let roll = if z_index <= -config::WORLD_SAFE_ROWS
         && world.consecutive_hazards < config::WORLD_MAX_HAZARD_ROWS
@@ -287,7 +290,14 @@ fn spawn_lane(
                 Vec3::new(0.9, 0.02, 0.06),
             );
         }
-        spawn_traffic(commands, world.seed, assets, lane_entity, z_index);
+        spawn_traffic(
+            commands,
+            world.seed,
+            assets,
+            lane_entity,
+            z_index,
+            difficulty,
+        );
         return;
     }
 
@@ -309,8 +319,10 @@ fn spawn_lane(
     }
 
     // Keep the center column clear so there is always a route from the start.
+    let obstacle_extra = difficulty * config::WORLD_OBSTACLE_EXTRA_PERCENT as f32;
+    let obstacle_percent = config::WORLD_OBSTACLE_PERCENT + obstacle_extra.round() as i32;
     for x in config::WORLD_MIN_X..=config::WORLD_MAX_X {
-        if x == 0 || world.rng.random_range(0..100) >= config::WORLD_OBSTACLE_PERCENT {
+        if x == 0 || world.rng.random_range(0..100) >= obstacle_percent {
             continue;
         }
         blocked.0.insert(IVec2::new(x, z_index));
@@ -434,6 +446,7 @@ fn spawn_traffic(
     assets: &SceneAssets,
     lane: Entity,
     z_index: i32,
+    difficulty: f32,
 ) {
     let mut rng = ChaCha8Rng::seed_from_u64(seed ^ (z_index as u64));
     let direction = if rng.random_range(0..2) == 0 {
@@ -441,14 +454,18 @@ fn spawn_traffic(
     } else {
         1.0
     };
-    let speed = direction * rng.random_range(1.5..3.0);
-    let phase = rng.random_range(0.0..config::TRAFFIC_SPACING);
-    let count = (2.0 * config::TRAFFIC_WRAP_X / config::TRAFFIC_SPACING) as i32;
+    let speed_multiplier = 1.0 + difficulty * config::TRAFFIC_SPEED_BOOST;
+    let speed = rng.random_range(config::TRAFFIC_MIN_SPEED..config::TRAFFIC_MAX_SPEED);
+    let speed = direction * speed * speed_multiplier;
+    let extra_count = difficulty * config::TRAFFIC_EXTRA_COUNT as f32;
+    let count = config::TRAFFIC_BASE_COUNT + extra_count.round() as i32;
+    let spacing = 2.0 * config::TRAFFIC_WRAP_X / count as f32;
+    let phase = rng.random_range(0.0..spacing);
 
     for index in 0..count {
         let is_truck = index % 3 == 0;
         let length = if is_truck { 2.4 } else { 1.3 };
-        let x = -config::TRAFFIC_WRAP_X + phase + index as f32 * config::TRAFFIC_SPACING;
+        let x = -config::TRAFFIC_WRAP_X + phase + index as f32 * spacing;
         let vehicle = commands.spawn((
             Vehicle {
                 speed,

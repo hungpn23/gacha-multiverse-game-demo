@@ -17,4 +17,4 @@ Game có thế giới sinh liên tục, camera di chuyển theo tiến độ, đ
 
 ## Trạng thái hiện tại
 
-Game có menu bắt đầu và màn kết thúc hiển thị điểm, kỷ lục được lưu cục bộ, cho phép chơi lại. Thế giới sinh liên tục các hàng cỏ có cây, đá và coin xen kẽ đường có xe, đường ray có tàu và sông có gỗ trôi, cùng giới hạn trái/phải. Đèn cảnh báo nhấp nháy trước khi tàu chạy qua. Nhân vật có thể nhặt coin, trôi cùng gỗ và thua khi rơi nước, bị cuốn khỏi màn hình, bị xe hoặc tàu cán, hoặc bị camera bỏ lại. Điểm thể hiện hàng xa nhất đã đạt tới.
+Game có menu bắt đầu và màn kết thúc hiển thị điểm, kỷ lục được lưu cục bộ, cho phép chơi lại. Thế giới sinh liên tục các hàng cỏ có cây, đá và coin xen kẽ đường có xe, đường ray có tàu và sông có gỗ trôi, cùng giới hạn trái/phải. Càng đi xa, xe nhanh và đông hơn, cây đá dày hơn đến mức trần. Đèn cảnh báo nhấp nháy trước khi tàu chạy qua. Nhân vật có thể nhặt coin, trôi cùng gỗ và thua khi rơi nước, bị cuốn khỏi màn hình, bị xe hoặc tàu cán, hoặc bị camera bỏ lại. Điểm thể hiện hàng xa nhất đã đạt tới.
