@@ -13,7 +13,7 @@ impl Plugin for ScenePlugin {
     }
 }
 
-fn matte_material(
+pub(crate) fn matte_material(
     materials: &mut Assets<StandardMaterial>,
     color: Color,
 ) -> Handle<StandardMaterial> {
@@ -54,7 +54,6 @@ fn setup_scene(
     let stripe = matte_material(&mut materials, Color::srgb(0.79, 0.83, 0.80));
     let trunk = matte_material(&mut materials, Color::srgb(0.42, 0.28, 0.18));
     let foliage = matte_material(&mut materials, Color::srgb(0.30, 0.57, 0.30));
-    let marker = matte_material(&mut materials, Color::srgb(0.95, 0.80, 0.30));
 
     for row in -8..=3 {
         let material = match row {
@@ -99,14 +98,6 @@ fn setup_scene(
             Vec3::new(0.9, 0.8, 0.9),
         );
     }
-
-    spawn_box(
-        &mut commands,
-        &cube,
-        &marker,
-        Vec3::new(0.0, 0.5, 0.0),
-        Vec3::ONE,
-    );
 
     let mut light_transform = Transform::from_xyz(4.0, 8.0, 4.0);
     light_transform.look_at(Vec3::ZERO, Vec3::Y);
