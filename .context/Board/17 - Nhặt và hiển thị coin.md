@@ -1,5 +1,5 @@
 ---
-status: To Do
+status: Done
 milestone: 6
 ---
 # 17 - Nhặt và hiển thị coin

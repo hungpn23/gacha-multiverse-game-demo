@@ -1,5 +1,5 @@
 ---
-status: To Do
+status: Done
 milestone: 6
 ---
 # 19 - Lưu và hiển thị điểm cao nhất

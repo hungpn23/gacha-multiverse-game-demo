@@ -1,5 +1,5 @@
 ---
-status: To Do
+status: Done
 milestone: 3
 ---
 # 10 - Sinh hàng đường xen kẽ cỏ

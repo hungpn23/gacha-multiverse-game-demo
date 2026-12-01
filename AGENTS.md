@@ -7,6 +7,8 @@ Khi bắt đầu một task:
 3. Nếu codebase chưa có, tìm ví dụ tương tự trong `bevy/examples` để tham khảo cách làm hoặc ý tưởng; đối chiếu phiên bản ví dụ với phiên bản thực tế của dự án.
 4. Chỉ thực hiện một subtask trong mỗi scope. Kiểm tra kết quả, báo ông khi subtask hoàn thành hoặc nêu rõ phần chưa xác minh, rồi dừng để ông review và chỉ dẫn trước khi bắt đầu subtask tiếp theo.
 
+Mỗi task trên board phải kết thúc ở trạng thái chạy được dự án bằng `cargo run` và có kết quả nhìn thấy, kiểm tra được trong game. Nếu chưa kiểm tra trực tiếp được kết quả hiển thị, báo rõ giới hạn và chưa coi task là hoàn thành.
+
 Giữ các comment giải thích logic hữu ích.
 
 Khi mắc lỗi quá lâu, tìm ví dụ phù hợp với phiên bản đang dùng, trao đổi kèm lỗi đầy đủ, hoặc chọn giải pháp đơn giản để tiếp tục. Mỗi phần việc nên có kết quả có thể kiểm tra. Không tự commit hoặc tạo tag; làm theo chỉ dẫn hiện hành của ông.
