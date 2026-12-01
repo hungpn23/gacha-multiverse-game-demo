@@ -4,3 +4,5 @@ bevy
 .DS_Store
 /.context/.obsidian/workspace.json
 /tmp/
+/highscore.txt
+/highscore.tmp

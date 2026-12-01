@@ -1,3 +1,5 @@
+use std::{fs, io::ErrorKind};
+
 use bevy::{
     camera::CameraUpdateSystems,
     prelude::*,
@@ -8,6 +10,9 @@ use bevy::{
 use crate::player::{Player, move_player};
 
 pub struct GamePlugin;
+
+const HIGH_SCORE_FILE: &str = "highscore.txt";
+const HIGH_SCORE_TEMP_FILE: &str = "highscore.tmp";
 
 #[derive(Default, Resource)]
 struct Score(i32);
@@ -127,7 +132,8 @@ fn show_menu(mut commands: Commands) {
 }
 
 fn show_game_over(mut commands: Commands, score: Res<Score>) {
-    let detail = format!("Score: {}", score.0);
+    let best = save_high_score(score.0);
+    let detail = format!("Score: {}\n{}", score.0, best);
     show_screen(
         &mut commands,
         GameState::GameOver,
@@ -135,6 +141,42 @@ fn show_game_over(mut commands: Commands, score: Res<Score>) {
         &detail,
         "PLAY AGAIN",
     );
+}
+
+// Board 19: keep the old record intact if reading or writing fails.
+#[rustfmt::skip]
+fn save_high_score(score: i32) -> String {
+    let best = match fs::read_to_string(HIGH_SCORE_FILE) {
+        Ok(contents) => {
+            let contents = contents.trim();
+            let parsed = contents.parse::<u32>();
+            match parsed {
+                Ok(best) => best,
+                Err(error) => {
+                    error!("Cannot read high score from {HIGH_SCORE_FILE}: {error}");
+                    return "Best: unavailable".to_string();
+                }
+            }
+        }
+        Err(error) if error.kind() == ErrorKind::NotFound => 0,
+        Err(error) => {
+            error!("Cannot read high score from {HIGH_SCORE_FILE}: {error}");
+            return "Best: unavailable".to_string();
+        }
+    };
+
+    let score = score as u32;
+    if score <= best { return format!("Best: {best}"); }
+
+    if let Err(error) = fs::write(HIGH_SCORE_TEMP_FILE, score.to_string()) {
+        error!("Cannot save high score to {HIGH_SCORE_TEMP_FILE}: {error}");
+        return format!("Best: {score} (not saved)");
+    }
+    if let Err(error) = fs::rename(HIGH_SCORE_TEMP_FILE, HIGH_SCORE_FILE) {
+        error!("Cannot replace {HIGH_SCORE_FILE}: {error}");
+        return format!("Best: {score} (not saved)");
+    }
+    format!("Best: {score}")
 }
 
 fn show_screen(commands: &mut Commands, state: GameState, title: &str, detail: &str, button: &str) {
