@@ -1,6 +1,6 @@
 # Yêu cầu: Game kiểu Crossy Road bằng Rust + Bevy
 
-> Đây là yêu cầu và thiết kế dự kiến; game chưa được triển khai.
+> Đây là yêu cầu và thiết kế dự kiến; xem [[Overview|tổng quan]] để biết trạng thái hiện tại.
 
 ## Hình ảnh tham khảo
 
@@ -18,13 +18,13 @@
 
 ## 1. Camera (quan trọng nhất)
 - Dùng Camera3d với Projection::Orthographic. Không dùng perspective.
-- ScalingMode::FixedHorizontal, chiều rộng nhìn thấy khoảng 20 ô theo video tham khảo,
+- ScalingMode::FixedHorizontal, chiều rộng mặc định hiện tại 16 đơn vị thế giới,
   để độ rộng thế giới nhìn thấy không đổi khi cửa sổ đổi tỉ lệ.
 - Các thông số nằm trong một Resource tên CameraRig, mặc định:
     pitch    = 48° (ước lượng từ ảnh tham khảo; độ cao nhìn xuống so với mặt phẳng ngang)
     yaw      = 20° (ước lượng từ ảnh tham khảo; làm các làn đường dốc nhẹ về bên phải màn hình)
     distance = 40.0 (với ortho chỉ cần đủ xa để không bị clip)
-    zoom_width = 20.0 ô
+    zoom_width = 16.0 đơn vị thế giới
     follow_lerp = 5.0
 - Quy ước toạ độ: Y hướng lên, người chơi tiến về phía -Z, ô lưới 1.0 đơn vị.
 - Vị trí camera mỗi frame:
@@ -57,6 +57,9 @@
 - Mỗi hàng là một entity cha có component Lane { z_index, kind }.
   Các vật thể trong hàng là con của entity đó, để despawn gọn.
 - LaneKind: Grass, Road, Rail, River.
+- Nền chính mỗi hàng hiện rộng từ X = -12 đến 12; khu vực chơi từ X = -5 đến 5.
+  Cây hoặc đá phủ các ô từ -14 đến -6 và từ 6 đến 14 trên mọi loại hàng,
+  gồm cả hai cột cỏ bổ sung mỗi bên, để tạo biên chặn có thể nhìn thấy.
 - Resource WorldGen giữ seed (dùng một RNG có seed, để tái hiện được) và chỉ số
   hàng cao nhất đã sinh. Mỗi frame: nếu hàng xa nhất chưa sinh cách người chơi
   dưới 20 hàng thì sinh thêm. Hàng nằm sau camera quá 10 hàng thì despawn.
@@ -85,7 +88,9 @@
 - Đường: xe là khối hộp có kích thước khác nhau (xe nhỏ, xe tải dài hơn),
   chạy thẳng theo hướng làn, ra khỏi vùng nhìn thấy thì quay vòng hoặc despawn rồi
   sinh lại ở đầu bên kia. Giữ khoảng cách tối thiểu giữa các xe cùng làn.
-- Ray: đèn cảnh báo nhấp nháy khoảng 1 giây trước khi tàu lao qua rất nhanh.
+- Ray: tàu chạy với tốc độ từ 40 đến dưới 44 đơn vị/giây. Sau khi tàu chạy qua,
+  bắt đầu chờ 3 giây; tiếp đó đèn cảnh báo nhấp nháy 1 giây trước lượt tàu
+  tiếp theo. Chu kỳ không phụ thuộc khoảng cách tới người chơi.
 - Sông: không có đất. Người chơi phải nhảy lên các khúc gỗ đang trôi.
   Đứng trên gỗ thì di chuyển cùng gỗ (cộng vận tốc của gỗ vào vị trí).
   Rơi xuống nước hoặc bị gỗ đưa ra ngoài mép màn hình thì thua.

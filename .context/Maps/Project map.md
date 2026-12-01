@@ -14,6 +14,7 @@ tags:
 
 ## Kiến thức và codebase
 
+- [[Codebase/Review theo task/01 - Khởi tạo cửa sổ và cảnh thử|Hướng dẫn review code theo từng task]]: đọc tuần tự các phần giải thích và đối chiếu với mã hiện tại.
 - [[Knowledge/Rust/Ownership|Ownership]]: note kiến thức đầu tiên, liên kết tới các giải thích và ví dụ liên quan.
 - [[Maps/Bevy foundations|Kiến thức nền Bevy]]: tổng quan các thành phần cơ bản và liên kết tới ghi chú liên quan.
 - [[Maps/Vault guide|Vault guide]]: quy ước đặt note, metadata, tag, truy vấn và nhóm màu.
