@@ -11,7 +11,7 @@ tags:
 
 ## Định nghĩa
 
-Closure là hàm nhỏ có thể dùng biến ở phạm vi bao quanh. Cú pháp `|tham_so| biểu_thức` tạo closure; khác một hàm thông thường ở chỗ có thể nắm bắt môi trường. Game dùng `retain(|cell| cell.y != lane.z_index)` để chỉ giữ ô không thuộc hàng đang dọn.
+Closure là hàm nhỏ có thể dùng biến ở phạm vi bao quanh. Cú pháp `|tham_so| biểu_thức` tạo closure; khác một hàm thông thường ở chỗ có thể nắm bắt môi trường. Game dùng `retain(|cell| cell.y != lane.row_index)` để chỉ giữ ô không thuộc hàng đang dọn.
 
 ## Điều kiện chạy
 

@@ -53,7 +53,7 @@ Nguồn: `src/player.rs`, dòng 1–32.
   28 |     from: Vec3,
   29 |     to: Vec3,
   30 |     destination: IVec2,
-  31 |     elapsed: f32,
+  31 |     time_since_hop_start_seconds: f32,
   32 | }
 ```
 
@@ -63,107 +63,107 @@ Dòng 27–32: `Hop` giữ điểm xuất phát/đích ba chiều, ô đích và
 
 ### spawn_part: một phần cơ thể
 
-Nguồn: `src/player.rs`, dòng 177–194.
+Nguồn: `src/player.rs`, dòng 181–198.
 
 ```rust
- 177 | fn spawn_part(
- 178 |     commands: &mut Commands,
- 179 |     parent: Entity,
- 180 |     mesh: &Handle<Mesh>,
- 181 |     material: &Handle<StandardMaterial>,
- 182 |     position: Vec3,
- 183 |     size: Vec3,
- 184 | ) {
- 185 |     let mut transform = Transform::from_translation(position);
- 186 |
- 187 |     transform.scale = size;
- 188 |     commands.spawn((
- 189 |         Mesh3d(mesh.clone()),
- 190 |         MeshMaterial3d(material.clone()),
- 191 |         transform,
- 192 |         ChildOf(parent),
- 193 |     ));
- 194 | }
+ 181 | fn spawn_part(
+ 182 |     commands: &mut Commands,
+ 183 |     parent: Entity,
+ 184 |     mesh: &Handle<Mesh>,
+ 185 |     material: &Handle<StandardMaterial>,
+ 186 |     position: Vec3,
+ 187 |     size: Vec3,
+ 188 | ) {
+ 189 |     let mut transform = Transform::from_translation(position);
+ 190 |
+ 191 |     transform.scale = size;
+ 192 |     commands.spawn((
+ 193 |         Mesh3d(mesh.clone()),
+ 194 |         MeshMaterial3d(material.clone()),
+ 195 |         transform,
+ 196 |         ChildOf(parent),
+ 197 |     ));
+ 198 | }
 ```
 
-Mỗi tham số ghi tên và kiểu; `&mut Commands` cho phép xếp lệnh, `parent: Entity` là ID của nhân vật, hai `&Handle` chỉ mượn tài nguyên. Dòng 185–187 tạo vị trí tương đối và kích thước; 188–193 gắn mesh, vật liệu, transform và quan hệ con vào entity mới. Vì phần thân là con, dịch entity cha sẽ kéo cả các phần theo. `Vec3` giữ ba tọa độ; `ChildOf` không biến phần con thành biến trường trong `Player`.
+Mỗi tham số ghi tên và kiểu; `&mut Commands` cho phép xếp lệnh, `parent: Entity` là ID của nhân vật, hai `&Handle` chỉ mượn tài nguyên. Dòng 189–191 tạo vị trí tương đối và kích thước; 192–197 gắn mesh, vật liệu, transform và quan hệ con vào entity mới. Vì phần thân là con, dịch entity cha sẽ kéo cả các phần theo. `Vec3` giữ ba tọa độ; `ChildOf` không biến phần con thành biến trường trong `Player`.
 
 ### spawn_player: ghép thân, đầu, mỏ, mắt
 
-Nguồn: `src/player.rs`, dòng 196–260.
+Nguồn: `src/player.rs`, dòng 200–264.
 
 ```rust
- 196 | fn spawn_player(
- 197 |     mut commands: Commands,
- 198 |     mut meshes: ResMut<Assets<Mesh>>,
- 199 |     mut materials: ResMut<Assets<StandardMaterial>>,
- 200 | ) {
- 201 |     let cube = meshes.add(Cuboid::new(1.0, 1.0, 1.0));
- 202 |     let body = matte_material(&mut materials, Color::srgb(0.95, 0.95, 0.91));
- 203 |     let beak = matte_material(&mut materials, Color::srgb(0.95, 0.48, 0.08));
- 204 |     let eye = matte_material(&mut materials, Color::srgb(0.03, 0.03, 0.03));
- 205 |
- 206 |     let player = Player {
- 207 |         grid_position: IVec2::ZERO,
- 208 |         riding: None,
- 209 |         hop: None,
- 210 |         buffered_direction: None,
- 211 |     };
- 212 |     // The second grid coordinate maps to Z; forward is negative Z.
- 213 |     let position = Vec3::new(
- 214 |         player.grid_position.x as f32,
- 215 |         0.0,
- 216 |         player.grid_position.y as f32,
- 217 |     );
- 218 |     let entity = commands.spawn((
- 219 |         player,
- 220 |         Transform::from_translation(position),
- 221 |         Visibility::default(),
- 222 |     ));
- 223 |     let player_entity = entity.id();
- 224 |
- 225 |     spawn_part(
- 226 |         &mut commands,
- 227 |         player_entity,
- 228 |         &cube,
- 229 |         &body,
- 230 |         Vec3::new(0.0, 0.35, 0.0),
- 231 |         Vec3::new(0.7, 0.7, 0.7),
- 232 |     );
- 233 |     spawn_part(
- 234 |         &mut commands,
- 235 |         player_entity,
- 236 |         &cube,
- 237 |         &body,
- 238 |         Vec3::new(0.0, 0.9, -0.1),
- 239 |         Vec3::new(0.52, 0.48, 0.52),
- 240 |     );
- 241 |     spawn_part(
- 242 |         &mut commands,
- 243 |         player_entity,
- 244 |         &cube,
- 245 |         &beak,
- 246 |         Vec3::new(0.0, 0.9, -0.42),
- 247 |         Vec3::new(0.24, 0.16, 0.22),
- 248 |     );
- 249 |
- 250 |     for x in [-0.27, 0.27] {
- 251 |         spawn_part(
- 252 |             &mut commands,
- 253 |             player_entity,
- 254 |             &cube,
- 255 |             &eye,
- 256 |             Vec3::new(x, 1.0, -0.18),
- 257 |             Vec3::new(0.04, 0.1, 0.1),
- 258 |         );
- 259 |     }
- 260 | }
+ 200 | fn spawn_player(
+ 201 |     mut commands: Commands,
+ 202 |     mut meshes: ResMut<Assets<Mesh>>,
+ 203 |     mut materials: ResMut<Assets<StandardMaterial>>,
+ 204 | ) {
+ 205 |     let cube = meshes.add(Cuboid::new(1.0, 1.0, 1.0));
+ 206 |     let body = matte_material(&mut materials, Color::srgb(0.95, 0.95, 0.91));
+ 207 |     let beak = matte_material(&mut materials, Color::srgb(0.95, 0.48, 0.08));
+ 208 |     let eye = matte_material(&mut materials, Color::srgb(0.03, 0.03, 0.03));
+ 209 |
+ 210 |     let player = Player {
+ 211 |         grid_position: IVec2::ZERO,
+ 212 |         riding: None,
+ 213 |         hop: None,
+ 214 |         buffered_direction: None,
+ 215 |     };
+ 216 |     // The second grid coordinate maps to Z; forward is negative Z.
+ 217 |     let position = Vec3::new(
+ 218 |         player.grid_position.x as f32,
+ 219 |         0.0,
+ 220 |         player.grid_position.y as f32,
+ 221 |     );
+ 222 |     let entity = commands.spawn((
+ 223 |         player,
+ 224 |         Transform::from_translation(position),
+ 225 |         Visibility::default(),
+ 226 |     ));
+ 227 |     let player_entity = entity.id();
+ 228 |
+ 229 |     spawn_part(
+ 230 |         &mut commands,
+ 231 |         player_entity,
+ 232 |         &cube,
+ 233 |         &body,
+ 234 |         Vec3::new(0.0, 0.35, 0.0),
+ 235 |         Vec3::new(0.7, 0.7, 0.7),
+ 236 |     );
+ 237 |     spawn_part(
+ 238 |         &mut commands,
+ 239 |         player_entity,
+ 240 |         &cube,
+ 241 |         &body,
+ 242 |         Vec3::new(0.0, 0.9, -0.1),
+ 243 |         Vec3::new(0.52, 0.48, 0.52),
+ 244 |     );
+ 245 |     spawn_part(
+ 246 |         &mut commands,
+ 247 |         player_entity,
+ 248 |         &cube,
+ 249 |         &beak,
+ 250 |         Vec3::new(0.0, 0.9, -0.42),
+ 251 |         Vec3::new(0.24, 0.16, 0.22),
+ 252 |     );
+ 253 |
+ 254 |     for x in [-0.27, 0.27] {
+ 255 |         spawn_part(
+ 256 |             &mut commands,
+ 257 |             player_entity,
+ 258 |             &cube,
+ 259 |             &eye,
+ 260 |             Vec3::new(x, 1.0, -0.18),
+ 261 |             Vec3::new(0.04, 0.1, 0.1),
+ 262 |         );
+ 263 |     }
+ 264 | }
 ```
 
-- Dòng 196–200: system nhận kho mesh/vật liệu có thể sửa. Dòng 201 tạo một khối đơn vị; 202–204 tạo vật liệu trắng, cam và gần đen dùng chung.
-- Dòng 206–211 khởi tạo ô (0,0), chưa đứng trên gỗ, chưa nhảy, chưa có lệnh đệm. Dòng 212–217: ô `(grid.x, grid.y)` ánh xạ thành `(x, 0, z)`; tiến về trước là Z âm. `as f32` đổi số nguyên tọa độ sang số thực để vẽ; trục Y của lưới không phải trục chiều cao Y trong không gian 3D.
-- Dòng 218–223 tạo entity cha, gắn `Player`, transform và visibility rồi lấy ID. Không gắn mesh cho cha; hình là các entity con. `Visibility::default()` không phải một phép đo vị trí.
-- Dòng 225–248 lần lượt tạo thân tâm `(0,.35,0)` cỡ `(.7,.7,.7)`, đầu `(0,.9,-.1)`, mỏ `(0,.9,-.42)`; dấu âm Z đặt mỏ về phía trước. Dòng 250–259 lặp `x` qua `[-.27,.27]`, tạo hai mắt đối xứng. Các giá trị là tọa độ **cục bộ** của con; khi cha dịch, các phần vẫn giữ vị trí tương đối.
+- Dòng 200–204: system nhận kho mesh/vật liệu có thể sửa. Dòng 205 tạo một khối đơn vị; 206–208 tạo vật liệu trắng, cam và gần đen dùng chung.
+- Dòng 210–215 khởi tạo ô (0,0), chưa đứng trên gỗ, chưa nhảy, chưa có lệnh đệm. Dòng 216–221: ô `(grid.x, grid.y)` ánh xạ thành `(x, 0, z)`; tiến về trước là Z âm. `as f32` đổi số nguyên tọa độ sang số thực để vẽ; trục Y của lưới không phải trục chiều cao Y trong không gian 3D.
+- Dòng 222–227 tạo entity cha, gắn `Player`, transform và visibility rồi lấy ID. Không gắn mesh cho cha; hình là các entity con. `Visibility::default()` không phải một phép đo vị trí.
+- Dòng 229–252 lần lượt tạo thân tâm `(0,.35,0)` cỡ `(.7,.7,.7)`, đầu `(0,.9,-.1)`, mỏ `(0,.9,-.42)`; dấu âm Z đặt mỏ về phía trước. Dòng 254–263 lặp `x` qua `[-.27,.27]`, tạo hai mắt đối xứng. Các giá trị là tọa độ **cục bộ** của con; khi cha dịch, các phần vẫn giữ vị trí tương đối.
 
 ## Phân biệt ô và vị trí vẽ bằng một ví dụ
 

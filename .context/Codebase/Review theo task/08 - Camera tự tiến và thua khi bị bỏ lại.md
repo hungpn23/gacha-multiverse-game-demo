@@ -150,14 +150,14 @@ Hàm kiểm tra được đăng ký trong `PostUpdate` sau `TransformSystems::Pr
 
 ### restart
 
-Nguồn: `src/game.rs`, dòng 270–274.
+Nguồn: `src/game.rs`, dòng 285–289.
 
 ```rust
- 270 | fn restart(keys: Res<ButtonInput<KeyCode>>, mut next_state: ResMut<NextState<GameState>>) {
- 271 |     if keys.just_pressed(KeyCode::KeyR) || keys.just_pressed(KeyCode::Enter) {
- 272 |         next_state.set(GameState::Playing);
- 273 |     }
- 274 | }
+ 285 | fn restart(keys: Res<ButtonInput<KeyCode>>, mut next_state: ResMut<NextState<GameState>>) {
+ 286 |     if keys.just_pressed(KeyCode::KeyR) || keys.just_pressed(KeyCode::Enter) {
+ 287 |         next_state.set(GameState::Playing);
+ 288 |     }
+ 289 | }
 ```
 
 Khi GameOver, bấm R hoặc Enter sẽ yêu cầu Playing. Các resource và đối tượng được đặt lại bởi các system `OnExit(GameOver)`, không phải bản thân `restart` tự đặt lại từng trường. Task 18 trình bày toàn luồng.

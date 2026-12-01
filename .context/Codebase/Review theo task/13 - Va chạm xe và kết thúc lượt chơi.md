@@ -31,45 +31,45 @@ Nhân vật được coi có nửa rộng 0,35 theo X. Đây là số cố đị
 
 ### check_vehicle_collision
 
-Nguồn: `src/scene.rs`, dòng 907–935.
+Nguồn: `src/scene.rs`, dòng 925–953.
 
 ```rust
- 907 | // Board 13, 14: compare horizontal bounds only with visible vehicles on the player's row.
- 908 | fn check_vehicle_collision(
- 909 |     player: Single<&mut Transform, With<Player>>,
- 910 |     vehicles: Query<(&Vehicle, &Transform, &Visibility), Without<Player>>,
- 911 |     mut next_state: ResMut<NextState<GameState>>,
- 912 | ) {
- 913 |     let mut player = player.into_inner();
- 914 |     let row = player.translation.z.round() as i32;
- 915 |
- 916 |     for (vehicle, transform, visibility) in &vehicles {
- 917 |         if *visibility == Visibility::Hidden {
- 918 |             continue;
- 919 |         }
- 920 |
- 921 |         if vehicle.row != row {
- 922 |             continue;
- 923 |         }
- 924 |
- 925 |         let distance = (player.translation.x - transform.translation.x).abs();
- 926 |
- 927 |         if distance > vehicle.half_length + config::PLAYER_COLLISION_HALF_WIDTH {
- 928 |             continue;
- 929 |         }
- 930 |
- 931 |         player.scale = Vec3::new(1.25, 0.15, 1.25);
- 932 |         next_state.set(GameState::GameOver);
- 933 |         return;
- 934 |     }
- 935 | }
+ 925 | // Board 13, 14: compare horizontal bounds only with visible vehicles on the player's row.
+ 926 | fn check_vehicle_collision(
+ 927 |     player: Single<&mut Transform, With<Player>>,
+ 928 |     vehicles: Query<(&Vehicle, &Transform, &Visibility), Without<Player>>,
+ 929 |     mut next_state: ResMut<NextState<GameState>>,
+ 930 | ) {
+ 931 |     let mut player = player.into_inner();
+ 932 |     let row_index = player.translation.z.round() as i32;
+ 933 |
+ 934 |     for (vehicle, transform, visibility) in &vehicles {
+ 935 |         if *visibility == Visibility::Hidden {
+ 936 |             continue;
+ 937 |         }
+ 938 |
+ 939 |         if vehicle.row_index != row_index {
+ 940 |             continue;
+ 941 |         }
+ 942 |
+ 943 |         let distance = (player.translation.x - transform.translation.x).abs();
+ 944 |
+ 945 |         if distance > vehicle.half_length + config::PLAYER_COLLISION_HALF_WIDTH {
+ 946 |             continue;
+ 947 |         }
+ 948 |
+ 949 |         player.scale = Vec3::new(1.25, 0.15, 1.25);
+ 950 |         next_state.set(GameState::GameOver);
+ 951 |         return;
+ 952 |     }
+ 953 | }
 ```
 
-Dòng 908–912: lấy transform nhân vật, danh sách `Vehicle` kèm transform/visibility và quyền yêu cầu trạng thái mới. Query bao gồm cả tàu vì tàu cũng mang `Vehicle`; `Without<Player>` loại entity nhân vật. Dòng 913–914 lấy tọa độ Z **hiển thị**, làm tròn về hàng nguyên và ép `i32`; không dùng `player.grid_position` ở kiểm tra này, kể cả khi đang nhảy.
+Dòng 926–930: lấy transform nhân vật, danh sách `Vehicle` kèm transform/visibility và quyền yêu cầu trạng thái mới. Query bao gồm cả tàu vì tàu cũng mang `Vehicle`; `Without<Player>` loại entity nhân vật. Dòng 931–932 lấy tọa độ Z **hiển thị**, làm tròn về hàng nguyên và ép `i32`; không dùng `player.grid_position` ở kiểm tra này, kể cả khi đang nhảy.
 
-Dòng 916–923: duyệt từng xe/tàu, bỏ xe có `Visibility::Hidden`, bỏ xe khác hàng. Dòng 925: khoảng cách tâm theo ngang `d = |player_x − vehicle_x|`. Dòng 927: nếu `d > half_length_xe + .35` thì chưa chạm, bỏ qua; nếu bằng đúng ngưỡng thì tính là va chạm. Đây chính là kiểm tra hai đoạn trên trục X có giao nhau, kết hợp điều kiện cùng hàng Z đã làm tròn. Ví dụ xe dài 2,4 => nửa dài 1,2, cộng 0,35 thành 1,55: d=1,50 va chạm, d=1,60 thì không.
+Dòng 934–941: duyệt từng xe/tàu, bỏ xe có `Visibility::Hidden`, bỏ xe khác hàng. Dòng 943: khoảng cách tâm theo ngang `d = |player_x − vehicle_x|`. Dòng 945: nếu `d > half_length_xe + .35` thì chưa chạm, bỏ qua; nếu bằng đúng ngưỡng thì tính là va chạm. Đây chính là kiểm tra hai đoạn trên trục X có giao nhau, kết hợp điều kiện cùng hàng Z đã làm tròn. Ví dụ xe dài 2,4 => nửa dài 1,2, cộng 0,35 thành 1,55: d=1,50 va chạm, d=1,60 thì không.
 
-Dòng 931 nén scale Y xuống 0,15 và nới X/Z lên 1,25 để thấy hiệu ứng; 932 yêu cầu GameOver; 933 thoát sau lần chạm đầu. Không xét độ cao Y của nhân vật và không có phát hiện va chạm liên tục giữa hai frame; kết quả phụ thuộc vị trí được lấy mẫu. `visibility` ở đây là component Visibility của đối tượng được truy vấn, không phải một phép kiểm tra hình có đang nằm trong khung hình.
+Dòng 949 nén scale Y xuống 0,15 và nới X/Z lên 1,25 để thấy hiệu ứng; 950 yêu cầu GameOver; 951 thoát sau lần chạm đầu. Không xét độ cao Y của nhân vật và không có phát hiện va chạm liên tục giữa hai frame; kết quả phụ thuộc vị trí được lấy mẫu. `visibility` ở đây là component Visibility của đối tượng được truy vấn, không phải một phép kiểm tra hình có đang nằm trong khung hình.
 
 ### Thứ tự cập nhật
 

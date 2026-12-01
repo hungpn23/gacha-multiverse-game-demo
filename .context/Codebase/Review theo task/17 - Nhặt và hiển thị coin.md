@@ -39,115 +39,115 @@ Nguồn: `src/scene.rs`, dòng 31–40.
 
 ### Rải coin và tạo hình
 
-Nguồn: `src/scene.rs`, dòng 474–511.
+Nguồn: `src/scene.rs`, dòng 488–525.
 
 ```rust
- 474 | // Board 17: use a separate seed so coins never change the terrain layout.
- 475 | fn spawn_coins(
- 476 |     commands: &mut Commands,
- 477 |     seed: u64,
- 478 |     blocked: &BlockedCells,
- 479 |     assets: &SceneAssets,
- 480 |     lane: Entity,
- 481 |     z_index: i32,
- 482 | ) {
- 483 |     let mut rng = ChaCha8Rng::seed_from_u64(seed ^ z_index as u64 ^ 17);
- 484 |
- 485 |     for x in config::WORLD_MIN_X..=config::WORLD_MAX_X {
- 486 |         let position = IVec2::new(x, z_index);
- 487 |
- 488 |         if blocked.0.contains(&position) {
- 489 |             continue;
- 490 |         }
- 491 |
- 492 |         if rng.random_range(0..100) >= config::WORLD_COIN_PERCENT {
- 493 |             continue;
- 494 |         }
- 495 |
- 496 |         spawn_coin(commands, assets, lane, position);
- 497 |     }
- 498 | }
- 499 |
- 500 | fn spawn_coin(commands: &mut Commands, assets: &SceneAssets, lane: Entity, position: IVec2) {
- 501 |     let mut transform = Transform::from_xyz(position.x as f32, 0.45, 0.0);
- 502 |
- 503 |     transform.scale = Vec3::new(0.42, 0.65, 0.15);
- 504 |     commands.spawn((
- 505 |         Coin { position },
- 506 |         Mesh3d(assets.cube.clone()),
- 507 |         MeshMaterial3d(assets.coin.clone()),
- 508 |         transform,
- 509 |         ChildOf(lane),
- 510 |     ));
- 511 | }
+ 488 | // Board 17: use a separate seed so coins never change the terrain layout.
+ 489 | fn spawn_coins(
+ 490 |     commands: &mut Commands,
+ 491 |     seed: u64,
+ 492 |     blocked: &BlockedCells,
+ 493 |     assets: &SceneAssets,
+ 494 |     lane: Entity,
+ 495 |     row_index: i32,
+ 496 | ) {
+ 497 |     let mut rng = ChaCha8Rng::seed_from_u64(seed ^ row_index as u64 ^ 17);
+ 498 |
+ 499 |     for x in config::WORLD_MIN_X..=config::WORLD_MAX_X {
+ 500 |         let position = IVec2::new(x, row_index);
+ 501 |
+ 502 |         if blocked.0.contains(&position) {
+ 503 |             continue;
+ 504 |         }
+ 505 |
+ 506 |         if rng.random_range(0..100) >= config::WORLD_COIN_PERCENT {
+ 507 |             continue;
+ 508 |         }
+ 509 |
+ 510 |         spawn_coin(commands, assets, lane, position);
+ 511 |     }
+ 512 | }
+ 513 |
+ 514 | fn spawn_coin(commands: &mut Commands, assets: &SceneAssets, lane: Entity, position: IVec2) {
+ 515 |     let mut transform = Transform::from_xyz(position.x as f32, 0.45, 0.0);
+ 516 |
+ 517 |     transform.scale = Vec3::new(0.42, 0.65, 0.15);
+ 518 |     commands.spawn((
+ 519 |         Coin { position },
+ 520 |         Mesh3d(assets.cube.clone()),
+ 521 |         MeshMaterial3d(assets.coin.clone()),
+ 522 |         transform,
+ 523 |         ChildOf(lane),
+ 524 |     ));
+ 525 | }
 ```
 
-Dòng 475–482 nhận commands, seed, ô chặn, assets, hàng cha và chỉ số hàng. Dòng 483 dùng RNG riêng `seed ^ z_index as u64 ^ 17`; các lần rút coin không làm đổi chuỗi địa hình. 485–496 duyệt từng cột: tạo ô, bỏ ô bị cây/đá chiếm, chỉ sinh khi số rút trong [0,100) nhỏ hơn 8. Đây là 8% mỗi ô đủ điều kiện trong nhánh này, không bảo đảm mỗi hàng có coin. Hàng an toàn -1 có một coin cố định ở giữa theo nhánh riêng của task 09.
+Dòng 489–496 nhận commands, seed, ô chặn, assets, hàng cha và chỉ số hàng. Dòng 497 dùng RNG riêng `seed ^ row_index as u64 ^ 17`; các lần rút coin không làm đổi chuỗi địa hình. 499–510 duyệt từng cột: tạo ô, bỏ ô bị cây/đá chiếm, chỉ sinh khi số rút trong [0,100) nhỏ hơn 8. Đây là 8% mỗi ô đủ điều kiện trong nhánh này, không bảo đảm mỗi hàng có coin. Hàng an toàn -1 có một coin cố định ở giữa theo nhánh riêng của task 09.
 
-Dòng 500–511 tạo hộp màu coin; X theo ô, Y=.45, Z cục bộ bằng 0 vì cha đã ở hàng Z tương ứng. Scale `(.42,.65,.15)` cho hình mỏng; `Coin { position }` lưu vị trí logic để nhặt. Không có animation xoay trong đoạn này.
+Dòng 514–525 tạo hộp màu coin; X theo ô, Y=.45, Z cục bộ bằng 0 vì cha đã ở hàng Z tương ứng. Scale `(.42,.65,.15)` cho hình mỏng; `Coin { position }` lưu vị trí logic để nhặt. Không có animation xoay trong đoạn này.
 
 ### HUD, thu thập và reset
 
-Nguồn: `src/scene.rs`, dòng 513–566.
+Nguồn: `src/scene.rs`, dòng 527–580.
 
 ```rust
- 513 | fn show_coin_count(mut commands: Commands) {
- 514 |     commands.spawn((
- 515 |         CoinLabel,
- 516 |         Visibility::Hidden,
- 517 |         Text::new("Coin: 0"),
- 518 |         TextFont {
- 519 |             font_size: FontSize::Px(36.0),
- 520 |             ..default()
- 521 |         },
- 522 |         Node {
- 523 |             position_type: PositionType::Absolute,
- 524 |             top: px(20),
- 525 |             right: px(24),
- 526 |             ..default()
- 527 |         },
- 528 |     ));
- 529 | }
- 530 |
- 531 | fn show_coin_hud(mut label: Single<&mut Visibility, With<CoinLabel>>) {
- 532 |     **label = Visibility::Inherited;
- 533 | }
- 534 |
- 535 | fn hide_coin_hud(mut label: Single<&mut Visibility, With<CoinLabel>>) {
- 536 |     **label = Visibility::Hidden;
- 537 | }
- 538 |
- 539 | fn collect_coins(
- 540 |     mut commands: Commands,
- 541 |     player: Single<&Player>,
- 542 |     coins: Query<(Entity, &Coin)>,
- 543 |     mut count: ResMut<CoinCount>,
- 544 |     mut label: Single<&mut Text, With<CoinLabel>>,
- 545 | ) {
- 546 |     if player.is_hopping() {
- 547 |         return;
- 548 |     }
- 549 |
- 550 |     for (entity, coin) in &coins {
- 551 |         if coin.position != player.grid_position {
- 552 |             continue;
- 553 |         }
- 554 |
- 555 |         let mut coin_entity = commands.entity(entity);
- 556 |
- 557 |         coin_entity.despawn();
- 558 |         count.0 += 1;
- 559 |         label.0 = format!("Coin: {}", count.0);
- 560 |     }
- 561 | }
- 562 |
- 563 | fn reset_coin_count(mut count: ResMut<CoinCount>, mut label: Single<&mut Text, With<CoinLabel>>) {
- 564 |     count.0 = 0;
- 565 |     label.0 = "Coin: 0".to_string();
- 566 | }
+ 527 | fn show_coin_count(mut commands: Commands) {
+ 528 |     commands.spawn((
+ 529 |         CoinLabel,
+ 530 |         Visibility::Hidden,
+ 531 |         Text::new("Coin: 0"),
+ 532 |         TextFont {
+ 533 |             font_size: FontSize::Px(36.0),
+ 534 |             ..default()
+ 535 |         },
+ 536 |         Node {
+ 537 |             position_type: PositionType::Absolute,
+ 538 |             top: px(20),
+ 539 |             right: px(24),
+ 540 |             ..default()
+ 541 |         },
+ 542 |     ));
+ 543 | }
+ 544 |
+ 545 | fn show_coin_hud(mut label: Single<&mut Visibility, With<CoinLabel>>) {
+ 546 |     **label = Visibility::Inherited;
+ 547 | }
+ 548 |
+ 549 | fn hide_coin_hud(mut label: Single<&mut Visibility, With<CoinLabel>>) {
+ 550 |     **label = Visibility::Hidden;
+ 551 | }
+ 552 |
+ 553 | fn collect_coins(
+ 554 |     mut commands: Commands,
+ 555 |     player: Single<&Player>,
+ 556 |     coins: Query<(Entity, &Coin)>,
+ 557 |     mut count: ResMut<CoinCount>,
+ 558 |     mut label: Single<&mut Text, With<CoinLabel>>,
+ 559 | ) {
+ 560 |     if player.is_hopping() {
+ 561 |         return;
+ 562 |     }
+ 563 |
+ 564 |     for (entity, coin) in &coins {
+ 565 |         if coin.position != player.grid_position {
+ 566 |             continue;
+ 567 |         }
+ 568 |
+ 569 |         let mut coin_entity = commands.entity(entity);
+ 570 |
+ 571 |         coin_entity.despawn();
+ 572 |         count.0 += 1;
+ 573 |         label.0 = format!("Coin: {}", count.0);
+ 574 |     }
+ 575 | }
+ 576 |
+ 577 | fn reset_coin_count(mut count: ResMut<CoinCount>, mut label: Single<&mut Text, With<CoinLabel>>) {
+ 578 |     count.0 = 0;
+ 579 |     label.0 = "Coin: 0".to_string();
+ 580 | }
 ```
 
-Dòng 513–529 tạo chữ `Coin: 0`, ẩn ban đầu, cỡ 36 pixel, cách trên 20 và phải 24. 531–537 bật/tắt cùng trạng thái Playing. 539–545 nhận danh sách coin, nhân vật, số đếm, chữ và lệnh; 546 bỏ qua nếu đang nhảy, do đó nhặt khi đã đáp. 550–560 duyệt coin: khác ô thì `continue`, trùng ô thì xếp xóa entity, tăng `count.0` và format chữ mới. `format!` tạo chuỗi; nó không ghi log. 563–566 đặt số và chữ về 0 khi reset. Số coin không được cộng vào `Score` và không được ghi vào file kỷ lục trong code hiện tại.
+Dòng 527–543 tạo chữ `Coin: 0`, ẩn ban đầu, cỡ 36 pixel, cách trên 20 và phải 24. 545–551 bật/tắt cùng trạng thái Playing. 553–559 nhận danh sách coin, nhân vật, số đếm, chữ và lệnh; 560 bỏ qua nếu đang nhảy, do đó nhặt khi đã đáp. 564–574 duyệt coin: khác ô thì `continue`, trùng ô thì xếp xóa entity, tăng `count.0` và format chữ mới. `format!` tạo chuỗi; nó không ghi log. 577–580 đặt số và chữ về 0 khi reset. Số coin không được cộng vào `Score` và không được ghi vào file kỷ lục trong code hiện tại.
 
 ## Đọc thêm kiến thức liên quan
 

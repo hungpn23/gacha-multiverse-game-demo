@@ -11,7 +11,7 @@ tags:
 
 ## Định nghĩa
 
-`while condition { ... }` lặp khi điều kiện còn đúng, kiểm tra lại trước mỗi vòng. Trong game, `while next_row >= furthest_needed` sinh hàng rồi giảm next_row; nếu quên thay đổi điều kiện dừng, vòng lặp có thể không kết thúc khi chạy. Khác `for` duyệt trực tiếp một khoảng, while dùng một điều kiện bất kỳ.
+`while condition { ... }` lặp khi điều kiện còn đúng, kiểm tra lại trước mỗi vòng. Trong game, `while next_row_to_spawn >= minimum_required_row_index` sinh hàng rồi giảm next_row_to_spawn; nếu quên thay đổi điều kiện dừng, vòng lặp có thể không kết thúc khi chạy. Khác `for` duyệt trực tiếp một khoảng, while dùng một điều kiện bất kỳ.
 
 ## Điều kiện chạy
 

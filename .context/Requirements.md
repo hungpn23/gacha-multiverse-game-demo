@@ -54,13 +54,13 @@
 - MSAA bật (hoặc anti-aliasing tương đương) để cạnh khối không bị răng cưa.
 
 ## 3. Thế giới dạng lưới và sinh hàng (strip) ngẫu nhiên
-- Mỗi hàng là một entity cha có component Lane { z_index, kind }.
+- Mỗi hàng là một entity cha có component Lane { row_index, kind }.
   Các vật thể trong hàng là con của entity đó, để despawn gọn.
 - LaneKind: Grass, Road, Rail, River.
 - Nền chính mỗi hàng hiện rộng từ X = -12 đến 12; khu vực chơi từ X = -5 đến 5.
   Cây hoặc đá phủ các ô từ -14 đến -6 và từ 6 đến 14 trên mọi loại hàng,
   gồm cả hai cột cỏ bổ sung mỗi bên, để tạo biên chặn có thể nhìn thấy.
-- Resource WorldGen giữ seed (dùng một RNG có seed, để tái hiện được) và chỉ số
+- Resource WorldGenerator giữ seed (dùng một RNG có seed, để tái hiện được) và chỉ số
   hàng cao nhất đã sinh. Mỗi frame: nếu hàng xa nhất chưa sinh cách người chơi
   dưới 20 hàng thì sinh thêm. Hàng nằm sau camera quá 10 hàng thì despawn.
 - Quy tắc sinh:
@@ -110,7 +110,7 @@
   src/
     main.rs            // App::new, thêm plugin, states
     camera.rs          // CameraRig, follow, auto-scroll, debug keys
-    world.rs           // Lane, LaneKind, WorldGen, spawn/despawn hàng
+    world.rs           // Lane, LaneKind, WorldGenerator, spawn/despawn hàng
     player.rs          // input, hop animation, điểm số
     obstacles.rs       // xe, tàu, gỗ, va chạm
     visuals.rs         // resource chứa mesh/material placeholder, bảng màu

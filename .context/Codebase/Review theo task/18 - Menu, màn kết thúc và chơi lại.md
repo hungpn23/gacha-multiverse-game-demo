@@ -89,7 +89,7 @@ Dòng 31–56: `init_state` khởi tạo state, `init_resource` tạo điểm, S
 
 ### Menu và màn kết thúc
 
-Nguồn: `src/game.rs`, dòng 134–156.
+Nguồn: `src/game.rs`, dòng 134–157.
 
 ```rust
  134 | // Board 18: both screens start a fresh or reset run through the same action.
@@ -104,131 +104,132 @@ Nguồn: `src/game.rs`, dòng 134–156.
  143 | }
  144 |
  145 | fn show_game_over(mut commands: Commands, score: Res<Score>) {
- 146 |     let best = save_high_score(score.0);
- 147 |     let detail = format!("Score: {}\n{}", score.0, best);
- 148 |
- 149 |     show_screen(
- 150 |         &mut commands,
- 151 |         GameState::GameOver,
- 152 |         "GAME OVER",
- 153 |         &detail,
- 154 |         "PLAY AGAIN",
- 155 |     );
- 156 | }
+ 146 |     let result = update_high_score(score.0);
+ 147 |     let best = format_high_score_result(result);
+ 148 |     let detail = format!("Score: {}\n{}", score.0, best);
+ 149 |
+ 150 |     show_screen(
+ 151 |         &mut commands,
+ 152 |         GameState::GameOver,
+ 153 |         "GAME OVER",
+ 154 |         &detail,
+ 155 |         "PLAY AGAIN",
+ 156 |     );
+ 157 | }
 ```
 
-Dòng 135–143 gọi `show_screen` với Menu, tiêu đề CROSSY RUN, chuỗi chi tiết rỗng, nút START GAME. Vì chi tiết rỗng, menu hiện tại không hiển thị kỷ lục. Dòng 145–156 khi vào GameOver gọi `save_high_score`, format điểm và kết quả kỷ lục trên hai dòng, rồi gọi cùng hàm tạo màn với nút PLAY AGAIN. `&detail` mượn chuỗi để đưa vào tạo UI; không phải thay đổi điểm đã lưu.
+Dòng 135–143 gọi `show_screen` với Menu, tiêu đề CROSSY RUN, chuỗi chi tiết rỗng, nút START GAME. Vì chi tiết rỗng, menu hiện tại không hiển thị kỷ lục. Dòng 145–157 khi vào GameOver gọi `update_high_score`, dùng `format_high_score_result` tạo chữ kỷ lục, rồi ghép với điểm trên hai dòng, rồi gọi cùng hàm tạo màn với nút PLAY AGAIN. `&detail` mượn chuỗi để đưa vào tạo UI; không phải thay đổi điểm đã lưu.
 
 ### show_screen: cấu trúc giao diện
 
-Nguồn: `src/game.rs`, dòng 199–255.
+Nguồn: `src/game.rs`, dòng 214–270.
 
 ```rust
- 199 | fn show_screen(commands: &mut Commands, state: GameState, title: &str, detail: &str, button: &str) {
- 200 |     commands.spawn((
- 201 |         DespawnOnExit(state),
- 202 |         Node {
- 203 |             width: percent(100),
- 204 |             height: percent(100),
- 205 |             flex_direction: FlexDirection::Column,
- 206 |             justify_content: JustifyContent::Center,
- 207 |             align_items: AlignItems::Center,
- 208 |             row_gap: px(20),
- 209 |             ..default()
- 210 |         },
- 211 |         BackgroundColor(Color::srgba(0.03, 0.07, 0.12, 0.85)),
- 212 |         children![
- 213 |             (
- 214 |                 Text::new(title),
- 215 |                 TextFont {
- 216 |                     font_size: FontSize::Px(52.0),
- 217 |                     ..default()
- 218 |                 }
- 219 |             ),
- 220 |             (
- 221 |                 Text::new(detail),
- 222 |                 TextFont {
- 223 |                     font_size: FontSize::Px(32.0),
- 224 |                     ..default()
- 225 |                 }
- 226 |             ),
- 227 |             (
- 228 |                 Button,
- 229 |                 Node {
- 230 |                     width: px(240),
- 231 |                     height: px(65),
- 232 |                     justify_content: JustifyContent::Center,
- 233 |                     align_items: AlignItems::Center,
- 234 |                     ..default()
- 235 |                 },
- 236 |                 BackgroundColor(Color::srgb(0.21, 0.58, 0.33)),
- 237 |                 children![(
- 238 |                     Text::new(button),
- 239 |                     TextFont {
- 240 |                         font_size: FontSize::Px(28.0),
- 241 |                         ..default()
- 242 |                     }
- 243 |                 )],
- 244 |                 observe(start_game),
- 245 |             ),
- 246 |             (
- 247 |                 Text::new("Press Enter"),
- 248 |                 TextFont {
- 249 |                     font_size: FontSize::Px(18.0),
- 250 |                     ..default()
- 251 |                 }
- 252 |             ),
- 253 |         ],
- 254 |     ));
- 255 | }
+ 214 | fn show_screen(commands: &mut Commands, state: GameState, title: &str, detail: &str, button: &str) {
+ 215 |     commands.spawn((
+ 216 |         DespawnOnExit(state),
+ 217 |         Node {
+ 218 |             width: percent(100),
+ 219 |             height: percent(100),
+ 220 |             flex_direction: FlexDirection::Column,
+ 221 |             justify_content: JustifyContent::Center,
+ 222 |             align_items: AlignItems::Center,
+ 223 |             row_gap: px(20),
+ 224 |             ..default()
+ 225 |         },
+ 226 |         BackgroundColor(Color::srgba(0.03, 0.07, 0.12, 0.85)),
+ 227 |         children![
+ 228 |             (
+ 229 |                 Text::new(title),
+ 230 |                 TextFont {
+ 231 |                     font_size: FontSize::Px(52.0),
+ 232 |                     ..default()
+ 233 |                 }
+ 234 |             ),
+ 235 |             (
+ 236 |                 Text::new(detail),
+ 237 |                 TextFont {
+ 238 |                     font_size: FontSize::Px(32.0),
+ 239 |                     ..default()
+ 240 |                 }
+ 241 |             ),
+ 242 |             (
+ 243 |                 Button,
+ 244 |                 Node {
+ 245 |                     width: px(240),
+ 246 |                     height: px(65),
+ 247 |                     justify_content: JustifyContent::Center,
+ 248 |                     align_items: AlignItems::Center,
+ 249 |                     ..default()
+ 250 |                 },
+ 251 |                 BackgroundColor(Color::srgb(0.21, 0.58, 0.33)),
+ 252 |                 children![(
+ 253 |                     Text::new(button),
+ 254 |                     TextFont {
+ 255 |                         font_size: FontSize::Px(28.0),
+ 256 |                         ..default()
+ 257 |                     }
+ 258 |                 )],
+ 259 |                 observe(start_game),
+ 260 |             ),
+ 261 |             (
+ 262 |                 Text::new("Press Enter"),
+ 263 |                 TextFont {
+ 264 |                     font_size: FontSize::Px(18.0),
+ 265 |                     ..default()
+ 266 |                 }
+ 267 |             ),
+ 268 |         ],
+ 269 |     ));
+ 270 | }
 ```
 
-Dòng 199 nhận commands có thể sửa, state và ba chuỗi mượn `&str`. 200–211 tạo entity gốc phủ 100% rộng/cao, bố cục cột, canh giữa hai hướng, cách hàng 20 pixel và nền xanh đen có alpha .85. `DespawnOnExit(state)` gắn vòng đời UI với state: khi rời state tương ứng thì UI này được dọn. 212–219 tạo chữ tiêu đề cỡ 52; 220–226 tạo chữ chi tiết cỡ 32, kể cả khi chuỗi rỗng. `children![...]` mô tả các entity con.
+Dòng 214 nhận commands có thể sửa, state và ba chuỗi mượn `&str`. 215–226 tạo entity gốc phủ 100% rộng/cao, bố cục cột, canh giữa hai hướng, cách hàng 20 pixel và nền xanh đen có alpha .85. `DespawnOnExit(state)` gắn vòng đời UI với state: khi rời state tương ứng thì UI này được dọn. 227–234 tạo chữ tiêu đề cỡ 52; 235–241 tạo chữ chi tiết cỡ 32, kể cả khi chuỗi rỗng. `children![...]` mô tả các entity con.
 
-Dòng 227–245 tạo nút kích thước 240×65, canh chữ giữa, nền xanh, chữ nút cỡ 28; `observe(start_game)` gắn xử lý kích hoạt. Dòng 246–252 tạo hướng dẫn `Press Enter` cỡ 18. `..default()` điền các trường Node/TextFont không khai báo, không có nghĩa mọi giá trị là 0.
+Dòng 242–260 tạo nút kích thước 240×65, canh chữ giữa, nền xanh, chữ nút cỡ 28; `observe(start_game)` gắn xử lý kích hoạt. Dòng 261–267 tạo hướng dẫn `Press Enter` cỡ 18. `..default()` điền các trường Node/TextFont không khai báo, không có nghĩa mọi giá trị là 0.
 
 ### Từ thao tác tới state
 
-Nguồn: `src/game.rs`, dòng 257–274.
+Nguồn: `src/game.rs`, dòng 272–289.
 
 ```rust
- 257 | fn start_game(_activate: On<Activate>, mut next_state: ResMut<NextState<GameState>>) {
- 258 |     next_state.set(GameState::Playing);
- 259 | }
- 260 |
- 261 | fn start_with_keyboard(
- 262 |     keys: Res<ButtonInput<KeyCode>>,
- 263 |     mut next_state: ResMut<NextState<GameState>>,
- 264 | ) {
- 265 |     if keys.just_pressed(KeyCode::Enter) {
- 266 |         next_state.set(GameState::Playing);
- 267 |     }
- 268 | }
- 269 |
- 270 | fn restart(keys: Res<ButtonInput<KeyCode>>, mut next_state: ResMut<NextState<GameState>>) {
- 271 |     if keys.just_pressed(KeyCode::KeyR) || keys.just_pressed(KeyCode::Enter) {
- 272 |         next_state.set(GameState::Playing);
- 273 |     }
+ 272 | fn start_game(_activate: On<Activate>, mut next_state: ResMut<NextState<GameState>>) {
+ 273 |     next_state.set(GameState::Playing);
  274 | }
+ 275 |
+ 276 | fn start_with_keyboard(
+ 277 |     keys: Res<ButtonInput<KeyCode>>,
+ 278 |     mut next_state: ResMut<NextState<GameState>>,
+ 279 | ) {
+ 280 |     if keys.just_pressed(KeyCode::Enter) {
+ 281 |         next_state.set(GameState::Playing);
+ 282 |     }
+ 283 | }
+ 284 |
+ 285 | fn restart(keys: Res<ButtonInput<KeyCode>>, mut next_state: ResMut<NextState<GameState>>) {
+ 286 |     if keys.just_pressed(KeyCode::KeyR) || keys.just_pressed(KeyCode::Enter) {
+ 287 |         next_state.set(GameState::Playing);
+ 288 |     }
+ 289 | }
 ```
 
-Dòng 257–259: khi nút phát sự kiện Activate, `_activate` là tham số nhận nhưng không dùng; `next_state.set(Playing)` yêu cầu bắt đầu. 261–268: Enter ở Menu cũng yêu cầu Playing. 270–274: ở GameOver, R hoặc Enter yêu cầu Playing. Nút PLAY AGAIN dùng cùng `start_game`. Không có nút quay về Menu trong các hàm này.
+Dòng 272–274: khi nút phát sự kiện Activate, `_activate` là tham số nhận nhưng không dùng; `next_state.set(Playing)` yêu cầu bắt đầu. 276–283: Enter ở Menu cũng yêu cầu Playing. 285–289: ở GameOver, R hoặc Enter yêu cầu Playing. Nút PLAY AGAIN dùng cùng `start_game`. Không có nút quay về Menu trong các hàm này.
 
 ### Đặt lại nhân vật
 
-Nguồn: `src/player.rs`, dòng 146–155.
+Nguồn: `src/player.rs`, dòng 150–159.
 
 ```rust
- 146 | fn reset_player(player: Single<(&mut Player, &mut Transform)>) {
- 147 |     let (mut player, mut transform) = player.into_inner();
- 148 |
- 149 |     player.grid_position = IVec2::ZERO;
- 150 |     player.riding = None;
- 151 |     player.hop = None;
- 152 |     player.buffered_direction = None;
- 153 |     transform.translation = Vec3::ZERO;
- 154 |     transform.scale = Vec3::ONE;
- 155 | }
+ 150 | fn reset_player(player: Single<(&mut Player, &mut Transform)>) {
+ 151 |     let (mut player, mut transform) = player.into_inner();
+ 152 |
+ 153 |     player.grid_position = IVec2::ZERO;
+ 154 |     player.riding = None;
+ 155 |     player.hop = None;
+ 156 |     player.buffered_direction = None;
+ 157 |     transform.translation = Vec3::ZERO;
+ 158 |     transform.scale = Vec3::ONE;
+ 159 | }
 ```
 
 Khi rời GameOver, đưa ô về (0,0), bỏ gỗ, bước nhảy và lệnh đệm; đặt vị trí về gốc, scale về (1,1,1). Reset world ở task 09, camera ở task 08, điểm ở task 12 và coin ở task 17. Các system này được đăng ký riêng, không phải một hàm tổng duy nhất.
@@ -241,7 +242,7 @@ Nguồn: `src/scene.rs`, dòng 100–138.
  100 | impl Plugin for ScenePlugin {
  101 |     fn build(&self, app: &mut App) {
  102 |         app.init_resource::<BlockedCells>();
- 103 |         app.init_resource::<WorldGen>();
+ 103 |         app.init_resource::<WorldGenerator>();
  104 |         app.init_resource::<CoinCount>();
  105 |         app.insert_resource(ClearColor(Color::srgb(0.75, 0.86, 0.91)));
  106 |         app.insert_resource(GlobalAmbientLight {

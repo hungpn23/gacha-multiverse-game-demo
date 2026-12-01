@@ -45,7 +45,7 @@ Nguồn: `src/scene.rs`, dòng 81–111.
  100 | impl Plugin for ScenePlugin {
  101 |     fn build(&self, app: &mut App) {
  102 |         app.init_resource::<BlockedCells>();
- 103 |         app.init_resource::<WorldGen>();
+ 103 |         app.init_resource::<WorldGenerator>();
  104 |         app.init_resource::<CoinCount>();
  105 |         app.insert_resource(ClearColor(Color::srgb(0.75, 0.86, 0.91)));
  106 |         app.insert_resource(GlobalAmbientLight {
@@ -166,80 +166,87 @@ Dòng 294–296 đặt hướng đèn từ vị trí (4,8,4) nhìn về gốc; v
 
 ### Cách một hàng có nền và trang trí
 
-Nguồn: `src/scene.rs`, dòng 316–330.
+Nguồn: `src/scene.rs`, dòng 316–337.
 
 ```rust
  316 | fn spawn_lane(
  317 |     commands: &mut Commands,
- 318 |     world: &mut WorldGen,
+ 318 |     world: &mut WorldGenerator,
  319 |     blocked: &mut BlockedCells,
  320 |     assets: &SceneAssets,
- 321 |     z_index: i32,
+ 321 |     row_index: i32,
  322 | ) {
  323 |     let lane = commands.spawn((
- 324 |         Lane { z_index },
- 325 |         Transform::from_xyz(0.0, 0.0, z_index as f32),
+ 324 |         Lane { row_index },
+ 325 |         Transform::from_xyz(0.0, 0.0, row_index as f32),
  326 |         Visibility::default(),
  327 |     ));
  328 |     let lane_entity = lane.id();
  329 |
- 330 |     spawn_boundaries(commands, assets, blocked, lane_entity, z_index, world.seed);
+ 330 |     spawn_boundaries(
+ 331 |         commands,
+ 332 |         assets,
+ 333 |         blocked,
+ 334 |         lane_entity,
+ 335 |         row_index,
+ 336 |         world.seed,
+ 337 |     );
 ```
 
-`spawn_lane` nhận bộ sinh có thể sửa, tập ô chặn có thể sửa, tài sản chỉ đọc và số hàng `z_index`. Dòng 323–328 tạo entity cha tại `(0,0,z_index)` và lấy ID; toàn bộ hộp nền, cây và xe của hàng được gắn dưới cha này. Dòng 330 sinh rừng biên cho hàng, xem task 09. Đọc phần chọn loại hàng ở task 09–10 và chi tiết nền ở task 10.
+`spawn_lane` nhận bộ sinh có thể sửa, tập ô chặn có thể sửa, tài sản chỉ đọc và số hàng `row_index`. Dòng 323–328 tạo entity cha tại `(0,0,row_index)` và lấy ID; toàn bộ hộp nền, cây và xe của hàng được gắn dưới cha này. Dòng 330–337 sinh rừng biên cho hàng, xem task 09. Đọc phần chọn loại hàng ở task 09–10 và chi tiết nền ở task 10.
 
 ### Nền và vạch đường
 
-Nguồn: `src/scene.rs`, dòng 375–418.
+Nguồn: `src/scene.rs`, dòng 382–425.
 
 ```rust
- 375 |     let material = if is_road {
- 376 |         &assets.road
- 377 |     } else if is_rail {
- 378 |         &assets.rail_ground
- 379 |     } else if is_river {
- 380 |         &assets.water
- 381 |     } else if z_index % 2 == 0 {
- 382 |         &assets.grass[0]
- 383 |     } else {
- 384 |         &assets.grass[1]
- 385 |     };
- 386 |
- 387 |     let width = (config::WORLD_MAX_X - config::WORLD_MIN_X + 1) as f32;
- 388 |     let center = (config::WORLD_MIN_X + config::WORLD_MAX_X) as f32 / 2.0;
- 389 |
- 390 |     spawn_box(
- 391 |         commands,
- 392 |         lane_entity,
- 393 |         &assets.cube,
- 394 |         material,
- 395 |         Vec3::new(center, -0.05, 0.0),
- 396 |         Vec3::new(width, 0.1, 1.0),
- 397 |     );
- 398 |
- 399 |     if is_road {
- 400 |         for x in (config::WORLD_MIN_X..=config::WORLD_MAX_X).step_by(2) {
- 401 |             spawn_box(
- 402 |                 commands,
- 403 |                 lane_entity,
- 404 |                 &assets.cube,
- 405 |                 &assets.stripe,
- 406 |                 Vec3::new(x as f32, 0.01, 0.43),
- 407 |                 Vec3::new(0.9, 0.02, 0.06),
- 408 |             );
- 409 |         }
- 410 |
- 411 |         spawn_traffic(
- 412 |             commands,
- 413 |             world.seed,
- 414 |             assets,
- 415 |             lane_entity,
- 416 |             z_index,
- 417 |             difficulty,
- 418 |         );
+ 382 |     let material = if is_road {
+ 383 |         &assets.road
+ 384 |     } else if is_rail {
+ 385 |         &assets.rail_ground
+ 386 |     } else if is_river {
+ 387 |         &assets.water
+ 388 |     } else if row_index % 2 == 0 {
+ 389 |         &assets.grass[0]
+ 390 |     } else {
+ 391 |         &assets.grass[1]
+ 392 |     };
+ 393 |
+ 394 |     let width = (config::WORLD_MAX_X - config::WORLD_MIN_X + 1) as f32;
+ 395 |     let center = (config::WORLD_MIN_X + config::WORLD_MAX_X) as f32 / 2.0;
+ 396 |
+ 397 |     spawn_box(
+ 398 |         commands,
+ 399 |         lane_entity,
+ 400 |         &assets.cube,
+ 401 |         material,
+ 402 |         Vec3::new(center, -0.05, 0.0),
+ 403 |         Vec3::new(width, 0.1, 1.0),
+ 404 |     );
+ 405 |
+ 406 |     if is_road {
+ 407 |         for x in (config::WORLD_MIN_X..=config::WORLD_MAX_X).step_by(2) {
+ 408 |             spawn_box(
+ 409 |                 commands,
+ 410 |                 lane_entity,
+ 411 |                 &assets.cube,
+ 412 |                 &assets.stripe,
+ 413 |                 Vec3::new(x as f32, 0.01, 0.43),
+ 414 |                 Vec3::new(0.9, 0.02, 0.06),
+ 415 |             );
+ 416 |         }
+ 417 |
+ 418 |         spawn_traffic(
+ 419 |             commands,
+ 420 |             world.seed,
+ 421 |             assets,
+ 422 |             lane_entity,
+ 423 |             row_index,
+ 424 |             difficulty,
+ 425 |         );
 ```
 
-Dòng 375–385 chọn vật liệu theo loại hàng; cỏ chẵn/lẻ có màu khác. `% 2` kiểm tra phần dư, kể cả số hàng âm thì so sánh `== 0` vẫn chọn hàng chẵn đúng. Dòng 387–388: bề rộng nền chính = `12 - (-12) + 1 = 25`, tâm = `(-12 + 12)/2 = 0`. Hai dải cỏ phụ bên ngoài được tạo riêng bởi `spawn_boundaries`. Dòng 390–397 tạo nền cao 0,1 với tâm Y=-0,05, nên mặt trên ở Y=0. Dòng 399–409 tạo vạch từ trái sang phải, cách 2 ô, tại Z cục bộ 0,43. Dòng 411–418 gọi hàm sinh xe, sẽ đọc trong task 11.
+Dòng 382–392 chọn vật liệu theo loại hàng; cỏ chẵn/lẻ có màu khác. `% 2` kiểm tra phần dư, kể cả số hàng âm thì so sánh `== 0` vẫn chọn hàng chẵn đúng. Dòng 394–395: bề rộng nền chính = `12 - (-12) + 1 = 25`, tâm = `(-12 + 12)/2 = 0`. Hai dải cỏ phụ bên ngoài được tạo riêng bởi `spawn_boundaries`. Dòng 397–404 tạo nền cao 0,1 với tâm Y=-0,05, nên mặt trên ở Y=0. Dòng 406–416 tạo vạch từ trái sang phải, cách 2 ô, tại Z cục bộ 0,43. Dòng 418–425 gọi hàm sinh xe, sẽ đọc trong task 11.
 
 ## Đọc thêm kiến thức liên quan
 

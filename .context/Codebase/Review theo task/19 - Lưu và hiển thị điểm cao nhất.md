@@ -29,73 +29,92 @@ Nguồn: `src/game.rs`, dòng 14–15.
 
 `HIGH_SCORE_FILE` là `highscore.txt`; `HIGH_SCORE_TEMP_FILE` là `highscore.tmp`. Chúng là đường dẫn tương đối với thư mục làm việc của tiến trình, thường là root nếu chạy `cargo run` từ root. `.gitignore` bỏ qua cả hai. Không nhầm file tạm khi ghi với một bản sao lưu lịch sử.
 
-### show_game_over và save_high_score
+### show_game_over và xử lý kỷ lục
 
-Nguồn: `src/game.rs`, dòng 145–197.
+Nguồn: `src/game.rs`, dòng 145–212.
 
 ```rust
  145 | fn show_game_over(mut commands: Commands, score: Res<Score>) {
- 146 |     let best = save_high_score(score.0);
- 147 |     let detail = format!("Score: {}\n{}", score.0, best);
- 148 |
- 149 |     show_screen(
- 150 |         &mut commands,
- 151 |         GameState::GameOver,
- 152 |         "GAME OVER",
- 153 |         &detail,
- 154 |         "PLAY AGAIN",
- 155 |     );
- 156 | }
- 157 |
- 158 | // Board 19: keep the old record intact if reading or writing fails.
- 159 | fn save_high_score(score: i32) -> String {
- 160 |     let best = match fs::read_to_string(HIGH_SCORE_FILE) {
- 161 |         Ok(contents) => {
- 162 |             let contents = contents.trim();
- 163 |             let parsed = contents.parse::<u32>();
+ 146 |     let result = update_high_score(score.0);
+ 147 |     let best = format_high_score_result(result);
+ 148 |     let detail = format!("Score: {}\n{}", score.0, best);
+ 149 |
+ 150 |     show_screen(
+ 151 |         &mut commands,
+ 152 |         GameState::GameOver,
+ 153 |         "GAME OVER",
+ 154 |         &detail,
+ 155 |         "PLAY AGAIN",
+ 156 |     );
+ 157 | }
+ 158 |
+ 159 | enum HighScoreResult {
+ 160 |     Available(u32),
+ 161 |     Unavailable,
+ 162 |     NotSaved(u32),
+ 163 | }
  164 |
- 165 |             match parsed {
- 166 |                 Ok(best) => best,
- 167 |                 Err(error) => {
- 168 |                     error!("Cannot read high score from {HIGH_SCORE_FILE}: {error}");
- 169 |                     return "Best: unavailable".to_string();
- 170 |                 }
- 171 |             }
- 172 |         }
- 173 |         Err(error) if error.kind() == ErrorKind::NotFound => 0,
- 174 |         Err(error) => {
- 175 |             error!("Cannot read high score from {HIGH_SCORE_FILE}: {error}");
- 176 |             return "Best: unavailable".to_string();
- 177 |         }
- 178 |     };
- 179 |
- 180 |     let score = score as u32;
- 181 |
- 182 |     if score <= best {
- 183 |         return format!("Best: {best}");
- 184 |     }
- 185 |
- 186 |     if let Err(error) = fs::write(HIGH_SCORE_TEMP_FILE, score.to_string()) {
- 187 |         error!("Cannot save high score to {HIGH_SCORE_TEMP_FILE}: {error}");
- 188 |         return format!("Best: {score} (not saved)");
- 189 |     }
- 190 |
- 191 |     if let Err(error) = fs::rename(HIGH_SCORE_TEMP_FILE, HIGH_SCORE_FILE) {
- 192 |         error!("Cannot replace {HIGH_SCORE_FILE}: {error}");
- 193 |         return format!("Best: {score} (not saved)");
- 194 |     }
- 195 |
- 196 |     format!("Best: {score}")
- 197 | }
+ 165 | // Board 19: keep the old record intact if reading or writing fails.
+ 166 | fn update_high_score(score: i32) -> HighScoreResult {
+ 167 |     let best = match fs::read_to_string(HIGH_SCORE_FILE) {
+ 168 |         Ok(contents) => {
+ 169 |             let contents = contents.trim();
+ 170 |             let parsed = contents.parse::<u32>();
+ 171 |
+ 172 |             match parsed {
+ 173 |                 Ok(best) => best,
+ 174 |                 Err(error) => {
+ 175 |                     error!("Cannot read high score from {HIGH_SCORE_FILE}: {error}");
+ 176 |                     return HighScoreResult::Unavailable;
+ 177 |                 }
+ 178 |             }
+ 179 |         }
+ 180 |         Err(error) if error.kind() == ErrorKind::NotFound => 0,
+ 181 |         Err(error) => {
+ 182 |             error!("Cannot read high score from {HIGH_SCORE_FILE}: {error}");
+ 183 |             return HighScoreResult::Unavailable;
+ 184 |         }
+ 185 |     };
+ 186 |
+ 187 |     let score = score as u32;
+ 188 |
+ 189 |     if score <= best {
+ 190 |         return HighScoreResult::Available(best);
+ 191 |     }
+ 192 |
+ 193 |     if let Err(error) = fs::write(HIGH_SCORE_TEMP_FILE, score.to_string()) {
+ 194 |         error!("Cannot save high score to {HIGH_SCORE_TEMP_FILE}: {error}");
+ 195 |         return HighScoreResult::NotSaved(score);
+ 196 |     }
+ 197 |
+ 198 |     if let Err(error) = fs::rename(HIGH_SCORE_TEMP_FILE, HIGH_SCORE_FILE) {
+ 199 |         error!("Cannot replace {HIGH_SCORE_FILE}: {error}");
+ 200 |         return HighScoreResult::NotSaved(score);
+ 201 |     }
+ 202 |
+ 203 |     HighScoreResult::Available(score)
+ 204 | }
+ 205 |
+ 206 | fn format_high_score_result(result: HighScoreResult) -> String {
+ 207 |     match result {
+ 208 |         HighScoreResult::Available(best) => format!("Best: {best}"),
+ 209 |         HighScoreResult::Unavailable => "Best: unavailable".to_string(),
+ 210 |         HighScoreResult::NotSaved(score) => format!("Best: {score} (not saved)"),
+ 211 |     }
+ 212 | }
 ```
 
-Dòng 145–156 đọc điểm resource khi vào GameOver, gọi hàm lưu, ghép `Score: ...` và kết quả `Best: ...` rồi hiển thị. Dòng 159 nhận điểm `i32` và trả `String`. 160 gọi `fs::read_to_string`, tạo `Result`: `Ok(contents)` nếu đọc được, `Err(error)` khi lỗi.
+Dòng 145–157 lấy điểm khi vào GameOver, gọi `update_high_score`, chuyển kết quả thành chữ bằng `format_high_score_result`, rồi hiển thị cùng điểm hiện tại.
 
-Dòng 161–171 bỏ whitespace bằng `trim()`, thử parse số nguyên không âm `u32`; nội dung không hợp lệ thì log lỗi và trả `Best: unavailable`, không ghi đè file. 173: chỉ lỗi `NotFound` được xem là best 0; 174–177 các lỗi đọc khác trả unavailable, không coi là 0. Đây là hai nhánh khác nhau, không phải mọi lỗi đều được bỏ qua. `match` xét từng trường hợp; `if error.kind() == ...` ở đây là guard của nhánh.
+Dòng 159–163 khai báo `HighScoreResult`: `Available(best)` mang kỷ lục đã có hoặc đã lưu, `Unavailable` biểu thị không đọc được điểm cũ, còn `NotSaved(score)` biểu thị điểm mới chưa ghi được. Các trạng thái này phân biệt việc xử lý file với việc tạo chữ.
 
-Dòng 180 ép điểm sang `u32`; trong luồng hiện tại điểm bắt đầu 0 và chỉ tăng khi hàng mới lớn hơn điểm cũ, nên không âm. Nếu bất biến đó thay đổi, ép một số âm sang số không dấu sẽ không tự báo lỗi. Dòng 182: nếu điểm không lớn hơn best thì chỉ trả best, không ghi. Do đó chưa có file và điểm vẫn 0 thì cũng không tạo file.
+Dòng 166–185 đọc file và thử chuyển nội dung thành số không âm. Nếu file chưa tồn tại, code coi điểm cũ là 0; nếu nội dung không hợp lệ hoặc đọc lỗi khác, code ghi log và trả `Unavailable`, không ghi đè file cũ. `match` chọn cách xử lý theo từng kết quả.
 
-Dòng 186–189 ghi điểm mới dưới dạng chữ vào file tạm; lỗi ghi => `Best: <score> (not saved)`. 191–194 đổi tên file tạm thành file đích; lỗi đổi tên cũng trả not saved và có thể còn file tạm. Dòng 196 trả best mới. Ghi tạm rồi rename giúp tránh ghi trực tiếp lên file cũ; bảo đảm chính xác của rename còn phụ thuộc hệ điều hành/hệ thống file, code không chứng minh tính bền vững khi mất điện. Điểm hiện ở menu vẫn trống, xem task 21.
+Dòng 187–190 đổi điểm sang `u32` và trả kỷ lục cũ nếu điểm mới không lớn hơn. Trong luồng hiện tại điểm bắt đầu 0 và chỉ tăng; nếu bất biến đó thay đổi, ép một số âm sang số không dấu sẽ không tự báo lỗi. Do đó khi chưa có file và điểm vẫn 0, code cũng không tạo file.
+
+Dòng 193–203 ghi điểm mới vào file tạm rồi đổi tên thành file đích. Nếu một trong hai bước lỗi, code trả `NotSaved(score)`; lỗi đổi tên có thể để lại file tạm. Ghi tạm rồi rename giúp tránh ghi trực tiếp lên file cũ; tính bền vững còn phụ thuộc hệ điều hành và hệ thống file.
+
+Dòng 206–212 chỉ định dạng kết quả thành `Best: <best>`, `Best: unavailable` hoặc `Best: <score> (not saved)`. Điểm hiện ở menu vẫn trống, xem task 21.
 
 ## Các trường hợp file và điểm
 

@@ -30,7 +30,7 @@ Nguồn: `src/scene.rs`, dòng 22–29.
   25 | #[derive(Component)]
   26 | struct Log {
   27 |     speed: f32,
-  28 |     row: i32,
+  28 |     row_index: i32,
   29 | }
 ```
 
@@ -49,65 +49,62 @@ Gỗ quay trong khoảng [-24,24), chu vi 48; tâm các gỗ cách nhau 8 đơn 
 
 ### spawn_logs
 
-Nguồn: `src/scene.rs`, dòng 793–830.
+Nguồn: `src/scene.rs`, dòng 814–848.
 
 ```rust
- 793 | // Board 15: logs in the same river row share a direction and speed.
- 794 | fn spawn_logs(
- 795 |     commands: &mut Commands,
- 796 |     seed: u64,
- 797 |     assets: &SceneAssets,
- 798 |     lane: Entity,
- 799 |     z_index: i32,
- 800 | ) {
- 801 |     let mut rng = ChaCha8Rng::seed_from_u64(seed ^ z_index as u64 ^ 15);
- 802 |
- 803 |     let direction = if rng.random_range(0..2) == 0 {
- 804 |         -1.0
- 805 |     } else {
- 806 |         1.0
- 807 |     };
- 808 |
- 809 |     let speed = direction * rng.random_range(0.8..1.5);
- 810 |     let phase = rng.random_range(0.0..config::LOG_SPACING);
- 811 |     let count = (2.0 * config::LOG_WRAP_X / config::LOG_SPACING) as i32;
- 812 |
- 813 |     for index in 0..count {
- 814 |         let x = -config::LOG_WRAP_X + phase + index as f32 * config::LOG_SPACING;
- 815 |         let length = rng.random_range(2.4..4.0);
- 816 |         let mut transform = Transform::from_xyz(x, 0.18, 0.0);
- 817 |
- 818 |         transform.scale = Vec3::new(length, 0.36, 0.8);
- 819 |         commands.spawn((
- 820 |             Log {
- 821 |                 speed,
- 822 |                 row: z_index,
- 823 |             },
- 824 |             Mesh3d(assets.cube.clone()),
- 825 |             MeshMaterial3d(assets.trunk.clone()),
- 826 |             transform,
- 827 |             ChildOf(lane),
- 828 |         ));
- 829 |     }
- 830 | }
+ 814 | // Board 15: logs in the same river row share a direction and speed.
+ 815 | fn spawn_logs(
+ 816 |     commands: &mut Commands,
+ 817 |     seed: u64,
+ 818 |     assets: &SceneAssets,
+ 819 |     lane: Entity,
+ 820 |     row_index: i32,
+ 821 | ) {
+ 822 |     let mut rng = ChaCha8Rng::seed_from_u64(seed ^ row_index as u64 ^ 15);
+ 823 |
+ 824 |     let direction = if rng.random_range(0..2) == 0 {
+ 825 |         -1.0
+ 826 |     } else {
+ 827 |         1.0
+ 828 |     };
+ 829 |
+ 830 |     let speed = direction * rng.random_range(0.8..1.5);
+ 831 |     let phase = rng.random_range(0.0..config::LOG_SPACING);
+ 832 |     let count = (2.0 * config::LOG_WRAP_X / config::LOG_SPACING) as i32;
+ 833 |
+ 834 |     for index in 0..count {
+ 835 |         let x = -config::LOG_WRAP_X + phase + index as f32 * config::LOG_SPACING;
+ 836 |         let length = rng.random_range(2.4..4.0);
+ 837 |         let mut transform = Transform::from_xyz(x, 0.18, 0.0);
+ 838 |
+ 839 |         transform.scale = Vec3::new(length, 0.36, 0.8);
+ 840 |         commands.spawn((
+ 841 |             Log { speed, row_index },
+ 842 |             Mesh3d(assets.cube.clone()),
+ 843 |             MeshMaterial3d(assets.trunk.clone()),
+ 844 |             transform,
+ 845 |             ChildOf(lane),
+ 846 |         ));
+ 847 |     }
+ 848 | }
 ```
 
-Dòng 801 khởi tạo RNG riêng với seed, hàng và XOR 15; 803–809 chọn một hướng và tốc độ cơ sở [0,8;1,5), mọi khúc của hàng dùng cùng tốc độ. 810–811 chọn pha ngẫu nhiên dưới 8 và tính số gỗ. 813–815 lần lượt đặt tâm `−24 + phase + index×8` và rút chiều dài trong [2,4;4,0). 816–818 đặt tâm Y=.18, scale `(length,.36,.8)`; mặt trên của hộp ở .18+.36/2=.36. 819–828 tạo entity có Log, mesh, vật liệu gỗ, transform và quan hệ con với hàng. Chiều dài mỗi khúc có thể khác nhau dù tốc độ chung.
+Dòng 822 khởi tạo RNG riêng với seed, hàng và XOR 15; 824–830 chọn một hướng và tốc độ cơ sở [0,8;1,5), mọi khúc của hàng dùng cùng tốc độ. 831–832 chọn pha ngẫu nhiên dưới 8 và tính số gỗ. 834–836 lần lượt đặt tâm `−24 + phase + index×8` và rút chiều dài trong [2,4;4,0). 837–839 đặt tâm Y=.18, scale `(length,.36,.8)`; mặt trên của hộp ở .18+.36/2=.36. 840–846 tạo entity có Log, mesh, vật liệu gỗ, transform và quan hệ con với hàng. Chiều dài mỗi khúc có thể khác nhau dù tốc độ chung.
 
 ### move_logs
 
-Nguồn: `src/scene.rs`, dòng 832–840.
+Nguồn: `src/scene.rs`, dòng 850–858.
 
 ```rust
- 832 | fn move_logs(time: Res<Time>, mut logs: Query<(&Log, &mut Transform)>) {
- 833 |     let width = config::LOG_WRAP_X * 2.0;
- 834 |
- 835 |     for (log, mut transform) in &mut logs {
- 836 |         let x = transform.translation.x + log.speed * time.delta_secs();
- 837 |
- 838 |         transform.translation.x = (x + config::LOG_WRAP_X).rem_euclid(width) - config::LOG_WRAP_X;
- 839 |     }
- 840 | }
+ 850 | fn move_logs(time: Res<Time>, mut logs: Query<(&Log, &mut Transform)>) {
+ 851 |     let width = config::LOG_WRAP_X * 2.0;
+ 852 |
+ 853 |     for (log, mut transform) in &mut logs {
+ 854 |         let x = transform.translation.x + log.speed * time.delta_secs();
+ 855 |
+ 856 |         transform.translation.x = (x + config::LOG_WRAP_X).rem_euclid(width) - config::LOG_WRAP_X;
+ 857 |     }
+ 858 | }
 ```
 
 Mỗi lần cập nhật: `x_mới = x_cũ + speed×delta_seconds`, sau đó `(x_mới+24).rem_euclid(48)−24` để quay vòng. Phép quay vòng áp dụng cho tâm khúc gỗ; kiểm tra nhân vật cưỡi xử lý riêng sau đó.

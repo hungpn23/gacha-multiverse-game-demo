@@ -31,11 +31,11 @@ Nguồn: `src/scene.rs`, dòng 9–17.
   13 |
   14 | #[derive(Component)]
   15 | struct Lane {
-  16 |     z_index: i32,
+  16 |     row_index: i32,
   17 | }
 ```
 
-`BlockedCells` là resource bọc `HashSet<IVec2>`; `.0` truy cập trường duy nhất của tuple struct. `HashSet` lưu các ô duy nhất và cho phép kiểm tra một ô có thuộc tập hay không. Mỗi ô là `(x,z_index)` dưới dạng hai số nguyên. `Lane` giữ số hàng cho entity cha. Cây/đá được thêm vào tập khi sinh và bị gỡ khi dọn hàng, không phải lấy hình 3D rồi tính va chạm liên tục.
+`BlockedCells` là resource bọc `HashSet<IVec2>`; `.0` truy cập trường duy nhất của tuple struct. `HashSet` lưu các ô duy nhất và cho phép kiểm tra một ô có thuộc tập hay không. Mỗi ô là `(x,row_index)` dưới dạng hai số nguyên. `Lane` giữ số hàng cho entity cha. Cây/đá được thêm vào tập khi sinh và bị gỡ khi dọn hàng, không phải lấy hình 3D rồi tính va chạm liên tục.
 
 ### start_hop: quyết định có được nhảy hay không
 
@@ -83,7 +83,7 @@ Nguồn: `src/player.rs`, dòng 34–79.
   72 |             from: position,
   73 |             to: Vec3::new(destination.x as f32, 0.0, destination.y as f32),
   74 |             destination,
-  75 |             elapsed: 0.0,
+  75 |             time_since_hop_start_seconds: 0.0,
   76 |         });
   77 |         self.riding = None;
   78 |     }
@@ -98,68 +98,75 @@ Dòng 71–76 chỉ chạy sau mọi kiểm tra: tạo `Some(Hop)` với vị tr
 
 ### Thêm và xóa ô chặn theo vòng đời hàng
 
-Nguồn: `src/scene.rs`, dòng 440–471.
+Nguồn: `src/scene.rs`, dòng 447–485.
 
 ```rust
- 440 |     // Keep the center column clear so there is always a route from the start.
- 441 |     let obstacle_extra = difficulty * config::WORLD_OBSTACLE_EXTRA_PERCENT as f32;
- 442 |     let obstacle_percent = config::WORLD_OBSTACLE_PERCENT + obstacle_extra.round() as i32;
- 443 |
- 444 |     for x in config::WORLD_MIN_X..=config::WORLD_MAX_X {
- 445 |         if x == 0 || world.rng.random_range(0..100) >= obstacle_percent {
- 446 |             continue;
- 447 |         }
- 448 |
- 449 |         // Board 09: keep the terrain RNG sequence when the forest covers a cell.
- 450 |         let is_tree = world.rng.random_range(0..2) == 0;
- 451 |         let position = IVec2::new(x, z_index);
- 452 |
- 453 |         if blocked.0.insert(position) {
- 454 |             let x = x as f32;
+ 447 |     // Keep the center column clear so there is always a route from the start.
+ 448 |     let obstacle_extra = difficulty * config::WORLD_OBSTACLE_EXTRA_PERCENT as f32;
+ 449 |     let obstacle_percent = config::WORLD_OBSTACLE_PERCENT + obstacle_extra.round() as i32;
+ 450 |
+ 451 |     for x in config::WORLD_MIN_X..=config::WORLD_MAX_X {
+ 452 |         if x == 0 || world.rng.random_range(0..100) >= obstacle_percent {
+ 453 |             continue;
+ 454 |         }
  455 |
- 456 |             if is_tree {
- 457 |                 spawn_tree(commands, assets, lane_entity, x, 1.0);
- 458 |             } else {
- 459 |                 spawn_box(
- 460 |                     commands,
- 461 |                     lane_entity,
- 462 |                     &assets.cube,
- 463 |                     &assets.stone,
- 464 |                     Vec3::new(x, 0.2, 0.0),
- 465 |                     Vec3::new(0.65, 0.4, 0.65),
- 466 |                 );
- 467 |             }
- 468 |         }
- 469 |     }
- 470 |
- 471 |     spawn_coins(commands, world.seed, blocked, assets, lane_entity, z_index);
+ 456 |         // Board 09: keep the terrain RNG sequence when the forest covers a cell.
+ 457 |         let is_tree = world.rng.random_range(0..2) == 0;
+ 458 |         let position = IVec2::new(x, row_index);
+ 459 |
+ 460 |         if blocked.0.insert(position) {
+ 461 |             let x = x as f32;
+ 462 |
+ 463 |             if is_tree {
+ 464 |                 spawn_tree(commands, assets, lane_entity, x, 1.0);
+ 465 |             } else {
+ 466 |                 spawn_box(
+ 467 |                     commands,
+ 468 |                     lane_entity,
+ 469 |                     &assets.cube,
+ 470 |                     &assets.stone,
+ 471 |                     Vec3::new(x, 0.2, 0.0),
+ 472 |                     Vec3::new(0.65, 0.4, 0.65),
+ 473 |                 );
+ 474 |             }
+ 475 |         }
+ 476 |     }
+ 477 |
+ 478 |     spawn_coins(
+ 479 |         commands,
+ 480 |         world.seed,
+ 481 |         blocked,
+ 482 |         assets,
+ 483 |         lane_entity,
+ 484 |         row_index,
+ 485 |     );
 ```
 
 Vòng `for` xét các cột nền chính từ -12 đến 12. Cột 0 luôn bỏ qua; ô khác chỉ được chọn nếu lần rút số nằm trong tỷ lệ tương ứng. `continue` bỏ phần còn lại của lượt lặp, không kết thúc hàm. Code vẫn rút loại cây/đá cho ô được chọn trước khi gọi `insert`; nếu ô đã thuộc rừng biên, `insert` trả về `false` và không tạo thêm vật cản trùng. Riêng rừng biên được ghi vào tập khi sinh từng hàng như task 09 giải thích.
 
 ### Dọn ô chặn của hàng cũ
 
-Nguồn: `src/scene.rs`, dòng 937–951.
+Nguồn: `src/scene.rs`, dòng 955–969.
 
 ```rust
- 937 | fn update_world(
- 938 |     mut commands: Commands,
- 939 |     mut world: ResMut<WorldGen>,
- 940 |     mut blocked: ResMut<BlockedCells>,
- 941 |     assets: Res<SceneAssets>,
- 942 |     lanes: Query<(Entity, &Lane)>,
- 943 |     player: Single<&Player>,
- 944 |     camera: Res<CameraRig>,
- 945 | ) {
- 946 |     for (entity, lane) in &lanes {
- 947 |         if lane.z_index as f32 > camera.scroll_z + config::WORLD_BEHIND_ROWS as f32 {
- 948 |             blocked.0.retain(|cell| cell.y != lane.z_index);
- 949 |             commands.entity(entity).despawn();
- 950 |         }
- 951 |     }
+ 955 | fn update_world(
+ 956 |     mut commands: Commands,
+ 957 |     mut world: ResMut<WorldGenerator>,
+ 958 |     mut blocked: ResMut<BlockedCells>,
+ 959 |     assets: Res<SceneAssets>,
+ 960 |     lanes: Query<(Entity, &Lane)>,
+ 961 |     player: Single<&Player>,
+ 962 |     camera: Res<CameraRig>,
+ 963 | ) {
+ 964 |     for (entity, lane) in &lanes {
+ 965 |         if lane.row_index as f32 > camera.scroll_z + config::WORLD_BEHIND_ROWS as f32 {
+ 966 |             blocked.0.retain(|cell| cell.y != lane.row_index);
+ 967 |             commands.entity(entity).despawn();
+ 968 |         }
+ 969 |     }
 ```
 
-Hàm nhận camera, bộ sinh, nhân vật và danh sách hàng; vòng 946–950 xét các hàng đã ở sau giới hạn dọn. `retain(|cell| cell.y != lane.z_index)` giữ các ô không thuộc hàng bị xóa; sau đó xếp lệnh xóa entity hàng. Dấu `|cell|` khai báo tham số của closure; nó chạy cho từng phần tử trong tập. Xem toàn bộ cơ chế sinh/dọn ở task 09.
+Hàm nhận camera, bộ sinh, nhân vật và danh sách hàng; vòng 964–968 xét các hàng đã ở sau giới hạn dọn. `retain(|cell| cell.y != lane.row_index)` giữ các ô không thuộc hàng bị xóa; sau đó xếp lệnh xóa entity hàng. Dấu `|cell|` khai báo tham số của closure; nó chạy cho từng phần tử trong tập. Xem toàn bộ cơ chế sinh/dọn ở task 09.
 
 ## Đọc thêm kiến thức liên quan
 

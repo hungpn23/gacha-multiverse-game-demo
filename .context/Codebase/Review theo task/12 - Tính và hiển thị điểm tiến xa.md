@@ -102,14 +102,14 @@ Nguồn: `src/game.rs`, dòng 58–103.
   87 |     mut score: ResMut<Score>,
   88 |     mut label: Single<&mut Text, With<ScoreLabel>>,
   89 | ) {
-  90 |     let row = -player.grid_position.y;
+  90 |     let progress_rows = -player.grid_position.y;
   91 |
-  92 |     if row <= score.0 {
+  92 |     if progress_rows <= score.0 {
   93 |         return;
   94 |     }
   95 |
-  96 |     score.0 = row;
-  97 |     label.0 = row.to_string();
+  96 |     score.0 = progress_rows;
+  97 |     label.0 = progress_rows.to_string();
   98 | }
   99 |
  100 | fn reset_score(mut score: ResMut<Score>, mut label: Single<&mut Text, With<ScoreLabel>>) {
@@ -120,7 +120,7 @@ Nguồn: `src/game.rs`, dòng 58–103.
 
 Dòng 59–74 tạo entity chữ `0`, ban đầu ẩn, cỡ 48 pixel giao diện, đặt cách trên 20 và trái 24; `Node` là bố cục UI. Dòng 77–83 chuyển visibility sang kế thừa hoặc ẩn khi đổi trạng thái; `**label` truy cập giá trị phía trong wrapper và tham chiếu có thể sửa. Xem [[Knowledge/Bevy/Node|Node]], [[Knowledge/Bevy/Text|Text]], [[Knowledge/Bevy/Visibility|Visibility]].
 
-Dòng 85–89 system nhận nhân vật, điểm dùng chung được sửa và đúng một chữ điểm. Dòng 90 đổi hàng Z âm thành điểm dương: `row = -grid_position.y`. Dòng 92 thoát nếu `row <= score.0`; dòng 96–97 lưu số mới và chuyển sang chuỗi hiển thị. Ví dụ đi từ 0 tới -3 được điểm 3; lùi về -1 rồi tới -3 vẫn 3; tới -4 mới thành 4. Đi ngang không đổi điểm. Việc chỉ cập nhật ô khi đáp có nghĩa điểm cũng theo ô đã đáp. Dòng 100–103 reset cả dữ liệu lẫn chữ về 0.
+Dòng 85–89 system nhận nhân vật, điểm dùng chung được sửa và đúng một chữ điểm. Dòng 90 đổi hàng Z âm thành điểm dương: `progress_rows = -grid_position.y`. Dòng 92 thoát nếu `progress_rows <= score.0`; dòng 96–97 lưu số mới và chuyển sang chuỗi hiển thị. Ví dụ đi từ 0 tới -3 được điểm 3; lùi về -1 rồi tới -3 vẫn 3; tới -4 mới thành 4. Đi ngang không đổi điểm. Việc chỉ cập nhật ô khi đáp có nghĩa điểm cũng theo ô đã đáp. Dòng 100–103 reset cả dữ liệu lẫn chữ về 0.
 
 ## Đọc thêm kiến thức liên quan
 
