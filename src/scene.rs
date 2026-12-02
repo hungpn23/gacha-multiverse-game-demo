@@ -962,7 +962,7 @@ fn update_world(
     camera: Res<CameraRig>,
 ) {
     for (entity, lane) in &lanes {
-        if lane.row_index as f32 > camera.scroll_z + config::WORLD_BEHIND_ROWS as f32 {
+        if lane.row_index as f32 > camera.scroll_anchor_z + config::WORLD_BEHIND_ROWS as f32 {
             blocked.0.retain(|cell| cell.y != lane.row_index);
             commands.entity(entity).despawn();
         }

@@ -22,10 +22,10 @@ pub(crate) struct CameraRig {
     yaw: f32,
     distance: f32,
     zoom_width: f32,
-    follow_lerp: f32,
-    furthest_z: f32,
-    pub(crate) scroll_z: f32,
-    scroll_speed: f32,
+    follow_lerp_speed: f32,
+    furthest_player_row_z: f32,
+    pub(crate) scroll_anchor_z: f32,
+    auto_scroll_speed: f32,
 }
 
 impl Default for CameraRig {
@@ -34,11 +34,11 @@ impl Default for CameraRig {
             pitch: config::CAMERA_PITCH,
             yaw: config::CAMERA_YAW,
             distance: config::CAMERA_DISTANCE,
-            zoom_width: config::CAMERA_WIDTH,
-            follow_lerp: config::CAMERA_FOLLOW_LERP,
-            furthest_z: 0.0,
-            scroll_z: 0.0,
-            scroll_speed: config::CAMERA_SCROLL_SPEED,
+            zoom_width: config::CAMERA_ZOOM_WIDTH,
+            follow_lerp_speed: config::CAMERA_FOLLOW_LERP_SPEED,
+            furthest_player_row_z: 0.0,
+            scroll_anchor_z: 0.0,
+            auto_scroll_speed: config::CAMERA_SCROLL_SPEED,
         }
     }
 }
@@ -89,10 +89,10 @@ pub(crate) fn adjust_camera(
     let (mut transform, mut projection) = camera.into_inner();
     let (player, player_transform) = *player;
 
-    rig.furthest_z = rig.furthest_z.min(player.grid_position.y as f32);
-    rig.scroll_z = rig.scroll_z.min(rig.furthest_z);
-    rig.scroll_z -= rig.scroll_speed * time.delta_secs();
-    rig.scroll_speed += config::CAMERA_SCROLL_ACCELERATION * time.delta_secs();
+    rig.furthest_player_row_z = rig.furthest_player_row_z.min(player.grid_position.y as f32);
+    rig.scroll_anchor_z = rig.scroll_anchor_z.min(rig.furthest_player_row_z);
+    rig.scroll_anchor_z -= rig.auto_scroll_speed * time.delta_secs();
+    rig.auto_scroll_speed += config::CAMERA_SCROLL_ACCELERATION * time.delta_secs();
 
     let target = Vec3::new(
         player_transform
@@ -100,10 +100,10 @@ pub(crate) fn adjust_camera(
             .x
             .clamp(config::WORLD_MIN_X as f32, config::WORLD_MAX_X as f32),
         0.0,
-        rig.scroll_z - config::CAMERA_LOOK_AHEAD,
+        rig.scroll_anchor_z - config::CAMERA_LOOK_AHEAD,
     );
     let desired = camera_transform(&rig, target);
-    let follow_weight = (rig.follow_lerp * time.delta_secs()).min(1.0);
+    let follow_weight = (rig.follow_lerp_speed * time.delta_secs()).min(1.0);
 
     transform.translation = transform
         .translation
@@ -144,9 +144,9 @@ fn setup_camera(mut commands: Commands, rig: Res<CameraRig>) {
 }
 
 fn reset_camera(mut rig: ResMut<CameraRig>, camera: Single<&mut Transform, With<Camera3d>>) {
-    rig.furthest_z = 0.0;
-    rig.scroll_z = 0.0;
-    rig.scroll_speed = config::CAMERA_SCROLL_SPEED;
+    rig.furthest_player_row_z = 0.0;
+    rig.scroll_anchor_z = 0.0;
+    rig.auto_scroll_speed = config::CAMERA_SCROLL_SPEED;
 
     let target = Vec3::new(0.0, 0.0, -config::CAMERA_LOOK_AHEAD);
     let mut transform = camera.into_inner();
