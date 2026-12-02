@@ -9,7 +9,7 @@ use crate::{camera::CameraRig, config, game::GameState, player::Player};
 pub struct ScenePlugin;
 
 #[derive(Default, Resource)]
-pub(crate) struct BlockedCells(pub(crate) HashSet<IVec2>);
+pub struct BlockedCells(pub HashSet<IVec2>);
 
 #[derive(Component)]
 struct Lane {
@@ -17,7 +17,7 @@ struct Lane {
 }
 
 #[derive(Component)]
-pub(crate) struct Road;
+pub struct Road;
 
 #[derive(Component)]
 struct River;

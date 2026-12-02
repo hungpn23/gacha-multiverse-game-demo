@@ -21,7 +21,7 @@ struct Score(i32);
 struct ScoreLabel;
 
 #[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq, States)]
-pub(crate) enum GameState {
+pub enum GameState {
     #[default]
     Menu,
     Playing,

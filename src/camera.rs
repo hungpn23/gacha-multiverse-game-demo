@@ -17,10 +17,10 @@ impl Plugin for GameCameraPlugin {
 }
 
 #[derive(Resource)]
-pub(crate) struct CameraRig {
+pub struct CameraRig {
     follow_lerp_speed: f32,
     furthest_player_row_z: f32,
-    pub(crate) scroll_anchor_z: f32,
+    pub scroll_anchor_z: f32,
     auto_scroll_speed: f32,
 }
 
@@ -35,7 +35,7 @@ impl Default for CameraRig {
     }
 }
 
-pub(crate) fn adjust_camera(
+pub fn adjust_camera(
     time: Res<Time>,
     mut rig: ResMut<CameraRig>,
     player: Single<(&Player, &Transform), Without<Camera3d>>,

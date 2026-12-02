@@ -17,9 +17,9 @@ impl Plugin for PlayerPlugin {
 }
 
 #[derive(Component)]
-pub(crate) struct Player {
-    pub(crate) grid_position: IVec2,
-    pub(crate) riding: Option<Entity>,
+pub struct Player {
+    pub grid_position: IVec2,
+    pub riding: Option<Entity>,
     hop: Option<Hop>,
     buffered_direction: Option<IVec2>,
 }
@@ -32,7 +32,7 @@ struct Hop {
 }
 
 impl Player {
-    pub(crate) fn is_hopping(&self) -> bool {
+    pub fn is_hopping(&self) -> bool {
         self.hop.is_some()
     }
 
@@ -78,7 +78,7 @@ impl Player {
     }
 }
 
-pub(crate) fn move_player(
+pub fn move_player(
     keys: Res<ButtonInput<KeyCode>>,
     time: Res<Time>,
     blocked: Res<BlockedCells>,
