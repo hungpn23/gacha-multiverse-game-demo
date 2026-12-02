@@ -9,7 +9,7 @@ source_paths:
   - "src/config.rs"
   - "src/game.rs"
   - ".context/Board/08 - Camera tự tiến và thua khi bị bỏ lại.md"
-verified_at: 2026-12-01
+verified_at: 2026-12-02
 ---
 
 # 08 - Camera tự tiến và thua khi bị bỏ lại
@@ -35,59 +35,53 @@ Ban đầu tốc độ tự cuộn là 0,45 đơn vị/giây, gia tốc 0,015 đ
 
 ### Camera tự tiến và đặt lại
 
-Nguồn: `src/camera.rs`, dòng 89–118.
+Nguồn: `src/camera.rs`, dòng 44–67.
 
 ```rust
-  89 |     let (mut transform, mut projection) = camera.into_inner();
-  90 |     let (player, player_transform) = *player;
-  91 |
-  92 |     rig.furthest_player_row_z = rig.furthest_player_row_z.min(player.grid_position.y as f32);
-  93 |     rig.scroll_anchor_z = rig.scroll_anchor_z.min(rig.furthest_player_row_z);
-  94 |     rig.scroll_anchor_z -= rig.auto_scroll_speed * time.delta_secs();
-  95 |     rig.auto_scroll_speed += config::CAMERA_SCROLL_ACCELERATION * time.delta_secs();
-  96 |
-  97 |     let target = Vec3::new(
-  98 |         player_transform
-  99 |             .translation
- 100 |             .x
- 101 |             .clamp(config::WORLD_MIN_X as f32, config::WORLD_MAX_X as f32),
- 102 |         0.0,
- 103 |         rig.scroll_anchor_z - config::CAMERA_LOOK_AHEAD,
- 104 |     );
- 105 |     let desired = camera_transform(&rig, target);
- 106 |     let follow_weight = (rig.follow_lerp_speed * time.delta_secs()).min(1.0);
- 107 |
- 108 |     transform.translation = transform
- 109 |         .translation
- 110 |         .lerp(desired.translation, follow_weight);
- 111 |     transform.rotation = desired.rotation;
- 112 |
- 113 |     if let Projection::Orthographic(orthographic) = &mut *projection {
- 114 |         orthographic.scaling_mode = ScalingMode::FixedHorizontal {
- 115 |             viewport_width: rig.zoom_width,
- 116 |         };
- 117 |     }
- 118 | }
+  44 |     let mut transform = camera.into_inner();
+  45 |     let (player, player_transform) = *player;
+  46 |
+  47 |     rig.furthest_player_row_z = rig.furthest_player_row_z.min(player.grid_position.y as f32);
+  48 |     rig.scroll_anchor_z = rig.scroll_anchor_z.min(rig.furthest_player_row_z);
+  49 |     rig.scroll_anchor_z -= rig.auto_scroll_speed * time.delta_secs();
+  50 |     rig.auto_scroll_speed += config::CAMERA_SCROLL_ACCELERATION * time.delta_secs();
+  51 |
+  52 |     let target = Vec3::new(
+  53 |         player_transform
+  54 |             .translation
+  55 |             .x
+  56 |             .clamp(config::WORLD_MIN_X as f32, config::WORLD_MAX_X as f32),
+  57 |         0.0,
+  58 |         rig.scroll_anchor_z - config::CAMERA_LOOK_AHEAD,
+  59 |     );
+  60 |     let desired = camera_transform(target);
+  61 |     let follow_weight = (rig.follow_lerp_speed * time.delta_secs()).min(1.0);
+  62 |
+  63 |     transform.translation = transform
+  64 |         .translation
+  65 |         .lerp(desired.translation, follow_weight);
+  66 |     transform.rotation = desired.rotation;
+  67 | }
 ```
 
-Nguồn: `src/camera.rs`, dòng 146–155.
+Nguồn: `src/camera.rs`, dòng 95–104.
 
 ```rust
- 146 | fn reset_camera(mut rig: ResMut<CameraRig>, camera: Single<&mut Transform, With<Camera3d>>) {
- 147 |     rig.furthest_player_row_z = 0.0;
- 148 |     rig.scroll_anchor_z = 0.0;
- 149 |     rig.auto_scroll_speed = config::CAMERA_SCROLL_SPEED;
- 150 |
- 151 |     let target = Vec3::new(0.0, 0.0, -config::CAMERA_LOOK_AHEAD);
- 152 |     let mut transform = camera.into_inner();
- 153 |
- 154 |     *transform = camera_transform(&rig, target);
- 155 | }
+  95 | fn reset_camera(mut rig: ResMut<CameraRig>, camera: Single<&mut Transform, With<Camera3d>>) {
+  96 |     rig.furthest_player_row_z = 0.0;
+  97 |     rig.scroll_anchor_z = 0.0;
+  98 |     rig.auto_scroll_speed = config::CAMERA_SCROLL_SPEED;
+  99 |
+ 100 |     let target = Vec3::new(0.0, 0.0, -config::CAMERA_LOOK_AHEAD);
+ 101 |     let mut transform = camera.into_inner();
+ 102 |
+ 103 |     *transform = camera_transform(target);
+ 104 | }
 ```
 
-Dòng 92–93 kết hợp tiến độ xa nhất như task 07. Dòng 94: `scroll_anchor_z -= speed × delta_seconds`, nên trục Z giảm theo thời gian. Dòng 95 tăng tốc độ bằng `acceleration × delta_seconds`. Ví dụ trong một bước 0,1 giây lúc đầu: vị trí giảm khoảng 0,045 và tốc độ thành 0,4515; đây là tích phân từng bước, không phải công thức liên tục chính xác tuyệt đối. Mức bám mượt ở dòng 105–111 khiến vị trí camera hiển thị có thể trễ so với đích.
+Dòng 47–48 kết hợp tiến độ xa nhất như task 07. Dòng 49: `scroll_anchor_z -= speed × delta_seconds`, nên trục Z giảm theo thời gian. Dòng 50 tăng tốc độ bằng `acceleration × delta_seconds`. Ví dụ trong một bước 0,1 giây lúc đầu: vị trí giảm khoảng 0,045 và tốc độ thành 0,4515; đây là tích phân từng bước, không phải công thức liên tục chính xác tuyệt đối. Mức bám mượt ở dòng 60–66 khiến vị trí camera hiển thị có thể trễ so với đích.
 
-Dòng 146–155: khi rời GameOver, đặt lại hàng xa nhất, cuộn và tốc độ ban đầu; dựng target và đặt lại toàn bộ transform camera. Góc pitch/yaw/zoom đã chỉnh không được reset trong hàm này; đừng suy ra mọi trường CameraRig trở về mặc định.
+Dòng 95–104: khi rời GameOver, đặt lại hàng xa nhất, cuộn và tốc độ ban đầu; dựng target và đặt lại toàn bộ vị trí, hướng camera. Góc và vùng nhìn dùng cấu hình cố định, không được chỉnh bằng phím trong lúc chơi.
 
 ### check_left_behind: chiếu ra màn hình để xét thua
 
@@ -168,6 +162,6 @@ Các note sau giải thích riêng khái niệm được dùng trong chương n�
 
 ## Nguồn và giới hạn kiểm tra
 
-Đã đối chiếu tĩnh với các file trong `source_paths` ngày 2026-12-01; ví dụ số được tính từ hằng số và công thức trong code hiện tại. Chưa coi việc đọc mã là bằng chứng đã chạy hoặc kiểm tra giao diện. Số dòng và hành vi có thể thay đổi sau khi sửa code.
+Đã đối chiếu tĩnh với các file trong `source_paths` ngày 2026-12-02; ví dụ số được tính từ hằng số và công thức trong code hiện tại. Chưa coi việc đọc mã là bằng chứng đã chạy hoặc kiểm tra giao diện. Số dòng và hành vi có thể thay đổi sau khi sửa code.
 
 ← [[Codebase/Review theo task/07 - Camera theo dõi tiến độ nhân vật|Task 07]] · [[Codebase/Review theo task/09 - Sinh các hàng cỏ liên tục|Task 09]] →
