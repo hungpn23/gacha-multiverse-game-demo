@@ -25,11 +25,11 @@
     yaw      = 20° (ước lượng từ ảnh tham khảo; làm các làn đường dốc nhẹ về bên phải màn hình)
     distance = 40.0 (với ortho chỉ cần đủ xa để không bị clip)
     zoom_width = 16.0 đơn vị thế giới
-    follow_lerp = 5.0
+    follow_lerp_speed = 5.0
 - Quy ước toạ độ: Y hướng lên, người chơi tiến về phía -Z, ô lưới 1.0 đơn vị.
 - Vị trí camera mỗi frame:
     offset = Quat::from_rotation_y(yaw) * Quat::from_rotation_x(-pitch) * Vec3::Z * distance
-    camera.translation = lerp(camera.translation, target + offset, follow_lerp * dt)
+    camera.translation = lerp(camera.translation, target + offset, follow_lerp_speed * dt)
     giữ hướng camera cố định theo pitch và yaw trong lúc di chuyển, như video tham khảo.
   Nếu thấy làn đường dốc sai bên (dốc trái thay vì phải), đổi dấu yaw.
 - Điểm target của camera không đặt đúng chỗ nhân vật. Dịch về phía trước khoảng 3,5 ô

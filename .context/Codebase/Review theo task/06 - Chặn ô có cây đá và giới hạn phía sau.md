@@ -159,7 +159,7 @@ Nguồn: `src/scene.rs`, dòng 955–969.
  962 |     camera: Res<CameraRig>,
  963 | ) {
  964 |     for (entity, lane) in &lanes {
- 965 |         if lane.row_index as f32 > camera.scroll_z + config::WORLD_BEHIND_ROWS as f32 {
+ 965 |         if lane.row_index as f32 > camera.scroll_anchor_z + config::WORLD_BEHIND_ROWS as f32 {
  966 |             blocked.0.retain(|cell| cell.y != lane.row_index);
  967 |             commands.entity(entity).despawn();
  968 |         }

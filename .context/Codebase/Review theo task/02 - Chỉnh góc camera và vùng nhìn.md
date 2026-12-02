@@ -27,9 +27,9 @@ Nguồn: `src/config.rs`, dòng 1–13.
    1 | pub const CAMERA_PITCH: f32 = 48.0;
    2 | pub const CAMERA_YAW: f32 = 20.0;
    3 | pub const CAMERA_DISTANCE: f32 = 40.0;
-   4 | pub const CAMERA_WIDTH: f32 = 16.0;
+   4 | pub const CAMERA_ZOOM_WIDTH: f32 = 16.0;
    5 | pub const CAMERA_LOOK_AHEAD: f32 = 3.5;
-   6 | pub const CAMERA_FOLLOW_LERP: f32 = 5.0;
+   6 | pub const CAMERA_FOLLOW_LERP_SPEED: f32 = 5.0;
    7 | pub const CAMERA_SCROLL_SPEED: f32 = 0.45;
    8 | pub const CAMERA_SCROLL_ACCELERATION: f32 = 0.015;
    9 | pub const CAMERA_ANGLE_STEP: f32 = 2.0;
@@ -70,10 +70,10 @@ Nguồn: `src/camera.rs`, dòng 1–44.
   22 |     yaw: f32,
   23 |     distance: f32,
   24 |     zoom_width: f32,
-  25 |     follow_lerp: f32,
-  26 |     furthest_z: f32,
-  27 |     pub(crate) scroll_z: f32,
-  28 |     scroll_speed: f32,
+  25 |     follow_lerp_speed: f32,
+  26 |     furthest_player_row_z: f32,
+  27 |     pub(crate) scroll_anchor_z: f32,
+  28 |     auto_scroll_speed: f32,
   29 | }
   30 |
   31 | impl Default for CameraRig {
@@ -82,11 +82,11 @@ Nguồn: `src/camera.rs`, dòng 1–44.
   34 |             pitch: config::CAMERA_PITCH,
   35 |             yaw: config::CAMERA_YAW,
   36 |             distance: config::CAMERA_DISTANCE,
-  37 |             zoom_width: config::CAMERA_WIDTH,
-  38 |             follow_lerp: config::CAMERA_FOLLOW_LERP,
-  39 |             furthest_z: 0.0,
-  40 |             scroll_z: 0.0,
-  41 |             scroll_speed: config::CAMERA_SCROLL_SPEED,
+  37 |             zoom_width: config::CAMERA_ZOOM_WIDTH,
+  38 |             follow_lerp_speed: config::CAMERA_FOLLOW_LERP_SPEED,
+  39 |             furthest_player_row_z: 0.0,
+  40 |             scroll_anchor_z: 0.0,
+  41 |             auto_scroll_speed: config::CAMERA_SCROLL_SPEED,
   42 |         }
   43 |     }
   44 | }

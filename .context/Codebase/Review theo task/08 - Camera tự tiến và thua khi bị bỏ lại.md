@@ -26,7 +26,7 @@ Nguồn: `src/config.rs`, dòng 5–8.
 
 ```rust
    5 | pub const CAMERA_LOOK_AHEAD: f32 = 3.5;
-   6 | pub const CAMERA_FOLLOW_LERP: f32 = 5.0;
+   6 | pub const CAMERA_FOLLOW_LERP_SPEED: f32 = 5.0;
    7 | pub const CAMERA_SCROLL_SPEED: f32 = 0.45;
    8 | pub const CAMERA_SCROLL_ACCELERATION: f32 = 0.015;
 ```
@@ -41,10 +41,10 @@ Nguồn: `src/camera.rs`, dòng 89–118.
   89 |     let (mut transform, mut projection) = camera.into_inner();
   90 |     let (player, player_transform) = *player;
   91 |
-  92 |     rig.furthest_z = rig.furthest_z.min(player.grid_position.y as f32);
-  93 |     rig.scroll_z = rig.scroll_z.min(rig.furthest_z);
-  94 |     rig.scroll_z -= rig.scroll_speed * time.delta_secs();
-  95 |     rig.scroll_speed += config::CAMERA_SCROLL_ACCELERATION * time.delta_secs();
+  92 |     rig.furthest_player_row_z = rig.furthest_player_row_z.min(player.grid_position.y as f32);
+  93 |     rig.scroll_anchor_z = rig.scroll_anchor_z.min(rig.furthest_player_row_z);
+  94 |     rig.scroll_anchor_z -= rig.auto_scroll_speed * time.delta_secs();
+  95 |     rig.auto_scroll_speed += config::CAMERA_SCROLL_ACCELERATION * time.delta_secs();
   96 |
   97 |     let target = Vec3::new(
   98 |         player_transform
@@ -52,10 +52,10 @@ Nguồn: `src/camera.rs`, dòng 89–118.
  100 |             .x
  101 |             .clamp(config::WORLD_MIN_X as f32, config::WORLD_MAX_X as f32),
  102 |         0.0,
- 103 |         rig.scroll_z - config::CAMERA_LOOK_AHEAD,
+ 103 |         rig.scroll_anchor_z - config::CAMERA_LOOK_AHEAD,
  104 |     );
  105 |     let desired = camera_transform(&rig, target);
- 106 |     let follow_weight = (rig.follow_lerp * time.delta_secs()).min(1.0);
+ 106 |     let follow_weight = (rig.follow_lerp_speed * time.delta_secs()).min(1.0);
  107 |
  108 |     transform.translation = transform
  109 |         .translation
@@ -74,9 +74,9 @@ Nguồn: `src/camera.rs`, dòng 146–155.
 
 ```rust
  146 | fn reset_camera(mut rig: ResMut<CameraRig>, camera: Single<&mut Transform, With<Camera3d>>) {
- 147 |     rig.furthest_z = 0.0;
- 148 |     rig.scroll_z = 0.0;
- 149 |     rig.scroll_speed = config::CAMERA_SCROLL_SPEED;
+ 147 |     rig.furthest_player_row_z = 0.0;
+ 148 |     rig.scroll_anchor_z = 0.0;
+ 149 |     rig.auto_scroll_speed = config::CAMERA_SCROLL_SPEED;
  150 |
  151 |     let target = Vec3::new(0.0, 0.0, -config::CAMERA_LOOK_AHEAD);
  152 |     let mut transform = camera.into_inner();
@@ -85,7 +85,7 @@ Nguồn: `src/camera.rs`, dòng 146–155.
  155 | }
 ```
 
-Dòng 92–93 kết hợp tiến độ xa nhất như task 07. Dòng 94: `scroll_z -= speed × delta_seconds`, nên trục Z giảm theo thời gian. Dòng 95 tăng tốc độ bằng `acceleration × delta_seconds`. Ví dụ trong một bước 0,1 giây lúc đầu: vị trí giảm khoảng 0,045 và tốc độ thành 0,4515; đây là tích phân từng bước, không phải công thức liên tục chính xác tuyệt đối. Mức bám mượt ở dòng 105–111 khiến vị trí camera hiển thị có thể trễ so với đích.
+Dòng 92–93 kết hợp tiến độ xa nhất như task 07. Dòng 94: `scroll_anchor_z -= speed × delta_seconds`, nên trục Z giảm theo thời gian. Dòng 95 tăng tốc độ bằng `acceleration × delta_seconds`. Ví dụ trong một bước 0,1 giây lúc đầu: vị trí giảm khoảng 0,045 và tốc độ thành 0,4515; đây là tích phân từng bước, không phải công thức liên tục chính xác tuyệt đối. Mức bám mượt ở dòng 105–111 khiến vị trí camera hiển thị có thể trễ so với đích.
 
 Dòng 146–155: khi rời GameOver, đặt lại hàng xa nhất, cuộn và tốc độ ban đầu; dựng target và đặt lại toàn bộ transform camera. Góc pitch/yaw/zoom đã chỉnh không được reset trong hàm này; đừng suy ra mọi trường CameraRig trở về mặc định.
 

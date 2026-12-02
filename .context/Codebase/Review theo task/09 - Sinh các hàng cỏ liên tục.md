@@ -351,7 +351,7 @@ Nguồn: `src/scene.rs`, dòng 955–996.
  962 |     camera: Res<CameraRig>,
  963 | ) {
  964 |     for (entity, lane) in &lanes {
- 965 |         if lane.row_index as f32 > camera.scroll_z + config::WORLD_BEHIND_ROWS as f32 {
+ 965 |         if lane.row_index as f32 > camera.scroll_anchor_z + config::WORLD_BEHIND_ROWS as f32 {
  966 |             blocked.0.retain(|cell| cell.y != lane.row_index);
  967 |             commands.entity(entity).despawn();
  968 |         }
@@ -385,13 +385,13 @@ Nguồn: `src/scene.rs`, dòng 955–996.
  996 | }
 ```
 
-Dòng 955–963 nhận dữ liệu cần thiết. 964–969 duyệt hàng cũ: nếu `lane.row_index > camera.scroll_z + 10`, xóa ô chặn của hàng đó và xếp xóa hàng. 971 tính `minimum_required_row_index = player.grid_position.y - 20`; 973–978: trong khi `next_row_to_spawn >= minimum_required_row_index`, sinh hàng rồi giảm `next_row_to_spawn` đi 1. Ví dụ ở ô Z=0, ban đầu sinh từ 10 xuống -20 bao gồm cả hai đầu. Các entity con thuộc hàng đi theo vòng đời hàng. Camera tự tiến và người chơi có thể có tiến độ khác nhau; điều kiện sinh dùng ô nhân vật, điều kiện dọn dùng camera.
+Dòng 955–963 nhận dữ liệu cần thiết. 964–969 duyệt hàng cũ: nếu `lane.row_index > camera.scroll_anchor_z + 10`, xóa ô chặn của hàng đó và xếp xóa hàng. 971 tính `minimum_required_row_index = player.grid_position.y - 20`; 973–978: trong khi `next_row_to_spawn >= minimum_required_row_index`, sinh hàng rồi giảm `next_row_to_spawn` đi 1. Ví dụ ở ô Z=0, ban đầu sinh từ 10 xuống -20 bao gồm cả hai đầu. Các entity con thuộc hàng đi theo vòng đời hàng. Camera tự tiến và người chơi có thể có tiến độ khác nhau; điều kiện sinh dùng ô nhân vật, điều kiện dọn dùng camera.
 
 Dòng 981–996 reset khi rời GameOver: xếp xóa tất cả hàng, xóa tập ô chặn, dựng lại RNG bằng seed cũ, đưa `next_row_to_spawn` về 10 và reset hai bộ đếm. Nó không xóa tài sản, ánh sáng hay camera; các hệ thống tương ứng đặt lại dữ liệu khác.
 
 ## Theo dõi một vòng đời hàng
 
-Ví dụ tại đầu lượt `next_row_to_spawn=10`, ô nhân vật Z=0. System tính giới hạn phía trước `0−20=-20`, sinh lần lượt `10, 9, …, -20`, rồi giữ `next_row_to_spawn=-21` cho lần cập nhật sau. Khi nhân vật tới Z=-1, giới hạn mới là -21, nên chỉ cần sinh thêm hàng -21 nếu nó chưa tồn tại. Trong khi đó, nếu `scroll_z=-5`, một hàng có `row_index > -5+10=5` đủ điều kiện dọn. Hai phép tính dùng hai đầu vào khác nhau, vì vậy đừng mô tả hệ thống như lúc nào cũng giữ chính xác 31 hàng.
+Ví dụ tại đầu lượt `next_row_to_spawn=10`, ô nhân vật Z=0. System tính giới hạn phía trước `0−20=-20`, sinh lần lượt `10, 9, …, -20`, rồi giữ `next_row_to_spawn=-21` cho lần cập nhật sau. Khi nhân vật tới Z=-1, giới hạn mới là -21, nên chỉ cần sinh thêm hàng -21 nếu nó chưa tồn tại. Trong khi đó, nếu `scroll_anchor_z=-5`, một hàng có `row_index > -5+10=5` đủ điều kiện dọn. Hai phép tính dùng hai đầu vào khác nhau, vì vậy đừng mô tả hệ thống như lúc nào cũng giữ chính xác 31 hàng.
 
 Khi reset, seed và thứ tự sinh về đầu, nhưng tín hiệu tàu, vị trí xe/gỗ ở thời điểm ông nhìn thấy còn bị ảnh hưởng bởi thời gian đã trôi. Tính xác định của dữ liệu sinh không đồng nghĩa toàn bộ các frame chơi lại giống hệt nhau.
 
