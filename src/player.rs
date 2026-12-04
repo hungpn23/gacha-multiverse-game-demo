@@ -49,14 +49,14 @@ impl Player {
     fn hop(
         &mut self,
         hop_direction: IVec2,
-        player_current_position: Vec3,
-        blocked: &BlockedCells,
+        player_translation: Vec3,
+        blocked_cells: &BlockedCells,
         camera: &Camera,
         camera_transform: &GlobalTransform,
     ) {
         let destination = self.position + hop_direction;
 
-        if blocked.0.contains(&destination) {
+        if blocked_cells.0.contains(&destination) {
             return;
         }
 
@@ -78,7 +78,7 @@ impl Player {
         }
 
         self.hop_state = Some(HopState {
-            from: player_current_position,
+            from: player_translation,
             to: Vec3::new(destination.x as f32, 0.0, destination.y as f32),
             destination,
             time_since_hop_start_seconds: 0.0,
