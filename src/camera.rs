@@ -9,7 +9,7 @@ impl Plugin for GameCameraPlugin {
         app.init_resource::<CameraRig>();
         app.add_systems(Startup, setup_camera);
 
-        let update_camera = adjust_camera.after(crate::player::move_player);
+        let update_camera = adjust_camera.after(Player::exec_move);
 
         app.add_systems(Update, update_camera.run_if(in_state(GameState::Playing)));
         app.add_systems(OnExit(GameState::GameOver), reset_camera);

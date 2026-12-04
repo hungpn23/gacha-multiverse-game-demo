@@ -120,17 +120,17 @@ impl Plugin for ScenePlugin {
         app.add_systems(Update, move_logs.run_if(in_state(GameState::Playing)));
 
         let ride_logs = ride_logs.after(move_logs);
-        let ride_logs = ride_logs.after(crate::player::move_player);
+        let ride_logs = ride_logs.after(Player::exec_move);
 
         app.add_systems(Update, ride_logs.run_if(in_state(GameState::Playing)));
 
         let collision = check_vehicle_collision.after(move_vehicles);
         let collision = collision.after(move_trains);
-        let collision = collision.after(crate::player::move_player);
+        let collision = collision.after(Player::exec_move);
 
         app.add_systems(Update, collision.run_if(in_state(GameState::Playing)));
 
-        let collect_coins = collect_coins.after(crate::player::move_player);
+        let collect_coins = collect_coins.after(Player::exec_move);
 
         app.add_systems(Update, collect_coins.run_if(in_state(GameState::Playing)));
         app.add_systems(OnExit(GameState::GameOver), reset_world);

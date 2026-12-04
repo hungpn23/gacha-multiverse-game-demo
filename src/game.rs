@@ -7,7 +7,7 @@ use bevy::{
     ui_widgets::{Activate, Button, observe},
 };
 
-use crate::player::{Player, move_player};
+use crate::player::Player;
 
 pub struct GamePlugin;
 
@@ -41,7 +41,7 @@ impl Plugin for GamePlugin {
         app.add_systems(OnEnter(GameState::Playing), show_score_hud);
         app.add_systems(OnExit(GameState::Playing), hide_score_hud);
 
-        let update_score = update_score.after(move_player);
+        let update_score = update_score.after(Player::exec_move);
 
         app.add_systems(Update, update_score.run_if(in_state(GameState::Playing)));
         app.add_systems(OnEnter(GameState::GameOver), show_game_over);
