@@ -23,7 +23,7 @@ impl Plugin for PlayerPlugin {
 pub struct Player {
     pub position: IVec2,
     pub riding_log_entity: Option<Entity>,
-    hop_state: Option<HopState>,
+    active_hop: Option<ActiveHop>,
     pending_hop_direction: Option<IVec2>,
 }
 
@@ -34,7 +34,7 @@ struct PlayerBundle {
     visibility: Visibility,
 }
 
-struct HopState {
+struct ActiveHop {
     from: Vec3,
     to: Vec3,
     destination: IVec2,
@@ -43,7 +43,7 @@ struct HopState {
 
 impl Player {
     pub fn is_hopping(&self) -> bool {
-        self.hop_state.is_some()
+        self.active_hop.is_some()
     }
 
     fn hop(
@@ -77,7 +77,7 @@ impl Player {
             }
         }
 
-        self.hop_state = Some(HopState {
+        self.active_hop = Some(ActiveHop {
             from: player_translation,
             to: Vec3::new(destination.x as f32, 0.0, destination.y as f32),
             destination,
@@ -125,7 +125,7 @@ impl Player {
             None => {}
         }
 
-        let Some(mut hop) = player.hop_state.take() else {
+        let Some(mut hop) = player.active_hop.take() else {
             return;
         };
 
@@ -152,7 +152,7 @@ impl Player {
             transform.translation = hop.to;
             transform.scale = Vec3::ONE;
         } else {
-            player.hop_state = Some(hop);
+            player.active_hop = Some(hop);
         }
     }
 
