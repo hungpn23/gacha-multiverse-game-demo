@@ -561,7 +561,7 @@ fn collect_coins(
     }
 
     for (entity, coin) in &coins {
-        if coin.position != player.grid_position {
+        if coin.position != player.position {
             continue;
         }
 
@@ -871,7 +871,7 @@ fn ride_logs(
         return;
     }
 
-    let row_index = player.grid_position.y;
+    let row_index = player.position.y;
     let mut on_river = false;
 
     for river in &rivers {
@@ -910,7 +910,7 @@ fn ride_logs(
         }
 
         player.riding_log_entity = Some(entity);
-        player.grid_position.x = transform.translation.x.round() as i32;
+        player.position.x = transform.translation.x.round() as i32;
         transform.translation.y = log_transform.translation.y + log_transform.scale.y / 2.0;
         return;
     }
@@ -967,7 +967,7 @@ fn update_world(
         }
     }
 
-    let minimum_required_row_index = player.grid_position.y - config::WORLD_AHEAD_ROWS;
+    let minimum_required_row_index = player.position.y - config::WORLD_AHEAD_ROWS;
 
     while world.next_row_to_spawn >= minimum_required_row_index {
         let row_index = world.next_row_to_spawn;

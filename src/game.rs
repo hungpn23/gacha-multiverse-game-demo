@@ -87,7 +87,7 @@ fn update_score(
     mut score: ResMut<Score>,
     mut label: Single<&mut Text, With<ScoreLabel>>,
 ) {
-    let progress_rows = -player.grid_position.y;
+    let progress_rows = -player.position.y;
 
     if progress_rows <= score.0 {
         return;

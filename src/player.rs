@@ -21,9 +21,9 @@ impl Plugin for PlayerPlugin {
 
 #[derive(Component, Default)]
 pub struct Player {
-    pub grid_position: IVec2,
+    pub position: IVec2,
     pub riding_log_entity: Option<Entity>,
-    hop: Option<Hop>,
+    hop_state: Option<HopState>,
     pending_hop_direction: Option<IVec2>,
 }
 
@@ -34,7 +34,7 @@ struct PlayerBundle {
     visibility: Visibility,
 }
 
-struct Hop {
+struct HopState {
     from: Vec3,
     to: Vec3,
     destination: IVec2,
@@ -43,25 +43,24 @@ struct Hop {
 
 impl Player {
     pub fn is_hopping(&self) -> bool {
-        self.hop.is_some()
+        self.hop_state.is_some()
     }
 
-    fn start_hop(
+    fn hop(
         &mut self,
-        direction: IVec2,
-        position: Vec3,
+        hop_direction: IVec2,
+        player_current_position: Vec3,
         blocked: &BlockedCells,
         camera: &Camera,
         camera_transform: &GlobalTransform,
     ) {
-        let destination = self.grid_position + direction;
+        let destination = self.position + hop_direction;
 
-        // Board 09: visible edge obstacles use the same blocked-cell check.
         if blocked.0.contains(&destination) {
             return;
         }
 
-        if direction.y > 0 {
+        if hop_direction.y > 0 {
             let Some(viewport) = camera.logical_viewport_rect() else {
                 return;
             };
@@ -78,8 +77,8 @@ impl Player {
             }
         }
 
-        self.hop = Some(Hop {
-            from: position,
+        self.hop_state = Some(HopState {
+            from: player_current_position,
             to: Vec3::new(destination.x as f32, 0.0, destination.y as f32),
             destination,
             time_since_hop_start_seconds: 0.0,
@@ -100,7 +99,7 @@ impl Player {
         if !player.is_hopping()
             && let Some(pending_hop_direction) = player.pending_hop_direction.take()
         {
-            player.start_hop(
+            player.hop(
                 pending_hop_direction,
                 transform.translation,
                 &blocked,
@@ -112,7 +111,7 @@ impl Player {
         match Self::get_hop_direction_from_input(&keys) {
             Some(hop_direction) => {
                 if !player.is_hopping() {
-                    player.start_hop(
+                    player.hop(
                         hop_direction,
                         transform.translation,
                         &blocked,
@@ -126,7 +125,7 @@ impl Player {
             None => {}
         }
 
-        let Some(mut hop) = player.hop.take() else {
+        let Some(mut hop) = player.hop_state.take() else {
             return;
         };
 
@@ -149,19 +148,12 @@ impl Player {
         );
 
         if progress >= 1.0 {
-            player.grid_position = hop.destination;
+            player.position = hop.destination;
             transform.translation = hop.to;
             transform.scale = Vec3::ONE;
         } else {
-            player.hop = Some(hop);
+            player.hop_state = Some(hop);
         }
-    }
-
-    fn reset(player_entity: Single<(&mut Player, &mut Transform)>) {
-        let (mut player, mut transform) = player_entity.into_inner();
-
-        *player = Player::default();
-        *transform = Transform::default();
     }
 
     fn get_hop_direction_from_input(keys: &ButtonInput<KeyCode>) -> Option<IVec2> {
@@ -211,16 +203,16 @@ impl Player {
     ) {
         let player = Player::default();
 
-        let player_position = Vec3::new(
-            player.grid_position.x.val_num_f32(),
+        let player_translation = Vec3::new(
+            player.position.x.val_num_f32(),
             0.0,
-            player.grid_position.y.val_num_f32(),
+            player.position.y.val_num_f32(),
         );
 
         let player_entity = commands
             .spawn(PlayerBundle {
                 player,
-                transform: Transform::from_translation(player_position),
+                transform: Transform::from_translation(player_translation),
                 visibility: Visibility::default(),
             })
             .id();
@@ -265,5 +257,12 @@ impl Player {
                 Vec3::new(0.04, 0.1, 0.1),
             );
         }
+    }
+
+    fn reset(player_entity: Single<(&mut Player, &mut Transform)>) {
+        let (mut player, mut transform) = player_entity.into_inner();
+
+        *player = Player::default();
+        *transform = Transform::default();
     }
 }

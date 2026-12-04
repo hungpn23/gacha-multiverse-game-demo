@@ -44,7 +44,7 @@ pub fn adjust_camera(
     let mut transform = camera.into_inner();
     let (player, player_transform) = *player;
 
-    rig.furthest_player_row_z = rig.furthest_player_row_z.min(player.grid_position.y as f32);
+    rig.furthest_player_row_z = rig.furthest_player_row_z.min(player.position.y as f32);
     rig.scroll_anchor_z = rig.scroll_anchor_z.min(rig.furthest_player_row_z);
     rig.scroll_anchor_z -= rig.auto_scroll_speed * time.delta_secs();
     rig.auto_scroll_speed += config::CAMERA_SCROLL_ACCELERATION * time.delta_secs();
