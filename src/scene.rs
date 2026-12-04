@@ -138,14 +138,13 @@ impl Plugin for ScenePlugin {
     }
 }
 
-pub(crate) fn matte_material(
+pub fn apply_matte_material(
     materials: &mut Assets<StandardMaterial>,
     color: Color,
 ) -> Handle<StandardMaterial> {
     materials.add(StandardMaterial {
         base_color: color,
         perceptual_roughness: 1.0,
-        metallic: 0.0,
         reflectance: 0.1,
         ..default()
     })
@@ -267,26 +266,26 @@ fn setup_scene(
     let assets = SceneAssets {
         cube: meshes.add(Cuboid::new(1.0, 1.0, 1.0)),
         grass: [
-            matte_material(&mut materials, Color::srgb(0.59, 0.78, 0.46)),
-            matte_material(&mut materials, Color::srgb(0.66, 0.83, 0.51)),
+            apply_matte_material(&mut materials, Color::srgb(0.59, 0.78, 0.46)),
+            apply_matte_material(&mut materials, Color::srgb(0.66, 0.83, 0.51)),
         ],
-        road: matte_material(&mut materials, Color::srgb(0.24, 0.29, 0.36)),
-        stripe: matte_material(&mut materials, Color::srgb(0.79, 0.83, 0.80)),
-        rail_ground: matte_material(&mut materials, Color::srgb(0.46, 0.40, 0.35)),
-        rail_metal: matte_material(&mut materials, Color::srgb(0.65, 0.67, 0.66)),
-        water: matte_material(&mut materials, Color::srgb(0.15, 0.49, 0.72)),
-        coin: matte_material(&mut materials, Color::srgb(1.0, 0.75, 0.05)),
-        signal: matte_material(&mut materials, Color::srgb(1.0, 0.03, 0.03)),
+        road: apply_matte_material(&mut materials, Color::srgb(0.24, 0.29, 0.36)),
+        stripe: apply_matte_material(&mut materials, Color::srgb(0.79, 0.83, 0.80)),
+        rail_ground: apply_matte_material(&mut materials, Color::srgb(0.46, 0.40, 0.35)),
+        rail_metal: apply_matte_material(&mut materials, Color::srgb(0.65, 0.67, 0.66)),
+        water: apply_matte_material(&mut materials, Color::srgb(0.15, 0.49, 0.72)),
+        coin: apply_matte_material(&mut materials, Color::srgb(1.0, 0.75, 0.05)),
+        signal: apply_matte_material(&mut materials, Color::srgb(1.0, 0.03, 0.03)),
         vehicle_colors: [
-            matte_material(&mut materials, Color::srgb(0.80, 0.22, 0.20)),
-            matte_material(&mut materials, Color::srgb(0.20, 0.55, 0.80)),
-            matte_material(&mut materials, Color::srgb(0.76, 0.65, 0.24)),
+            apply_matte_material(&mut materials, Color::srgb(0.80, 0.22, 0.20)),
+            apply_matte_material(&mut materials, Color::srgb(0.20, 0.55, 0.80)),
+            apply_matte_material(&mut materials, Color::srgb(0.76, 0.65, 0.24)),
         ],
-        vehicle_window: matte_material(&mut materials, Color::srgb(0.15, 0.20, 0.25)),
-        wheel: matte_material(&mut materials, Color::srgb(0.08, 0.08, 0.09)),
-        trunk: matte_material(&mut materials, Color::srgb(0.42, 0.28, 0.18)),
-        foliage: matte_material(&mut materials, Color::srgb(0.30, 0.57, 0.30)),
-        stone: matte_material(&mut materials, Color::srgb(0.55, 0.58, 0.58)),
+        vehicle_window: apply_matte_material(&mut materials, Color::srgb(0.15, 0.20, 0.25)),
+        wheel: apply_matte_material(&mut materials, Color::srgb(0.08, 0.08, 0.09)),
+        trunk: apply_matte_material(&mut materials, Color::srgb(0.42, 0.28, 0.18)),
+        foliage: apply_matte_material(&mut materials, Color::srgb(0.30, 0.57, 0.30)),
+        stone: apply_matte_material(&mut materials, Color::srgb(0.55, 0.58, 0.58)),
     };
 
     commands.insert_resource(assets);
@@ -883,11 +882,11 @@ fn ride_logs(
     }
 
     if !on_river {
-        player.riding = None;
+        player.riding_log_entity = None;
         return;
     }
 
-    if let Some(log_entity) = player.riding
+    if let Some(log_entity) = player.riding_log_entity
         && let Ok((_, log, _)) = logs.get(log_entity)
     {
         let next_x = transform.translation.x + log.speed * time.delta_secs();
@@ -910,13 +909,13 @@ fn ride_logs(
             continue;
         }
 
-        player.riding = Some(entity);
+        player.riding_log_entity = Some(entity);
         player.grid_position.x = transform.translation.x.round() as i32;
         transform.translation.y = log_transform.translation.y + log_transform.scale.y / 2.0;
         return;
     }
 
-    player.riding = None;
+    player.riding_log_entity = None;
     transform.translation.y = -0.25;
     transform.scale = Vec3::new(1.1, 0.4, 1.1);
     next_state.set(GameState::GameOver);
@@ -924,11 +923,11 @@ fn ride_logs(
 
 // Board 13, 14: compare horizontal bounds only with visible vehicles on the player's row.
 fn check_vehicle_collision(
-    player: Single<&mut Transform, With<Player>>,
+    player_transform: Single<&mut Transform, With<Player>>,
     vehicles: Query<(&Vehicle, &Transform, &Visibility), Without<Player>>,
     mut next_state: ResMut<NextState<GameState>>,
 ) {
-    let mut player = player.into_inner();
+    let mut player = player_transform.into_inner();
     let row_index = player.translation.z.round() as i32;
 
     for (vehicle, transform, visibility) in &vehicles {

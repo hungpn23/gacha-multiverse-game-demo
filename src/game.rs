@@ -124,7 +124,9 @@ fn check_left_behind(
     }
 
     // Board 16: drifting past either side of the screen ends the run.
-    if player.riding.is_some() && (position.x < viewport.min.x || position.x > viewport.max.x) {
+    if player.riding_log_entity.is_some()
+        && (position.x < viewport.min.x || position.x > viewport.max.x)
+    {
         player_transform.translation.y = -0.25;
         player_transform.scale = Vec3::new(1.1, 0.4, 1.1);
         next_state.set(GameState::GameOver);

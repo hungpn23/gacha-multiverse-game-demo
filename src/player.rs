@@ -3,7 +3,7 @@ use bevy::prelude::*;
 use crate::{
     config,
     game::GameState,
-    scene::{BlockedCells, matte_material},
+    scene::{BlockedCells, apply_matte_material},
 };
 
 pub struct PlayerPlugin;
@@ -16,12 +16,19 @@ impl Plugin for PlayerPlugin {
     }
 }
 
-#[derive(Component)]
+#[derive(Component, Default)]
 pub struct Player {
     pub grid_position: IVec2,
-    pub riding: Option<Entity>,
+    pub riding_log_entity: Option<Entity>,
     hop: Option<Hop>,
     buffered_direction: Option<IVec2>,
+}
+
+#[derive(Bundle)]
+struct PlayerBundle {
+    player: Player,
+    transform: Transform,
+    visibility: Visibility,
 }
 
 struct Hop {
@@ -74,7 +81,7 @@ impl Player {
             destination,
             time_since_hop_start_seconds: 0.0,
         });
-        self.riding = None;
+        self.riding_log_entity = None;
     }
 }
 
@@ -82,11 +89,11 @@ pub fn move_player(
     keys: Res<ButtonInput<KeyCode>>,
     time: Res<Time>,
     blocked: Res<BlockedCells>,
-    camera: Single<(&Camera, &GlobalTransform), With<Camera3d>>,
-    player: Single<(&mut Player, &mut Transform)>,
+    camera_entity: Single<(&Camera, &GlobalTransform), With<Camera3d>>,
+    player_entity: Single<(&mut Player, &mut Transform)>,
 ) {
-    let (camera, camera_transform) = *camera;
-    let (mut player, mut transform) = player.into_inner();
+    let (camera, camera_transform) = *camera_entity;
+    let (mut player, mut transform) = player_entity.into_inner();
 
     if player.hop.is_none()
         && let Some(direction) = player.buffered_direction.take()
@@ -147,53 +154,50 @@ pub fn move_player(
     }
 }
 
-fn reset_player(player: Single<(&mut Player, &mut Transform)>) {
-    let (mut player, mut transform) = player.into_inner();
+fn reset_player(player_entity: Single<(&mut Player, &mut Transform)>) {
+    let (mut player, mut transform) = player_entity.into_inner();
 
-    player.grid_position = IVec2::ZERO;
-    player.riding = None;
-    player.hop = None;
-    player.buffered_direction = None;
-    transform.translation = Vec3::ZERO;
-    transform.scale = Vec3::ONE;
+    *player = Player::default();
+    *transform = Transform::default();
 }
 
 fn input_direction(keys: &ButtonInput<KeyCode>) -> Option<IVec2> {
-    if keys.just_pressed(KeyCode::KeyW) || keys.just_pressed(KeyCode::ArrowUp) {
-        return Some(IVec2::new(0, -1));
+    if keys.any_just_pressed([KeyCode::KeyW, KeyCode::ArrowUp]) {
+        return Some(IVec2::NEG_Y);
     }
 
-    if keys.just_pressed(KeyCode::KeyS) || keys.just_pressed(KeyCode::ArrowDown) {
-        return Some(IVec2::new(0, 1));
+    if keys.any_just_pressed([KeyCode::KeyS, KeyCode::ArrowDown]) {
+        return Some(IVec2::Y);
     }
 
-    if keys.just_pressed(KeyCode::KeyA) || keys.just_pressed(KeyCode::ArrowLeft) {
-        return Some(IVec2::new(-1, 0));
+    if keys.any_just_pressed([KeyCode::KeyA, KeyCode::ArrowLeft]) {
+        return Some(IVec2::NEG_X);
     }
 
-    if keys.just_pressed(KeyCode::KeyD) || keys.just_pressed(KeyCode::ArrowRight) {
-        return Some(IVec2::new(1, 0));
+    if keys.any_just_pressed([KeyCode::KeyD, KeyCode::ArrowRight]) {
+        return Some(IVec2::X);
     }
 
     None
 }
 
-fn spawn_part(
+fn spawn_player_body(
     commands: &mut Commands,
-    parent: Entity,
+    player_entity: Entity,
     mesh: &Handle<Mesh>,
     material: &Handle<StandardMaterial>,
     position: Vec3,
-    size: Vec3,
+    scale: Vec3,
 ) {
-    let mut transform = Transform::from_translation(position);
-
-    transform.scale = size;
     commands.spawn((
         Mesh3d(mesh.clone()),
         MeshMaterial3d(material.clone()),
-        transform,
-        ChildOf(parent),
+        Transform {
+            translation: position,
+            scale,
+            ..Default::default()
+        },
+        ChildOf(player_entity),
     ));
 }
 
@@ -202,61 +206,58 @@ fn spawn_player(
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
-    let cube = meshes.add(Cuboid::new(1.0, 1.0, 1.0));
-    let body = matte_material(&mut materials, Color::srgb(0.95, 0.95, 0.91));
-    let beak = matte_material(&mut materials, Color::srgb(0.95, 0.48, 0.08));
-    let eye = matte_material(&mut materials, Color::srgb(0.03, 0.03, 0.03));
+    let player = Player::default();
 
-    let player = Player {
-        grid_position: IVec2::ZERO,
-        riding: None,
-        hop: None,
-        buffered_direction: None,
-    };
-    // The second grid coordinate maps to Z; forward is negative Z.
-    let position = Vec3::new(
-        player.grid_position.x as f32,
+    let player_position = Vec3::new(
+        player.grid_position.x.val_num_f32(),
         0.0,
-        player.grid_position.y as f32,
+        player.grid_position.y.val_num_f32(),
     );
-    let entity = commands.spawn((
-        player,
-        Transform::from_translation(position),
-        Visibility::default(),
-    ));
-    let player_entity = entity.id();
 
-    spawn_part(
+    let player_entity = commands
+        .spawn(PlayerBundle {
+            player,
+            transform: Transform::from_translation(player_position),
+            visibility: Visibility::default(),
+        })
+        .id();
+
+    let cube_mesh = meshes.add(Cuboid::from_size(Vec3::ONE));
+    let body_material = apply_matte_material(&mut materials, Color::srgb(0.95, 0.95, 0.91));
+    spawn_player_body(
         &mut commands,
         player_entity,
-        &cube,
-        &body,
+        &cube_mesh,
+        &body_material,
         Vec3::new(0.0, 0.35, 0.0),
         Vec3::new(0.7, 0.7, 0.7),
     );
-    spawn_part(
+    spawn_player_body(
         &mut commands,
         player_entity,
-        &cube,
-        &body,
+        &cube_mesh,
+        &body_material,
         Vec3::new(0.0, 0.9, -0.1),
         Vec3::new(0.52, 0.48, 0.52),
     );
-    spawn_part(
+
+    let beak_material = apply_matte_material(&mut materials, Color::srgb(0.95, 0.48, 0.08));
+    spawn_player_body(
         &mut commands,
         player_entity,
-        &cube,
-        &beak,
+        &cube_mesh,
+        &beak_material,
         Vec3::new(0.0, 0.9, -0.42),
         Vec3::new(0.24, 0.16, 0.22),
     );
 
+    let eye_material = apply_matte_material(&mut materials, Color::srgb(0.03, 0.03, 0.03));
     for x in [-0.27, 0.27] {
-        spawn_part(
+        spawn_player_body(
             &mut commands,
             player_entity,
-            &cube,
-            &eye,
+            &cube_mesh,
+            &eye_material,
             Vec3::new(x, 1.0, -0.18),
             Vec3::new(0.04, 0.1, 0.1),
         );
