@@ -24,7 +24,7 @@ pub struct Player {
     pub grid_position: IVec2,
     pub riding_log_entity: Option<Entity>,
     hop: Option<Hop>,
-    buffered_direction: Option<IVec2>,
+    pending_hop_direction: Option<IVec2>,
 }
 
 #[derive(Bundle)]
@@ -97,11 +97,11 @@ impl Player {
         let (camera, camera_transform) = *camera_entity;
         let (mut player, mut transform) = player_entity.into_inner();
 
-        if player.hop.is_none()
-            && let Some(direction) = player.buffered_direction.take()
+        if !player.is_hopping()
+            && let Some(pending_hop_direction) = player.pending_hop_direction.take()
         {
             player.start_hop(
-                direction,
+                pending_hop_direction,
                 transform.translation,
                 &blocked,
                 camera,
@@ -109,20 +109,21 @@ impl Player {
             );
         }
 
-        if let Some(direction) = Self::get_direction_from_input(&keys) {
-            if player.hop.is_some() {
-                if player.buffered_direction.is_none() {
-                    player.buffered_direction = Some(direction);
+        match Self::get_hop_direction_from_input(&keys) {
+            Some(hop_direction) => {
+                if !player.is_hopping() {
+                    player.start_hop(
+                        hop_direction,
+                        transform.translation,
+                        &blocked,
+                        camera,
+                        camera_transform,
+                    );
+                } else if player.pending_hop_direction.is_none() {
+                    player.pending_hop_direction = Some(hop_direction);
                 }
-            } else {
-                player.start_hop(
-                    direction,
-                    transform.translation,
-                    &blocked,
-                    camera,
-                    camera_transform,
-                );
             }
+            None => {}
         }
 
         let Some(mut hop) = player.hop.take() else {
@@ -163,7 +164,7 @@ impl Player {
         *transform = Transform::default();
     }
 
-    fn get_direction_from_input(keys: &ButtonInput<KeyCode>) -> Option<IVec2> {
+    fn get_hop_direction_from_input(keys: &ButtonInput<KeyCode>) -> Option<IVec2> {
         if keys.any_just_pressed([KeyCode::KeyW, KeyCode::ArrowUp]) {
             return Some(IVec2::NEG_Y);
         }
