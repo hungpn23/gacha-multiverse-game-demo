@@ -2,9 +2,9 @@ use bevy::{camera::ScalingMode, prelude::*};
 
 use crate::{config, game::GameState, player::Player};
 
-pub struct GameCameraPlugin;
+pub struct CameraPlugin;
 
-impl Plugin for GameCameraPlugin {
+impl Plugin for CameraPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<CameraRig>();
         app.add_systems(Startup, setup_camera);

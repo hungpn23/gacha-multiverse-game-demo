@@ -11,7 +11,7 @@ fn main() {
 
     app.add_plugins(DefaultPlugins);
     app.add_plugins(game::GamePlugin);
-    app.add_plugins(camera::GameCameraPlugin);
+    app.add_plugins(camera::CameraPlugin);
     app.add_plugins(scene::ScenePlugin);
     app.add_plugins(player::PlayerPlugin);
     app.run();
