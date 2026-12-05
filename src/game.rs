@@ -7,7 +7,7 @@ use bevy::{
     ui_widgets::{Activate, Button, observe},
 };
 
-use crate::player::Player;
+use crate::{camera::project_to_ndc, player::Player};
 
 pub struct GamePlugin;
 
@@ -41,7 +41,7 @@ impl Plugin for GamePlugin {
         app.add_systems(OnEnter(GameState::Playing), show_score_hud);
         app.add_systems(OnExit(GameState::Playing), hide_score_hud);
 
-        let update_score = update_score.after(Player::exec_move);
+        let update_score = update_score.after(Player::handle_movement);
 
         app.add_systems(Update, update_score.run_if(in_state(GameState::Playing)));
         app.add_systems(OnEnter(GameState::GameOver), show_game_over);
@@ -87,7 +87,7 @@ fn update_score(
     mut score: ResMut<Score>,
     mut label: Single<&mut Text, With<ScoreLabel>>,
 ) {
-    let progress_rows = -player.position.y;
+    let progress_rows = -player.position.z;
 
     if progress_rows <= score.0 {
         return;
@@ -110,23 +110,17 @@ fn check_left_behind(
     let (camera, camera_transform) = *camera;
     let (player, player_global, mut player_transform) = player.into_inner();
 
-    let Some(viewport) = camera.logical_viewport_rect() else {
-        return;
-    };
-
-    let Ok(position) = camera.world_to_viewport(camera_transform, player_global.translation())
+    let Some(ndc_position) = project_to_ndc(camera, camera_transform, player_global.translation())
     else {
         return;
     };
 
-    if position.y > viewport.max.y {
+    if ndc_position.y < -1.0 {
         next_state.set(GameState::GameOver);
     }
 
     // Board 16: drifting past either side of the screen ends the run.
-    if player.riding_log_entity.is_some()
-        && (position.x < viewport.min.x || position.x > viewport.max.x)
-    {
+    if player.riding_log_entity.is_some() && !(-1.0..=1.0).contains(&ndc_position.x) {
         player_transform.translation.y = -0.25;
         player_transform.scale = Vec3::new(1.1, 0.4, 1.1);
         next_state.set(GameState::GameOver);

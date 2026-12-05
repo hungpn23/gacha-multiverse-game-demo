@@ -13,7 +13,7 @@ impl Plugin for PlayerPlugin {
         app.add_systems(Startup, Player::spawn);
         app.add_systems(
             Update,
-            Player::exec_move.run_if(in_state(GameState::Playing)),
+            Player::handle_movement.run_if(in_state(GameState::Playing)),
         );
         app.add_systems(OnExit(GameState::GameOver), Player::reset);
     }
@@ -21,10 +21,10 @@ impl Plugin for PlayerPlugin {
 
 #[derive(Component, Default)]
 pub struct Player {
-    pub position: IVec2,
+    pub position: IVec3,
     pub riding_log_entity: Option<Entity>,
     active_hop: Option<ActiveHop>,
-    pending_hop_direction: Option<IVec2>,
+    pending_hop_direction: Option<IVec3>,
 }
 
 #[derive(Bundle)]
@@ -35,10 +35,10 @@ struct PlayerBundle {
 }
 
 struct ActiveHop {
-    from: Vec3,
-    to: Vec3,
-    destination: IVec2,
-    time_since_hop_start_seconds: f32,
+    from_translation: Vec3,
+    to_translation: Vec3,
+    target_position: IVec3,
+    elapsed_time_seconds: f32,
 }
 
 impl Player {
@@ -46,78 +46,47 @@ impl Player {
         self.active_hop.is_some()
     }
 
-    fn hop(
+    fn activate_hop(
         &mut self,
-        hop_direction: IVec2,
+        hop_direction: IVec3,
         player_translation: Vec3,
         blocked_cells: &BlockedCells,
-        camera: &Camera,
-        camera_transform: &GlobalTransform,
     ) {
-        let destination = self.position + hop_direction;
+        let target_position = self.position + hop_direction;
 
-        if blocked_cells.0.contains(&destination) {
+        if blocked_cells.0.contains(&target_position) {
             return;
         }
 
-        if hop_direction.y > 0 {
-            let Some(viewport) = camera.logical_viewport_rect() else {
-                return;
-            };
-
-            let world_position = Vec3::new(destination.x as f32, 0.0, destination.y as f32);
-
-            let Ok(screen_position) = camera.world_to_viewport(camera_transform, world_position)
-            else {
-                return;
-            };
-
-            if screen_position.y >= viewport.max.y {
-                return;
-            }
-        }
+        let to_translation = target_position.as_vec3();
 
         self.active_hop = Some(ActiveHop {
-            from: player_translation,
-            to: Vec3::new(destination.x as f32, 0.0, destination.y as f32),
-            destination,
-            time_since_hop_start_seconds: 0.0,
+            from_translation: player_translation,
+            to_translation,
+            target_position,
+            elapsed_time_seconds: 0.0,
         });
         self.riding_log_entity = None;
     }
 
-    pub fn exec_move(
+    pub fn handle_movement(
         keys: Res<ButtonInput<KeyCode>>,
         time: Res<Time>,
         blocked: Res<BlockedCells>,
-        camera_entity: Single<(&Camera, &GlobalTransform), With<Camera3d>>,
         player_entity: Single<(&mut Player, &mut Transform)>,
     ) {
-        let (camera, camera_transform) = *camera_entity;
         let (mut player, mut transform) = player_entity.into_inner();
 
         if !player.is_hopping()
             && let Some(pending_hop_direction) = player.pending_hop_direction.take()
         {
-            player.hop(
-                pending_hop_direction,
-                transform.translation,
-                &blocked,
-                camera,
-                camera_transform,
-            );
+            player.activate_hop(pending_hop_direction, transform.translation, &blocked);
         }
 
         match Self::get_hop_direction_from_input(&keys) {
             Some(hop_direction) => {
                 if !player.is_hopping() {
-                    player.hop(
-                        hop_direction,
-                        transform.translation,
-                        &blocked,
-                        camera,
-                        camera_transform,
-                    );
+                    player.activate_hop(hop_direction, transform.translation, &blocked);
                 } else if player.pending_hop_direction.is_none() {
                     player.pending_hop_direction = Some(hop_direction);
                 }
@@ -125,52 +94,62 @@ impl Player {
             None => {}
         }
 
-        let Some(mut hop) = player.active_hop.take() else {
-            return;
-        };
+        if let Some(mut active_hop) = player.active_hop.take() {
+            active_hop.elapsed_time_seconds += time.delta_secs();
 
-        hop.time_since_hop_start_seconds += time.delta_secs();
+            let active_hop_progress: f32 =
+                (active_hop.elapsed_time_seconds / config::PLAYER_HOP_DURATION_SECONDS).min(1.0);
 
-        let progress = (hop.time_since_hop_start_seconds / config::PLAYER_HOP_DURATION).min(1.0);
-        let smooth_progress = progress * progress * (3.0 - 2.0 * progress);
+            let smooth_hop_progress =
+                active_hop_progress.powi(2) * (3.0 - 2.0 * active_hop_progress);
 
-        transform.translation = hop.from.lerp(hop.to, smooth_progress);
-        transform.translation.y += 4.0 * config::PLAYER_HOP_HEIGHT * progress * (1.0 - progress);
+            transform.translation = active_hop
+                .from_translation
+                .lerp(active_hop.to_translation, smooth_hop_progress);
 
-        let landing_progress = (progress - config::PLAYER_SQUASH_START_PROGRESS).max(0.0);
-        let landing_progress = landing_progress / (1.0 - config::PLAYER_SQUASH_START_PROGRESS);
-        let flatten_amount = landing_progress * config::PLAYER_LANDING_SQUASH;
+            transform.translation.y +=
+                4.0 * config::PLAYER_HOP_HEIGHT * active_hop_progress * (1.0 - active_hop_progress);
 
-        transform.scale = Vec3::new(
-            1.0 + flatten_amount,
-            1.0 - flatten_amount,
-            1.0 + flatten_amount,
-        );
+            transform.scale = Self::get_landing_squash_scale(active_hop_progress);
 
-        if progress >= 1.0 {
-            player.position = hop.destination;
-            transform.translation = hop.to;
-            transform.scale = Vec3::ONE;
-        } else {
-            player.active_hop = Some(hop);
+            if active_hop_progress >= 1.0 {
+                player.position = active_hop.target_position;
+                transform.translation = active_hop.to_translation;
+                transform.scale = Vec3::ONE;
+            } else {
+                player.active_hop = Some(active_hop);
+            }
         }
     }
 
-    fn get_hop_direction_from_input(keys: &ButtonInput<KeyCode>) -> Option<IVec2> {
+    fn get_landing_squash_scale(active_hop_progress: f32) -> Vec3 {
+        let landing_progress =
+            (active_hop_progress - config::PLAYER_SQUASH_START_PROGRESS).max(0.0);
+        let landing_progress = landing_progress / (1.0 - config::PLAYER_SQUASH_START_PROGRESS);
+        let flatten_amount = landing_progress * config::PLAYER_LANDING_SQUASH;
+
+        Vec3::new(
+            1.0 + flatten_amount,
+            1.0 - flatten_amount,
+            1.0 + flatten_amount,
+        )
+    }
+
+    fn get_hop_direction_from_input(keys: &ButtonInput<KeyCode>) -> Option<IVec3> {
         if keys.any_just_pressed([KeyCode::KeyW, KeyCode::ArrowUp]) {
-            return Some(IVec2::NEG_Y);
+            return Some(IVec3::NEG_Z);
         }
 
         if keys.any_just_pressed([KeyCode::KeyS, KeyCode::ArrowDown]) {
-            return Some(IVec2::Y);
+            return Some(IVec3::Z);
         }
 
         if keys.any_just_pressed([KeyCode::KeyA, KeyCode::ArrowLeft]) {
-            return Some(IVec2::NEG_X);
+            return Some(IVec3::NEG_X);
         }
 
         if keys.any_just_pressed([KeyCode::KeyD, KeyCode::ArrowRight]) {
-            return Some(IVec2::X);
+            return Some(IVec3::X);
         }
 
         None
@@ -202,12 +181,7 @@ impl Player {
         mut materials: ResMut<Assets<StandardMaterial>>,
     ) {
         let player = Player::default();
-
-        let player_translation = Vec3::new(
-            player.position.x.val_num_f32(),
-            0.0,
-            player.position.y.val_num_f32(),
-        );
+        let player_translation = player.position.as_vec3();
 
         let player_entity = commands
             .spawn(PlayerBundle {

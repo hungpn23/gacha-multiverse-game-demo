@@ -11,7 +11,7 @@ tags:
 
 ## Định nghĩa và khi dùng
 
-`IVec2` là vector hai thành phần số nguyên có dấu, thường dùng làm tọa độ trên lưới. Trong game `(x,y)` của `IVec2` biểu diễn cột và hàng Z; thành phần thứ hai không phải chiều cao Y của `Vec3`. Dùng khi ô phải có tọa độ nguyên; dùng [[Knowledge/Bevy/Vec3|Vec3]] cho vị trí 3D có số thực.
+`IVec2` là vector hai thành phần số nguyên có dấu, thường dùng làm tọa độ trên lưới. Trong cách biểu diễn cũ của game, `(x,y)` của `IVec2` tương ứng với cột X và hàng Z. Các ví dụ dưới đây minh họa cách biểu diễn đó. Game hiện dùng [[Knowledge/Bevy/IVec3|IVec3]] cho tọa độ ô và [[Knowledge/Bevy/Vec3|Vec3]] cho vị trí 3D có số thực.
 
 ## Điều kiện chạy
 

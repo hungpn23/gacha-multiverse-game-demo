@@ -9,7 +9,7 @@ impl Plugin for GameCameraPlugin {
         app.init_resource::<CameraRig>();
         app.add_systems(Startup, setup_camera);
 
-        let update_camera = adjust_camera.after(Player::exec_move);
+        let update_camera = adjust_camera.after(Player::handle_movement);
 
         app.add_systems(Update, update_camera.run_if(in_state(GameState::Playing)));
         app.add_systems(OnExit(GameState::GameOver), reset_camera);
@@ -35,6 +35,28 @@ impl Default for CameraRig {
     }
 }
 
+pub fn project_to_ndc(
+    camera: &Camera,
+    camera_transform: &GlobalTransform,
+    world_position: Vec3,
+) -> Option<Vec3> {
+    // The scaling factor is available once Bevy initializes the camera's render target.
+    camera.target_scaling_factor()?;
+
+    let Some(ndc_position) = camera.world_to_ndc(camera_transform, world_position) else {
+        return None;
+    };
+
+    // Check depth here and keep X/Y so callers can compare the screen edges.
+    let is_within_depth = (0.0..=1.0).contains(&ndc_position.z);
+
+    if !is_within_depth {
+        return None;
+    }
+
+    Some(ndc_position)
+}
+
 pub fn adjust_camera(
     time: Res<Time>,
     mut rig: ResMut<CameraRig>,
@@ -44,7 +66,7 @@ pub fn adjust_camera(
     let mut transform = camera.into_inner();
     let (player, player_transform) = *player;
 
-    rig.furthest_player_row_z = rig.furthest_player_row_z.min(player.position.y as f32);
+    rig.furthest_player_row_z = rig.furthest_player_row_z.min(player.position.z as f32);
     rig.scroll_anchor_z = rig.scroll_anchor_z.min(rig.furthest_player_row_z);
     rig.scroll_anchor_z -= rig.auto_scroll_speed * time.delta_secs();
     rig.auto_scroll_speed += config::CAMERA_SCROLL_ACCELERATION * time.delta_secs();

@@ -9,7 +9,7 @@ use crate::{camera::CameraRig, config, game::GameState, player::Player};
 pub struct ScenePlugin;
 
 #[derive(Default, Resource)]
-pub struct BlockedCells(pub HashSet<IVec2>);
+pub struct BlockedCells(pub HashSet<IVec3>);
 
 #[derive(Component)]
 struct Lane {
@@ -30,7 +30,7 @@ struct Log {
 
 #[derive(Component)]
 struct Coin {
-    position: IVec2,
+    position: IVec3,
 }
 
 #[derive(Component)]
@@ -120,17 +120,17 @@ impl Plugin for ScenePlugin {
         app.add_systems(Update, move_logs.run_if(in_state(GameState::Playing)));
 
         let ride_logs = ride_logs.after(move_logs);
-        let ride_logs = ride_logs.after(Player::exec_move);
+        let ride_logs = ride_logs.after(Player::handle_movement);
 
         app.add_systems(Update, ride_logs.run_if(in_state(GameState::Playing)));
 
         let collision = check_vehicle_collision.after(move_vehicles);
         let collision = collision.after(move_trains);
-        let collision = collision.after(Player::exec_move);
+        let collision = collision.after(Player::handle_movement);
 
         app.add_systems(Update, collision.run_if(in_state(GameState::Playing)));
 
-        let collect_coins = collect_coins.after(Player::exec_move);
+        let collect_coins = collect_coins.after(Player::handle_movement);
 
         app.add_systems(Update, collect_coins.run_if(in_state(GameState::Playing)));
         app.add_systems(OnExit(GameState::GameOver), reset_world);
@@ -238,7 +238,7 @@ fn spawn_boundaries(
 
     for (start_x, end_x) in forests {
         for x in start_x..=end_x {
-            blocked.0.insert(IVec2::new(x, row_index));
+            blocked.0.insert(IVec3::new(x, 0, row_index));
 
             if rng.random_range(0..4) == 0 {
                 spawn_box(
@@ -437,7 +437,7 @@ fn spawn_lane(
 
     if row_index > -config::WORLD_SAFE_ROWS {
         if row_index == -1 {
-            spawn_coin(commands, assets, lane_entity, IVec2::new(0, row_index));
+            spawn_coin(commands, assets, lane_entity, IVec3::new(0, 0, row_index));
         }
 
         return;
@@ -454,7 +454,7 @@ fn spawn_lane(
 
         // Board 09: keep the terrain RNG sequence when the forest covers a cell.
         let is_tree = world.rng.random_range(0..2) == 0;
-        let position = IVec2::new(x, row_index);
+        let position = IVec3::new(x, 0, row_index);
 
         if blocked.0.insert(position) {
             let x = x as f32;
@@ -496,7 +496,7 @@ fn spawn_coins(
     let mut rng = ChaCha8Rng::seed_from_u64(seed ^ row_index as u64 ^ 17);
 
     for x in config::WORLD_MIN_X..=config::WORLD_MAX_X {
-        let position = IVec2::new(x, row_index);
+        let position = IVec3::new(x, 0, row_index);
 
         if blocked.0.contains(&position) {
             continue;
@@ -510,7 +510,7 @@ fn spawn_coins(
     }
 }
 
-fn spawn_coin(commands: &mut Commands, assets: &SceneAssets, lane: Entity, position: IVec2) {
+fn spawn_coin(commands: &mut Commands, assets: &SceneAssets, lane: Entity, position: IVec3) {
     let mut transform = Transform::from_xyz(position.x as f32, 0.45, 0.0);
 
     transform.scale = Vec3::new(0.42, 0.65, 0.15);
@@ -871,7 +871,7 @@ fn ride_logs(
         return;
     }
 
-    let row_index = player.position.y;
+    let row_index = player.position.z;
     let mut on_river = false;
 
     for river in &rivers {
@@ -890,7 +890,7 @@ fn ride_logs(
         && let Ok((_, log, _)) = logs.get(log_entity)
     {
         let next_x = transform.translation.x + log.speed * time.delta_secs();
-        let next_cell = IVec2::new(next_x.round() as i32, row_index);
+        let next_cell = IVec3::new(next_x.round() as i32, 0, row_index);
 
         if !blocked.0.contains(&next_cell) {
             transform.translation.x = next_x;
@@ -962,12 +962,12 @@ fn update_world(
 ) {
     for (entity, lane) in &lanes {
         if lane.row_index as f32 > camera.scroll_anchor_z + config::WORLD_BEHIND_ROWS as f32 {
-            blocked.0.retain(|cell| cell.y != lane.row_index);
+            blocked.0.retain(|cell| cell.z != lane.row_index);
             commands.entity(entity).despawn();
         }
     }
 
-    let minimum_required_row_index = player.position.y - config::WORLD_AHEAD_ROWS;
+    let minimum_required_row_index = player.position.z - config::WORLD_AHEAD_ROWS;
 
     while world.next_row_to_spawn >= minimum_required_row_index {
         let row_index = world.next_row_to_spawn;

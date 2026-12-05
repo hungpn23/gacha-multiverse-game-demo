@@ -14,7 +14,7 @@ tags:
 
 `Camera` là thành phần Bevy lưu thiết lập vùng hiển thị và dữ liệu đã tính từ phép chiếu. Dùng `logical_viewport_rect()` để đọc hình chữ nhật hiển thị theo đơn vị điểm ảnh logic. Dùng `world_to_viewport()` cùng `&GlobalTransform` của chính camera để chiếu một điểm 3D của thế giới lên hình chữ nhật đó. Trục Y của kết quả tăng xuống dưới, nên `viewport.max.y` là mép dưới.
 
-Khi game tạo `Camera3d`, Bevy gắn `Camera` lên cùng đối tượng. `Camera3d` cung cấp cấu hình cho góc nhìn 3D, còn `GlobalTransform` cung cấp vị trí và hướng nhìn trong thế giới. `start_hop` dùng dữ liệu chiếu của `Camera` cùng vị trí và hướng đó để kiểm tra điểm đáp của bước lùi. Một kết quả chiếu thành công vẫn có thể nằm ngoài mép dưới. Game tự kiểm tra bằng `screen_position.y >= viewport.max.y`.
+Khi game tạo `Camera3d`, Bevy gắn `Camera` lên cùng đối tượng. `Camera3d` cung cấp cấu hình cho góc nhìn 3D, còn `GlobalTransform` cung cấp vị trí và hướng nhìn trong thế giới. Game dùng [[Knowledge/Bevy/world_to_ndc|world_to_ndc]] để kiểm tra điểm đáp của bước lùi và vị trí người chơi so với biên nhìn. Ví dụ dưới đây minh họa cách kiểm tra tương ứng theo pixel logic bằng `screen_position.y >= viewport.max.y`.
 
 ## Ví dụ — Cùng một điểm đáp, hai vị trí camera
 

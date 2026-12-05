@@ -11,7 +11,7 @@ tags:
 
 ## Định nghĩa
 
-`HashSet<T>` là tập phần tử duy nhất, hỗ trợ thêm, kiểm tra thành viên và xóa. Game lưu ô có cây/đá trong `HashSet<IVec2>`; chỉ có hình khối không tự chặn ô. Thứ tự duyệt của HashSet không nên được coi là thứ tự bản đồ.
+`HashSet<T>` là tập phần tử duy nhất, hỗ trợ thêm, kiểm tra thành viên và xóa. Game lưu ô có cây/đá trong `HashSet<IVec3>`, dùng [[Knowledge/Bevy/IVec3|tọa độ nguyên X/Y/Z]] làm khóa cho mỗi ô. Dựng hình cây hoặc đá và đánh dấu ô bị chặn là hai thao tác riêng. Thứ tự duyệt của HashSet có thể khác thứ tự các ô trên bản đồ.
 
 ## Điều kiện chạy
 
