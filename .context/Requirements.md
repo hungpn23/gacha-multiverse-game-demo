@@ -1,48 +1,29 @@
 # Yêu cầu: Game kiểu Crossy Road bằng Rust + Bevy
 
-> Đây là yêu cầu và thiết kế dự kiến; xem [[Overview|tổng quan]] để biết trạng thái hiện tại.
+Người chơi nhảy qua đường, đường ray và sông để tiến xa nhất có thể. Bản viết lại trước mắt dùng các hàng cố định để kiểm tra di chuyển, chướng ngại và luồng bắt đầu, kết thúc, chơi lại. Các tính năng mở rộng được ghi ở từng mục.
+
+`src/` là mã của bản viết lại và hiện mới có bộ khung. `legacy-src/` là mã tham khảo cho hành vi của bản cũ. Xem [[Board/Board.base|board]] để theo dõi công việc và [[Codebase/Decisions/Tổ chức tính năng và điều phối game|quyết định kiến trúc]] để xem cây thư mục chi tiết.
 
 ## Hình ảnh tham khảo
 
 ![Hình ảnh tham khảo game kiểu Crossy Road](Templates/sample.png)
 
 ## 0. Nguyên tắc chung
-- Dùng Rust và Bevy (bản stable mới nhất). Ghim version trong Cargo.toml.
-  API của Bevy đổi nhiều giữa các bản, nên hãy đọc docs/examples đúng version
-  đó thay vì viết theo trí nhớ. Nếu không chắc API nào, hãy kiểm tra trước.
-- Dùng ECS đúng cách: logic nằm trong system, dữ liệu nằm trong component/resource.
-  Chia thành các Plugin riêng cho từng mảng (camera, world, player, vehicles, ui...).
-- Chưa có art. Mọi vật thể dùng khối hộp đổ màu (Cuboid) làm placeholder.
-  Phải thiết kế sao cho sau này thay bằng model glTF chỉ cần sửa ở một chỗ
-  (resource chứa handle mesh/material, hoặc hàm spawn riêng cho từng loại vật thể).
+
+- Dùng phiên bản Bevy được ghim trong [`Cargo.toml`](../Cargo.toml), hiện là `0.20.1`. Tra tài liệu và ví dụ đúng phiên bản khi cần xác minh API.
+- Chia code theo tính năng. Plugin của tính năng sở hữu việc đăng ký system và khởi tạo dữ liệu của mình. System xử lý hành vi, component và resource giữ dữ liệu.
+- Dùng khối hộp đổ màu làm hình mẫu. Gom việc chọn mesh và material của từng loại vật thể tại nơi dựng hình của tính năng để sau này thay model glTF tại một chỗ.
 
 ## 1. Camera (quan trọng nhất)
-- Dùng Camera3d với Projection::Orthographic. Không dùng perspective.
-- ScalingMode::FixedHorizontal, chiều rộng mặc định hiện tại 16 đơn vị thế giới,
-  để độ rộng thế giới nhìn thấy không đổi khi cửa sổ đổi tỉ lệ.
-- Các thông số nằm trong một Resource tên CameraRig, mặc định:
-    pitch    = 48° (ước lượng từ ảnh tham khảo; độ cao nhìn xuống so với mặt phẳng ngang)
-    yaw      = 20° (ước lượng từ ảnh tham khảo; làm các làn đường dốc nhẹ về bên phải màn hình)
-    distance = 40.0 (với ortho chỉ cần đủ xa để không bị clip)
-    zoom_width = 16.0 đơn vị thế giới
-    follow_lerp_speed = 5.0
-- Quy ước toạ độ: Y hướng lên, người chơi tiến về phía -Z, ô lưới 1.0 đơn vị.
-- Vị trí camera mỗi frame:
-    offset = Quat::from_rotation_y(yaw) * Quat::from_rotation_x(-pitch) * Vec3::Z * distance
-    camera.translation = lerp(camera.translation, target + offset, follow_lerp_speed * dt)
-    giữ hướng camera cố định theo pitch và yaw trong lúc di chuyển, như video tham khảo.
-  Nếu thấy làn đường dốc sai bên (dốc trái thay vì phải), đổi dấu yaw.
-- Điểm target của camera không đặt đúng chỗ nhân vật. Dịch về phía trước khoảng 3,5 ô
-  để nhân vật nằm ở khoảng 1/3 dưới màn hình, nhìn thấy nhiều hàng phía trước hơn phía sau.
-- Camera chỉ đi theo trục Z (tiến lên) và X nhẹ nhàng. Không bao giờ lùi lại
-  khi người chơi đi lùi. Chỉ cập nhật target theo hàng xa nhất đã đạt tới.
-- Auto-scroll: camera tự trôi về phía trước với tốc độ chậm tăng dần.
-  Nếu nhân vật bị đẩy ra khỏi mép dưới màn hình thì thua (có thể thêm "đại bàng"
-  bay xuống bắt người chơi nếu đứng yên quá lâu, bản đầu có thể bỏ qua).
-- Debug: phím 1/2 chỉnh pitch, 3/4 chỉnh yaw, 5/6 chỉnh zoom_width,
-  phím 0 in giá trị hiện tại ra log để tôi copy lại. Không bắt buộc dùng egui.
+
+- Dùng `Camera3d` với `Projection::Orthographic` và `ScalingMode::FixedHorizontal`. Giữ bề rộng nhìn thấy là 16 đơn vị thế giới khi đổi tỉ lệ cửa sổ.
+- Các giá trị mặc định nằm trong `camera/config.rs`. Dùng `pitch = 48°`, `yaw = 20°`, `distance = 40.0`, `zoom_width = 16.0` và `follow_lerp_speed = 5.0`. `CameraPlugin` khởi tạo `CameraRig` trong `camera/mod.rs`. Resource này giữ thông số đang dùng và mốc hàng xa nhất khi camera bám theo nhân vật.
+- Y hướng lên, người chơi tiến về `-Z` và mỗi ô lưới rộng `1.0` đơn vị. Giữ góc camera cố định theo pitch và yaw. Nếu các hàng nghiêng sai hướng so với ảnh tham khảo, kiểm tra dấu của yaw.
+- Dịch đích bám về phía trước khoảng `3.5` ô để nhân vật nằm gần một phần ba dưới màn hình. Tính độ lệch camera bằng `Quat::from_rotation_y(yaw) * Quat::from_rotation_x(-pitch) * Vec3::Z * distance`, rồi nội suy vị trí camera về đích bám cộng độ lệch theo `follow_lerp_speed * dt`. Camera tiến theo hàng xa nhất đã đáp và giữ mốc đó khi người chơi lùi. Khi nhân vật được gỗ chở, camera đọc X đã được cập nhật để tính đích bám ngang.
+- Ở đợt sau, bổ sung camera tự cuộn về phía trước với tốc độ tăng dần và kết thúc lượt khi người chơi tụt qua mép dưới. Nếu cần chỉnh góc trong lúc chạy, dùng `DebugPlugin` cho các phím `1/2` chỉnh pitch, `3/4` chỉnh yaw, `5/6` chỉnh độ rộng và `0` in giá trị.
 
 ## 2. Ánh sáng và render
+
 - 1 DirectionalLight từ trên cao lệch về một bên, bật shadows.
   Cấu hình shadow cho ortho cho vừa phạm vi nhìn thấy, tránh bóng bị vỡ hoặc cắt.
 - AmbientLight sáng vừa phải để mặt khuất không bị đen hẳn.
@@ -54,10 +35,15 @@
 - MSAA bật (hoặc anti-aliasing tương đương) để cạnh khối không bị răng cưa.
 
 ## 3. Thế giới dạng lưới và sinh hàng (strip) ngẫu nhiên
+
+- Đợt hiện tại dùng các hàng cố định để kiểm tra từng hành vi. `WorldPlugin` dựng hàng, đèn, xe, tàu và gỗ. Kích thước ô và thông số dựng cảnh thuộc `world/config.rs`. Player dùng cùng kích thước ô do world cung cấp.
+
+Khi bổ sung sinh hàng liên tục, áp dụng các yêu cầu sau.
+
 - Mỗi hàng là một entity cha có component Lane { row_index, kind }.
   Các vật thể trong hàng là con của entity đó, để despawn gọn.
 - LaneKind: Grass, Road, Rail, River.
-- Nền chính mỗi hàng hiện rộng từ X = -12 đến 12; khu vực chơi từ X = -5 đến 5.
+- Đặt nền chính mỗi hàng từ X = -12 đến 12, với khu vực chơi từ X = -5 đến 5.
   Cây hoặc đá phủ các ô từ -14 đến -6 và từ 6 đến 14 trên mọi loại hàng,
   gồm cả hai cột cỏ bổ sung mỗi bên, để tạo biên chặn có thể nhìn thấy.
 - Resource WorldGenerator giữ seed (dùng một RNG có seed, để tái hiện được) và chỉ số
@@ -73,60 +59,39 @@
 - Mỗi làn đường/ray/sông có hướng và tốc độ riêng, chọn ngẫu nhiên khi sinh.
 
 ## 4. Người chơi
-- Component Player, vị trí logic là toạ độ ô (i32, i32), tách riêng khỏi Transform.
-- Input: phím mũi tên hoặc WASD, và vuốt/chạm nếu dễ thêm. Hỗ trợ buffer 1 lệnh,
-  nên bấm liên tiếp nhanh vẫn mượt.
-- Mỗi lần nhảy là một animation ngắn (khoảng 0.12s): nội suy vị trí theo easing,
-  thêm độ cao dạng parabol theo Y, nén/giãn nhẹ khi đáp xuống.
-  Trong lúc nhảy không nhận lệnh mới (trừ buffer).
-- Không cho nhảy vào ô bị chặn (cây, đá). Cho phép đi lùi nhưng không vượt quá
-  giới hạn camera phía sau.
-- Điểm số = số hàng xa nhất đã tiến tới. Có thêm coin nhặt được rải trên cỏ.
-- Mô hình nhân vật tạm: vài khối hộp ghép lại (thân trắng, mỏ cam, mắt đen).
+
+- `PlayerPlugin` tạo một nhân vật ở cột `0`, hàng `0`. `GridPosition` lưu ô logic. `Transform` cập nhật trong cú nhảy, còn `GridPosition` đổi khi nhân vật đáp.
+- Mỗi lần bấm WASD theo một hướng thì nhân vật nhảy một ô. Nội suy cú nhảy khoảng `0.12` giây theo easing và dùng đường parabol theo Y. Giữ thời lượng và độ cao trong `player/config.rs`. Trong lúc nhảy, lưu tối đa một hướng chờ và dùng khi đáp.
+- Khi mở rộng điều khiển và địa hình, hỗ trợ phím mũi tên, chặn ô có cây hoặc đá, giới hạn đi lùi theo camera và thêm hiệu ứng nén nhẹ khi đáp. Có thể bổ sung vuốt hoặc chạm sau khi cơ chế bàn phím hoạt động ổn định.
+- Điểm số dự kiến là số hàng xa nhất đã tiến tới. Coin được rải trên cỏ. Mô hình nhân vật tạm dùng vài khối hộp ghép lại với thân trắng, mỏ cam và mắt đen.
 
 ## 5. Chướng ngại và va chạm
-- Đường: xe là khối hộp có kích thước khác nhau (xe nhỏ, xe tải dài hơn),
-  chạy thẳng theo hướng làn, ra khỏi vùng nhìn thấy thì quay vòng hoặc despawn rồi
-  sinh lại ở đầu bên kia. Giữ khoảng cách tối thiểu giữa các xe cùng làn.
-- Ray: tàu chạy với tốc độ từ 40 đến dưới 44 đơn vị/giây. Sau khi tàu chạy qua,
-  bắt đầu chờ 3 giây; tiếp đó đèn cảnh báo nhấp nháy 1 giây trước lượt tàu
-  tiếp theo. Chu kỳ không phụ thuộc khoảng cách tới người chơi.
-- Sông: không có đất. Người chơi phải nhảy lên các khúc gỗ đang trôi.
-  Đứng trên gỗ thì di chuyển cùng gỗ (cộng vận tốc của gỗ vào vị trí).
-  Rơi xuống nước hoặc bị gỗ đưa ra ngoài mép màn hình thì thua.
-- Va chạm: không dùng physics engine. Dùng kiểm tra AABB 1 chiều theo trục X
-  trong cùng hàng (so khoảng [x - w/2, x + w/2] của xe với người chơi). Đơn giản và chính xác.
-- Khi thua: xe cán thì nhân vật bị dẹt, rơi nước thì có hiệu ứng nhỏ,
-  rồi chuyển sang trạng thái GameOver.
+
+- **Đường.** Dựng một xe chạy ngang trên hàng cố định rồi quay vòng ở mép làn. Khi có nhiều xe, dùng khối hộp với kích thước khác nhau và giữ khoảng cách tối thiểu giữa các xe cùng làn.
+- **Sông.** Xe và gỗ dùng `WrapMovement` để mô tả tốc độ theo X và mép quay vòng. `WorldPlugin` đăng ký một system dùng chung trong `world/movement.rs`. Khi gỗ đỡ nhân vật, phần sông gắn `RidingLog` để lưu ID khúc gỗ và cập nhật X của nhân vật. Gỡ liên kết khi nhảy được chấp nhận, mất chỗ đứng hoặc bắt đầu lượt mới.
+- **Ray.** Tàu chạy từ 40 đến dưới 44 đơn vị/giây. Sau mỗi lượt tàu chạy qua, chờ 3 giây rồi nháy đèn 1 giây trước chuyến tiếp theo. Chu kỳ hoạt động độc lập với khoảng cách tới người chơi. Trong pha chạy, tàu cung cấp dữ liệu `Vehicle` để dùng chung bước va chạm với xe.
+- **Điều kiện thua.** Xe và tàu chỉ va chạm khi cùng hàng với nhân vật và các khoảng theo X giao nhau. Khi gỗ đang chở nhân vật và nhân vật vượt mép ngang màn hình, camera báo kết thúc lượt. Cả hai nguồn gửi `RunRequest::End` cho `GamePlugin`.
+- Khi mở rộng thử thách qua sông, thêm điều kiện kết thúc lượt khi đáp xuống nước. Bổ sung hiệu ứng nhân vật bị dẹt khi xe cán và hiệu ứng rơi nước ở các thẻ tương ứng.
 
 ## 6. Trạng thái game và UI
-- States của Bevy: Menu → Playing → GameOver (có thể thêm Paused).
-- UI bằng bevy_ui: điểm hiện tại ở góc trái trên, coin ở góc phải trên,
-  màn GameOver có điểm số, điểm cao nhất (lưu file đơn giản) và nút chơi lại.
-- Chơi lại phải dọn sạch entity cũ (dùng DespawnOnExit/StateScoped hoặc tương đương
-  theo đúng version Bevy đang dùng) và reset resource.
+
+- `GamePlugin` khởi tạo `GameState` ở `Menu`. `RunRequest::Start` được chấp nhận ở `Menu` hoặc `GameOver` để vào `Playing`. `RunRequest::End` được chấp nhận ở `Playing` để sang `GameOver`. `GamePlugin` là nơi duy nhất ghi `NextState<GameState>`. Hệ thống di chuyển chỉ cập nhật trong `Playing`.
+- Trong đợt này, `PlayerPlugin` và `CameraPlugin` tự reset vị trí, mốc theo dõi và dữ liệu còn sót của lượt trước khi vào `Playing`. Cảnh cố định được dùng lại. Khi có đối tượng có vòng đời theo lượt, plugin sở hữu chúng tự dọn và khởi tạo lại lúc chuyển trạng thái.
+- `DebugPlugin` dùng `F2` để in ô lưới và vị trí hiển thị, dùng `Enter` và `K` để gửi yêu cầu bắt đầu hoặc kết thúc trong lúc phát triển. `UiPlugin` dựng nút **Bắt đầu** và **Chơi lại**, gửi cùng `RunRequest::Start` và dọn nút khi rời màn. Sau khi nối nút, kiểm tra vòng chơi với `DebugPlugin` tạm tắt.
+- Giao diện đầy đủ dự kiến hiển thị điểm hiện tại ở góc trên trái và coin ở góc trên phải. Màn `GameOver` hiển thị điểm lượt chơi và kỷ lục lưu cục bộ.
 
 ## 7. Cấu trúc dự án đề xuất
-  src/
-    main.rs            // App::new, thêm plugin, states
-    camera.rs          // CameraRig, follow, auto-scroll, debug keys
-    world.rs           // Lane, LaneKind, WorldGenerator, spawn/despawn hàng
-    player.rs          // input, hop animation, điểm số
-    obstacles.rs       // xe, tàu, gỗ, va chạm
-    visuals.rs         // resource chứa mesh/material placeholder, bảng màu
-    ui.rs              // HUD, menu, game over
-    config.rs          // hằng số cân bằng game (tốc độ, mật độ, kích thước ô...)
+
+- `main.rs` lắp các plugin của `camera/`, `player/`, `world/`, `game/`, `ui/` và `debug.rs` khi cần. Mỗi plugin đăng ký system của tính năng mình. Đặt `pub(super)` trên từng system trong module con để plugin cha đăng ký được.
+- Đặt `config.rs` trong feature sở hữu thông số. Đặt resource cạnh nơi khởi tạo và quản lý nó, chẳng hạn `CameraRig` cạnh `CameraPlugin`. Bundle dựng nhân vật thuộc player. Chỉ mở kiểu hoặc quyền đọc mà feature khác cần dùng.
+- Khi cần biết dữ liệu hiện tại, đọc qua component hoặc resource do bên sở hữu cung cấp. Khi cần báo một việc hoặc gửi yêu cầu, dùng `Message`. Khi cần bảo đảm thứ tự trong một schedule, mỗi plugin tự gắn system của mình vào `SystemSet` và `GamePlugin` khai báo quan hệ giữa các nhóm trong `game/schedule.rs`.
+- Khi đã có cơ chế chở trên gỗ, xếp `Movement` → `Carry` → `Camera`. Kiểm tra va chạm sau cập nhật vị trí. Khi camera kiểm tra mép trong `PostUpdate`, xếp system nhận `RunRequest` sau bước kiểm tra để xử lý yêu cầu từ cả va chạm và camera.
+
+Xem [[Codebase/Decisions/Tổ chức tính năng và điều phối game#Cây thư mục|cây thư mục đích]] và [[Codebase/Decisions/Tổ chức tính năng và điều phối game#Phối hợp giữa các plugin|cách phối hợp giữa các plugin]].
 
 ## 8. Cách làm việc
-- Làm theo từng mốc và đảm bảo cargo run chạy được sau mỗi mốc:
-    1. Cửa sổ, camera ortho đúng góc, vài hàng tĩnh, ánh sáng + bóng. Gửi ảnh chụp
-       màn hình để tôi chỉnh pitch/yaw trước khi làm tiếp.
-    2. Người chơi nhảy theo ô, camera follow + auto-scroll.
-    3. Sinh hàng vô hạn và despawn phía sau.
-    4. Xe, va chạm, game over, điểm số.
-    5. Ray và sông + gỗ.
-    6. UI, menu, lưu điểm cao, coin, tinh chỉnh độ khó.
-- Mọi con số cân bằng đặt trong config.rs, không hard-code rải rác.
-- Code có chú thích ngắn ở những chỗ dễ nhầm (hệ toạ độ, dấu của yaw, thứ tự system).
-- Nếu có lựa chọn thiết kế nào chưa rõ, chọn phương án đơn giản nhất
-  và ghi chú lại trong comment thay vì hỏi lại.
+
+- Dùng [[Board/Board.base|board]] để theo dõi thứ tự và phạm vi của từng thẻ. Các thẻ 22–39 là kế hoạch của đợt viết lại hiện tại. Các thẻ 01–21 ghi lại công việc trên bản cũ.
+- Thứ tự triển khai hiện tại là cảnh tĩnh và camera (22–23), nhân vật và camera bám theo (24–28), luồng lượt chơi qua debug (29–31), xe và va chạm (32–33), gỗ, tàu và kiểm tra mép ngang (34–38), rồi nút Bắt đầu và Chơi lại (39).
+- Mỗi lần làm một thẻ nhỏ. Chạy `cargo run` từ thư mục gốc và đối chiếu kết quả ghi trên thẻ. Kết quả có thể quan sát trong cửa sổ game hoặc từ log ở terminal qua `DebugPlugin`. Báo kết quả để review trước khi sang thẻ tiếp theo.
+- Giữ chú thích ngắn ở những chỗ dễ nhầm như hệ tọa độ, dấu của yaw và quan hệ thứ tự giữa các system.

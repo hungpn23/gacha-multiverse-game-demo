@@ -1,5 +1,5 @@
 ---
-status: To Do
+status: Done
 milestone: 6
 ---
 # 21 - Hiển thị kỷ lục trên menu
