@@ -5,19 +5,13 @@ Khi bắt đầu một task:
 1. Đọc mục tiêu và điều kiện hoàn thành của task.
 2. Kiểm tra codebase để tìm hành vi hoặc cách làm tương tự; ưu tiên sửa hoặc tái sử dụng phần phù hợp đã có.
 3. Nếu codebase chưa có, tìm ví dụ tương tự trong `bevy/examples` để tham khảo cách làm hoặc ý tưởng; đối chiếu phiên bản ví dụ với phiên bản thực tế của dự án.
-4. Mỗi task trên board phải kết thúc ở trạng thái chạy được dự án bằng `cargo run`.
+4. Chỉ thực hiện một subtask trong mỗi scope. Kiểm tra kết quả, báo ông khi subtask hoàn thành hoặc nêu rõ phần chưa xác minh, rồi dừng để ông review và chỉ dẫn trước khi bắt đầu subtask tiếp theo.
 
-## Khi agent viết code
+Mỗi task trên board phải kết thúc ở trạng thái chạy được dự án bằng `cargo run` và có kết quả nhìn thấy, kiểm tra được trong game. Nếu chưa kiểm tra trực tiếp được kết quả hiển thị, báo rõ giới hạn và chưa coi task là hoàn thành.
 
-- Agent triển khai phần được giao để ông đọc code, đặt câu hỏi và tự chỉnh sửa.
-- Với mỗi scope có thay đổi code, đặt comment đánh số ngay trước các khối logic agent thêm hoặc sửa, bắt đầu bằng `1.`. Nối thứ tự qua các file khi cần để ông biết mở đoạn nào trước và lần theo luồng.
-- Dùng cú pháp comment của ngôn ngữ, ví dụ `// 1. Lưu điểm đầu và điểm đáp.`. Mỗi số đánh dấu một bước có ý nghĩa. Giải thích lý do của bước khi nó giúp ông hiểu cách triển khai.
-- Trước khi commit, rà diff và xóa toàn bộ comment dùng để đánh số, chỉ đường đọc hoặc mô tả các bước triển khai. Giữ comment giải thích ràng buộc hoặc lý do cần thiết khi bảo trì code.
+Giữ các comment giải thích logic hữu ích.
 
-## Quy ước code Bevy
-
-- Định nghĩa các `const` của mỗi tính năng trong `config.rs` cùng cấp với `systems.rs` và `components.rs` của tính năng đó.
-- Xếp tham số trong chữ ký system theo nhóm `Commands` → `Res`/`ResMut` → `Query`/`Single`. Đặt đầu vào có vị trí do Bevy quy định, chẳng hạn `In<T>` hoặc `On<E>`, ở đầu chữ ký.
+Khi mắc lỗi quá lâu, tìm ví dụ phù hợp với phiên bản đang dùng, trao đổi kèm lỗi đầy đủ, hoặc chọn giải pháp đơn giản để tiếp tục. Mỗi phần việc nên có kết quả có thể kiểm tra. Không tự commit hoặc tạo tag; làm theo chỉ dẫn hiện hành của ông.
 
 # Báo cáo sau khi thay đổi code
 

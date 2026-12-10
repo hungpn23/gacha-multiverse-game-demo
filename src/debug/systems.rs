@@ -3,8 +3,8 @@ use bevy::prelude::*;
 use crate::player;
 
 pub(super) fn print_player_position(
-    keyboard_inputs: Res<ButtonInput<KeyCode>>,
     player_transform: Single<&Transform, With<player::Player>>,
+    keyboard_inputs: Res<ButtonInput<KeyCode>>,
 ) {
     let player_translation = player_transform.translation;
 

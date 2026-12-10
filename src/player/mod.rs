@@ -1,5 +1,4 @@
 mod components;
-mod config;
 mod systems;
 
 use bevy::prelude::*;
