@@ -1,0 +1,12 @@
+mod config;
+mod systems;
+
+use bevy::prelude::*;
+
+pub struct WorldPlugin;
+
+impl Plugin for WorldPlugin {
+    fn build(&self, app: &mut App) {
+        app.add_systems(Startup, (systems::spawn_floor, systems::spawn_light));
+    }
+}
