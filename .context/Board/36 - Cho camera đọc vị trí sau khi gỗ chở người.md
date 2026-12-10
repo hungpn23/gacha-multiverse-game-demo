@@ -10,7 +10,7 @@ Kiểm tra camera đọc đúng X của nhân vật ngay ở lượt cập nhậ
 
 ## Phạm vi
 
-`CameraPlugin` lấy X từ `Transform` của nhân vật và giữ cách tính mốc hàng từ `GridPosition`. `GamePlugin` khai báo `Movement` → `Carry` → `Camera` trong cùng `Update`. `WorldPlugin` ghi X của nhân vật ở `Carry`. Camera đọc vị trí qua dữ liệu nhân vật và chỉ ghi đích bám của mình.
+`CameraPlugin` lấy X từ `Transform.translation` sau khi `WorldPlugin` cập nhật vị trí nhân vật ở `Carry`. Mốc hàng vẫn được tính từ Z lúc nhân vật đã đáp theo [[Board/28 - Cho camera bám hàng xa nhất|thẻ 28]]. `GamePlugin` khai báo `Movement` → `Carry` → `Camera` trong cùng `Update`. Camera chỉ ghi đích bám của mình.
 
 ## Kết quả cần thấy
 
@@ -18,4 +18,4 @@ Chạy `cargo run` từ thư mục gốc. Khi đứng trên gỗ đang trôi, đ
 
 ## Thứ tự và yêu cầu liên quan
 
-Hoàn thành [[Board/35 - Gắn và gỡ RidingLog khi đứng trên gỗ|thẻ 35]] trước. Xem [[Knowledge/Bevy/SystemSet|ví dụ Carry chạy trước Camera]].
+Hoàn thành [[Board/35 - Gắn và gỡ RidingLog khi đứng trên gỗ|thẻ 35]] trước.

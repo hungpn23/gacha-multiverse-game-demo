@@ -8,15 +8,42 @@ Chạy game từ thư mục gốc bằng `cargo run`.
 
 ## Tài liệu dự án
 
-- [Tổng quan](.context/Overview.md)
-- [Yêu cầu chi tiết và hình ảnh tham khảo](.context/Requirements.md)
-- [Hướng dẫn review code theo từng task](.context/Codebase/Review%20theo%20task/01%20-%20Kh%E1%BB%9Fi%20t%E1%BA%A1o%20c%E1%BB%ADa%20s%E1%BB%95%20v%C3%A0%20c%E1%BA%A3nh%20th%E1%BB%AD.md)
+- [Yêu cầu chi tiết](.context/Requirements.md)
+- [Board công việc](.context/Board/Board.base)
 
-## Kiến thức đã học
+## Cây thư mục đích
 
-Các ghi chú nằm trong [vault `.context/`](.context/):
+`src/` là bản viết lại. Các file dưới đây được bổ sung theo mốc cần dùng. `legacy-src/` giữ mã bản cũ để đối chiếu hành vi.
 
-- [Bản đồ kiến thức](.context/Maps/Project%20map.md)
-- [Bản đồ học Rust](.context/Maps/Rust%20learning%20map.md)
-- [Kiến thức nền Bevy](.context/Maps/Bevy%20foundations.md)
-- [Hướng dẫn sử dụng vault](.context/Maps/Vault%20guide.md)
+```text
+src/
+├── main.rs                  # Đăng ký các plugin của ứng dụng
+├── game/
+│   ├── mod.rs               # GamePlugin
+│   ├── state.rs             # GameState
+│   ├── schedule.rs          # PlaySet và các ràng buộc thứ tự
+│   └── flow.rs              # RunRequest và system chuyển trạng thái
+├── camera/
+│   ├── mod.rs               # CameraPlugin và CameraRig
+│   ├── systems.rs           # Tạo camera và bám theo nhân vật
+│   └── config.rs            # Góc nhìn, tầm nhìn, tốc độ bám và tự cuộn
+├── player/
+│   ├── mod.rs               # PlayerPlugin
+│   ├── components.rs        # Player, ActiveHop, PendingHopDirection, RidingLog
+│   ├── systems.rs           # Tạo nhân vật, xử lý nhảy và reset
+│   └── config.rs            # Thời gian, độ cao và hiệu ứng khi đáp
+├── world/
+│   ├── mod.rs               # WorldPlugin
+│   ├── generation.rs        # Sinh và dọn các hàng
+│   ├── traffic.rs           # Xe, tàu, đèn và va chạm
+│   ├── river.rs             # Gỗ trôi, nhân vật đứng trên gỗ và rơi nước
+│   ├── movement.rs          # Chuyển động quay vòng dùng chung cho xe và gỗ
+│   └── config.rs            # Seed, kích thước hàng, mật độ và thông số chướng ngại
+├── ui/
+│   ├── mod.rs               # UiPlugin
+│   ├── screens.rs           # Menu và màn kết thúc
+│   └── hud.rs               # Hiển thị điểm và coin
+└── debug/
+    ├── mod.rs               # DebugPlugin
+    └── systems.rs           # In vị trí để quan sát chuyển động
+```

@@ -6,16 +6,18 @@ milestone: 2
 
 ## Mục đích
 
-Quan sát một cú nhảy trọn vẹn và kiểm tra ô được ghi nhận khi đáp.
+Quan sát một cú nhảy trọn vẹn và kiểm tra tâm khối đáp đúng ô liền kề.
 
 ## Phạm vi
 
-`PlayerPlugin` xử lý một hướng từ WASD khi nhân vật đang đứng. Giữ `active_hop` trong phần dữ liệu nội bộ của player. Cập nhật `Transform` trong cú nhảy, rồi ghi ô đích vào `GridPosition` khi đáp. Đặt thời lượng và độ cao trong `player/config.rs`.
+- Trong `player/components.rs`, dùng `Player` làm dấu nhận diện nhân vật. Khai báo `ActiveHop` là component riêng, giữ điểm đầu, điểm đáp và số giây đã trôi qua của cùng một cú nhảy. Lúc xuất phát, nhân vật đứng trên sàn và chưa có `ActiveHop`.
+- Trong `player/systems.rs`, khi vừa nhấn W và nhân vật chưa có `ActiveHop`, lấy điểm đầu từ `Transform.translation`. Tính điểm đáp lệch đúng một cạnh ô theo `−Z`, với kích thước do `world/mod.rs` cung cấp và `Y = 0.5`. Dùng `Commands` gắn `ActiveHop` lên chính entity nhân vật.
+- Khi có `ActiveHop`, mỗi lượt cập nhật cộng thời gian rồi dùng điểm đầu và điểm đáp để nội suy XZ và nâng hạ Y theo đường parabol. Đặt thời lượng và độ cao trong `player/config.rs`. Khi đáp, đặt `Transform.translation` đúng điểm đáp rồi gỡ `ActiveHop`. Khi W đã đạt, dùng chung cách nhảy cho A theo `−X`, S theo `+Z` và D theo `+X`.
 
 ## Kết quả cần thấy
 
-Chạy `cargo run` từ thư mục gốc. Từ ô xuất phát, bấm `W` một lần và quan sát nhân vật nhấc lên rồi đáp xuống hàng kế tiếp. Dùng `F2` để kiểm tra `Transform` đã đổi giữa cú nhảy, trong khi ô logic vẫn là `(0, 0)`. Sau khi đáp, `F2` báo `(0, −1)`. Có thể tăng tạm thời lượng nhảy trong `player/config.rs` để dễ quan sát trước khi đáp.
+Chạy `cargo run` từ thư mục gốc. Bấm `P` trước cú nhảy để thấy `(0, 0.5, 0)`. Bấm `W` một lần rồi dùng `P` giữa cú để thấy Y lớn hơn `0.5` và Z nằm giữa `0` và `−1`. Sau khi đáp, `P` báo `(0, 0.5, −1)` với ô cạnh `1 m`. Có thể tăng tạm thời lượng nhảy để dễ lấy log giữa cú. Giữ W để kiểm tra chỉ có một cú nhảy, rồi nhả và bấm lại sau khi đáp để kiểm tra có thể bắt đầu cú mới. Sau khi W đạt, kiểm tra A, S và D cũng dịch đúng một cạnh ô theo từng hướng.
 
 ## Thứ tự và yêu cầu liên quan
 
-Hoàn thành [[Board/25 - In vị trí nhân vật bằng DebugPlugin|thẻ 25]] trước.
+Hoàn thành [[Board/25 - In vị trí nhân vật bằng DebugPlugin|thẻ 25]] trước. Xem [[Requirements#4. Người chơi|yêu cầu về di chuyển của nhân vật]].

@@ -20,4 +20,4 @@ Chạy `cargo run` từ thư mục gốc. Thấy log `Menu` và nhân vật đ�
 
 ## Thứ tự và yêu cầu liên quan
 
-Hoàn thành [[Board/25 - In vị trí nhân vật bằng DebugPlugin|thẻ 25]] và [[Board/28 - Cho camera bám hàng xa nhất|thẻ 28]] trước. [[Knowledge/Bevy/Game state|Game state]] [[Knowledge/Bevy/Message|Message]]
+Hoàn thành [[Board/25 - In vị trí nhân vật bằng DebugPlugin|thẻ 25]] và [[Board/28 - Cho camera bám hàng xa nhất|thẻ 28]] trước.

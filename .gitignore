@@ -1,6 +1,5 @@
 /target
 bevy
-!/.context/Knowledge/Bevy/
 .DS_Store
 /.context/.obsidian/workspace.json
 /tmp/

@@ -18,4 +18,4 @@ Chạy `cargo run` từ thư mục gốc. Bấm `Enter`. Quan sát xe và gỗ c
 
 ## Thứ tự và yêu cầu liên quan
 
-Hoàn thành [[Board/33 - Báo kết thúc lượt khi đụng xe|thẻ 33]] trước. Xem [[Codebase/Decisions/Tổ chức tính năng và điều phối game#Dữ liệu của nhân vật và chuyển động dùng chung|quyết định về chuyển động dùng chung]].
+Hoàn thành [[Board/33 - Báo kết thúc lượt khi đụng xe|thẻ 33]] trước. Xem [[Requirements#5. Chướng ngại và va chạm|yêu cầu về chuyển động của xe và gỗ]].

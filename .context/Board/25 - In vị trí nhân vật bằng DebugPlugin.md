@@ -6,16 +6,16 @@ milestone: 2
 
 ## Mục đích
 
-Đọc được ô logic và vị trí hiển thị trong terminal khi cần đối chiếu.
+Đọc được tọa độ tâm khối trong terminal khi cần đối chiếu.
 
 ## Phạm vi
 
-Lắp `DebugPlugin` ở `main.rs` cho phiên phát triển. Đặt system debug trong module `systems` con của `debug.rs` để `pub(super)` giới hạn quyền truy cập trong `debug`. Khi bấm `F2`, system dùng `Player` để tìm nhân vật trong `Query`, chỉ đọc `GridPosition` và `Transform`, rồi ghi một dòng có nhãn riêng cho hai giá trị.
+Định nghĩa `DebugPlugin` trong `src/debug/mod.rs` và lắp plugin ở `main.rs` cho phiên phát triển. Đặt system đọc vị trí trong `src/debug/systems.rs` với `pub(super)` để giới hạn quyền truy cập trong `debug`. Mỗi lần vừa nhấn `P`, system dùng `Player` để chọn đúng một nhân vật và in X, Y, Z từ `Transform.translation`.
 
 ## Kết quả cần thấy
 
-Chạy `cargo run` từ thư mục gốc. Bấm `F2` trong cửa sổ game. Terminal in một dòng cho mỗi lần bấm, trong đó ô logic có cột 0 và hàng 0. Chạy lại với `DebugPlugin` tạm bỏ khỏi phần lắp app. Nhân vật vẫn xuất hiện đúng chỗ và `F2` không phát sinh log vị trí.
+Chạy `cargo run` từ thư mục gốc. Bấm `P` trong cửa sổ game và thấy đúng một dòng in tâm khối `(0, 0.5, 0)`. Giữ phím để kiểm tra log không lặp. Chạy lại với `DebugPlugin` tạm bỏ khỏi phần lắp app. Nhân vật vẫn xuất hiện đúng chỗ và phím `P` không phát sinh log vị trí.
 
 ## Thứ tự và yêu cầu liên quan
 
-Hoàn thành [[Board/24 - Đặt nhân vật vào ô xuất phát|thẻ 24]] trước. Xem [[Knowledge/Bevy/DebugPlugin|DebugPlugin]] và [[Knowledge/Bevy/Query|Query]].
+Hoàn thành [[Board/24 - Đặt nhân vật ở tâm ô xuất phát|thẻ 24]] trước.

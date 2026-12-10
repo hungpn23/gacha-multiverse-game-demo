@@ -14,7 +14,7 @@ Kiểm tra đường kết thúc lượt trước khi nối va chạm.
 
 ## Kết quả cần thấy
 
-Chạy `cargo run` từ thư mục gốc. Bấm `K` ở `Menu` và kiểm tra game vẫn ở `Menu`. Bấm `Enter` rồi nhảy một ô. Bấm `K` và thấy log `GameOver` xuất hiện một lần. Bấm `W` rồi `F2` để xác nhận ô của nhân vật vẫn giữ giá trị lúc kết thúc lượt.
+Chạy `cargo run` từ thư mục gốc. Bấm `K` ở `Menu` và kiểm tra game vẫn ở `Menu`. Bấm `Enter` rồi nhảy một ô. Khi nhân vật đáp, bấm `K` và thấy log `GameOver` xuất hiện một lần. Bấm `P` để lấy tọa độ tâm, thử bấm `W` rồi bấm `P` lần nữa và đối chiếu hai tọa độ.
 
 ## Thứ tự và yêu cầu liên quan
 

@@ -10,7 +10,7 @@ Kiểm tra UI có thể điều khiển một lượt chơi thông qua cùng ki�
 
 ## Phạm vi
 
-`UiPlugin` tạo nút Bắt đầu ở `Menu` và nút Chơi lại ở `GameOver`, rồi dọn nút khi rời trạng thái tương ứng. Khi bấm nút, UI gửi `RunRequest::Start`. `GamePlugin` nhận và quyết định chuyển trạng thái. Player và camera chạy các bước reset đã đăng ký ở `OnEnter(Playing)`.
+`UiPlugin` tạo nút Bắt đầu ở `Menu` và dựng màn kết thúc có nút Chơi lại ở `OnEnter(GameOver)`, rồi dọn nút khi rời trạng thái tương ứng. Khi bấm nút, UI gửi `RunRequest::Start` qua `Message`. UI có thể nhận thao tác bấm dưới dạng `Event` qua observer. `GamePlugin` nhận yêu cầu và quyết định chuyển trạng thái. Player và camera chạy các bước reset đã đăng ký ở `OnEnter(Playing)`.
 
 ## Kết quả cần thấy
 
@@ -18,4 +18,4 @@ Chạy `cargo run` từ thư mục gốc với `DebugPlugin` tạm bỏ khỏi p
 
 ## Thứ tự và yêu cầu liên quan
 
-Hoàn thành [[Board/31 - Reset nhân vật và camera khi chơi lại|thẻ 31]] và [[Board/33 - Báo kết thúc lượt khi đụng xe|thẻ 33]] trước. Xem [[Knowledge/Bevy/Message|gửi yêu cầu giữa các system]] và [[Knowledge/Bevy/Game state|xử lý khi vào hoặc rời trạng thái]].
+Hoàn thành [[Board/31 - Reset nhân vật và camera khi chơi lại|thẻ 31]] và [[Board/33 - Báo kết thúc lượt khi đụng xe|thẻ 33]] trước.

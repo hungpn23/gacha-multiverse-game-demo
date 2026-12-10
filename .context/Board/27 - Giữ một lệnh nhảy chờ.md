@@ -10,11 +10,11 @@ Thực hiện được một cú nhảy kế tiếp khi người chơi bấm ph�
 
 ## Phạm vi
 
-Giữ `pending_hop_direction` cạnh `active_hop` trong dữ liệu nội bộ của `PlayerPlugin`. Lưu hướng đầu tiên nhận được trong lúc đang nhảy. Khi đáp, lấy lệnh đó để bắt đầu cú kế tiếp.
+Khi nhân vật có `ActiveHop`, gắn component `PendingHopDirection` lên cùng entity để giữ hướng đầu tiên vừa nhận. Giữ nguyên hướng đó đến khi đáp. Sau khi đã chốt `Transform.translation` và gỡ `ActiveHop`, dùng hướng chờ ở lượt cập nhật kế tiếp để bắt đầu cú nhảy từ điểm vừa đáp, rồi gỡ `PendingHopDirection`.
 
 ## Kết quả cần thấy
 
-Chạy `cargo run` từ thư mục gốc. Từ ô xuất phát, bấm `W` rồi bấm `D` khi nhân vật còn trên không. Quan sát hai cú nhảy liên tiếp và bấm `F2` sau khi đáp để xác nhận cột 1, hàng −1. Có thể tăng tạm thời lượng nhảy trong `player/config.rs` để dễ bấm trong lúc đang nhảy.
+Chạy `cargo run` từ thư mục gốc. Từ ô xuất phát, bấm `W` rồi bấm `D` khi nhân vật còn trên không. Quan sát hai cú nhảy liên tiếp và bấm `P` sau khi đáp để thấy tâm khối `(1, 0.5, −1)` với ô cạnh `1 m`. Có thể tăng tạm thời lượng nhảy trong `player/config.rs` để dễ bấm trong lúc đang nhảy.
 
 ## Thứ tự và yêu cầu liên quan
 
