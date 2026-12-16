@@ -1,11 +1,10 @@
-# Khi bắt đầu 1 task
+# Viết lại demo-game
 
-Ông tự viết code và khám phá logic của game. Agent giúp làm rõ bài toán và đánh giá code khi ông yêu cầu.
-
-1. **Yêu cầu của bài toán.** Trình bày mục tiêu, ràng buộc, kết quả cần thấy và cách kiểm tra trong game.
-2. **Hướng giải quyết theo logic.** Mô tả điều kiện, diễn biến và kết quả mong đợi bằng lời để ông tự suy ra cách viết code.
-3. **Cách triển khai trong codebase.** Chỉ gợi ý phần này khi ông yêu cầu trợ giúp hoặc nói đang bí. Bám vào vướng mắc cụ thể và để ông tự triển khai. Chỉ đưa đoạn code cụ thể khi ông hỏi.
-4. **Prompt để agent khác đánh giá.** Cung cấp prompt có thể sao chép để review diff sau khi ông viết code. Yêu cầu đối chiếu với bài toán, hành vi liên quan và các quy ước code ông đã định nghĩa trong `AGENTS.md` của repo và `~/.codex/AGENTS.md` áp dụng cho diff. Báo yêu cầu đã đạt, lỗi, hành vi cũ bị ảnh hưởng, bằng chứng kiểm tra và phần chưa xác minh. Mỗi phát hiện ghi file, dòng và tác động. Nếu có vi phạm quy ước, nêu rõ quy ước bị vi phạm.
+- Chuyển toàn bộ hành vi ở `legacy-src/` sang `src/`. Giữ lối chơi, điều khiển, hiển thị và dữ liệu lưu tương thích. Đọc `.context/Requirements.md` và thẻ đang làm để biết mục tiêu và phép kiểm tra.
+- Agent viết code và chia mỗi lượt thành một scope nhỏ, nhất quán. Trước khi sửa, báo file dự kiến và kết quả cần thấy. Giữ thay đổi có sẵn trong working tree.
+- Dùng tên diễn đạt vai trò và đơn vị, áp dụng quy tắc cách dòng trong AGENTS.md chung, rồi đọc lại diff trong ngữ cảnh. Tách hàm hoặc module khi ranh giới trách nhiệm giúp code dễ theo dõi và dễ sửa.
+- Đối chiếu với `legacy-src/`, chạy check từ root và báo cách kiểm tra trong game. Sau mỗi scope, bàn giao để người dùng review trước bước tiếp theo.
+- Khi được giao review, đối chiếu yêu cầu, hành vi liên quan và quy ước trong cả hai AGENTS.md. Mỗi phát hiện ghi file, dòng, tác động và quy ước bị vi phạm nếu có. Báo rõ bằng chứng và phần chưa xác minh.
 
 # Quy ước code Bevy
 

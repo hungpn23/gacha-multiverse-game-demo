@@ -4,7 +4,24 @@ filters:
     - file.ext == "md"
 views:
   - type: kanban
-    name: Kanban
+    name: Viết lại
+    filters:
+      and:
+        - phase == "rewrite"
+    groupBy:
+      property: status
+      direction: ASC
+    groupOrder:
+      - To Do
+      - In Progress
+      - Done
+    order:
+      - file.name
+  - type: kanban
+    name: Bản cũ
+    filters:
+      and:
+        - phase != "rewrite"
     groupBy:
       property: status
       direction: ASC

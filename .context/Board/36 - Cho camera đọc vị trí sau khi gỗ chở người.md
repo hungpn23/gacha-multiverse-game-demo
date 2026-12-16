@@ -1,21 +1,26 @@
 ---
 status: To Do
 milestone: 5
+phase: rewrite
 ---
 # 36 - Cho camera đọc vị trí sau khi gỗ chở người
 
 ## Mục đích
 
-Kiểm tra camera đọc đúng X của nhân vật ngay ở lượt cập nhật được gỗ chở.
+Giữ bám ngang theo vị trí mới nhất khi Player được gỗ chở.
 
 ## Phạm vi
 
-`CameraPlugin` lấy X từ `Transform.translation` sau khi `WorldPlugin` cập nhật vị trí nhân vật ở `Carry`. Mốc hàng vẫn được tính từ Z lúc nhân vật đã đáp theo [[Board/28 - Cho camera bám hàng xa nhất|thẻ 28]]. `GamePlugin` khai báo `Movement` → `Carry` → `Camera` trong cùng `Update`. Camera chỉ ghi đích bám của mình.
+Trong `Update`, cho camera đọc X sau khi bước chở ghi vào `Transform.translation` và đọc Z từ hàng đã đáp. Dùng quan hệ thứ tự giữa các system để kết quả không phụ thuộc thứ tự đăng ký plugin.
 
-## Kết quả cần thấy
+## Kiểm tra trong game
 
-Chạy `cargo run` từ thư mục gốc. Khi đứng trên gỗ đang trôi, đối chiếu log tạm của hai nhóm trong cùng lượt `Update`. X mà camera dùng để tính đích bám bằng X mới được ghi ở `Carry`. Đổi tạm thứ tự lắp `WorldPlugin` và `CameraPlugin`, chạy lại và kiểm tra cùng kết quả.
+Chạy `cargo run`. Đứng trên gỗ đang trôi, kiểm tra camera theo Player theo chiều ngang. Nếu cần, đối chiếu X của Player và X đích mà camera đọc trong cùng frame qua log.
 
-## Thứ tự và yêu cầu liên quan
+## Đối chiếu
 
-Hoàn thành [[Board/35 - Gắn và gỡ RidingLog khi đứng trên gỗ|thẻ 35]] trước.
+[`legacy-src/camera.rs`](../../legacy-src/camera.rs), [`legacy-src/scene/river.rs`](../../legacy-src/scene/river.rs).
+
+## Thứ tự
+
+Sau [[Board/28 - Cho camera bám hàng xa nhất|thẻ 28]], [[Board/35 - Gắn và gỡ RidingLog khi đứng trên gỗ|thẻ 35]].

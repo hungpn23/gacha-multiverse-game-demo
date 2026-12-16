@@ -1,22 +1,26 @@
 ---
 status: To Do
 milestone: 2
+phase: rewrite
 ---
 # 24 - Đặt nhân vật ở tâm ô xuất phát
 
 ## Mục đích
 
-Đặt tâm khối đúng vị trí xuất phát trên sàn để làm điểm đầu cho cú nhảy.
+Đưa Player của bản cũ về đúng ô xuất phát và giữ ngoại hình gà khối.
 
 ## Phạm vi
 
-- Trong `player/systems.rs`, `spawn_player` gắn `Player`, `Mesh3d`, `MeshMaterial3d` và `Transform` lên cùng một entity. Dùng `Player` để nhận diện nhân vật và `Transform.translation` để lưu vị trí.
-- Đặt `Transform.translation` ở `(0, 0.5, 0)`. X và Z trùng tâm ô xuất phát. Y bằng nửa chiều cao của khối cạnh `1 m` vì mặt sàn ở `Y = 0`.
+Dựng thân, đầu, mỏ và mắt từ các khối hộp con. Entity cha đứng tại điểm gốc trên mặt đất như bản cũ. Giữ vị trí ô logic tách khỏi vị trí đang hiển thị trong cú nhảy hoặc lúc gỗ chở. Thẻ 26 dùng cùng mốc gốc sau khi thay khối thử.
 
-## Kết quả cần thấy
+## Kiểm tra trong game
 
-Chạy `cargo run` từ thư mục gốc. Thấy đúng một khối nằm giữa ô xuất phát, đáy chạm mặt sàn. Tọa độ tâm sẽ được đối chiếu qua log ở thẻ 25.
+Chạy `cargo run`. So với bản cũ, Player đứng tại cột 0, hàng 0, chân chạm đất và ngoại hình giữ đúng hình, màu và hướng.
 
-## Thứ tự và yêu cầu liên quan
+## Đối chiếu
 
-Hoàn thành [[Board/23 - Dựng bản đồ lưới ô vuông|thẻ 23]] trước.
+[`legacy-src/player.rs`](../../legacy-src/player.rs).
+
+## Thứ tự
+
+Sau [[Board/23 - Dựng bản đồ lưới ô vuông|thẻ 23]].

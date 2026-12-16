@@ -1,21 +1,26 @@
 ---
 status: To Do
 milestone: 2
+phase: rewrite
 ---
 # 25 - In vị trí nhân vật bằng DebugPlugin
 
 ## Mục đích
 
-Đọc được tọa độ tâm khối trong terminal khi cần đối chiếu.
+Có phép đo nhanh để so tọa độ thực khi chuyển các phần di chuyển, reset và camera.
 
 ## Phạm vi
 
-Định nghĩa `DebugPlugin` trong `src/debug/mod.rs` và lắp plugin ở `main.rs` cho phiên phát triển. Đặt system đọc vị trí trong `src/debug/systems.rs` với `pub(super)` để giới hạn quyền truy cập trong `debug`. Mỗi lần vừa nhấn `P`, system dùng `Player` để chọn đúng một nhân vật và in X, Y, Z từ `Transform.translation`.
+Giữ phím P in `Transform.translation` qua `DebugPlugin`. Đây là công cụ kiểm tra của bản viết lại. Game vẫn dùng được mọi điều khiển từ bản cũ khi tắt plugin debug.
 
-## Kết quả cần thấy
+## Kiểm tra trong game
 
-Chạy `cargo run` từ thư mục gốc. Bấm `P` trong cửa sổ game và thấy đúng một dòng in tâm khối `(0, 0.5, 0)`. Giữ phím để kiểm tra log không lặp. Chạy lại với `DebugPlugin` tạm bỏ khỏi phần lắp app. Nhân vật vẫn xuất hiện đúng chỗ và phím `P` không phát sinh log vị trí.
+Chạy `cargo run`, bấm P một lần và kiểm tra có một dòng tọa độ. Tọa độ khớp điểm gốc đối với hình Player đang sử dụng.
 
-## Thứ tự và yêu cầu liên quan
+## Đối chiếu
 
-Hoàn thành [[Board/24 - Đặt nhân vật ở tâm ô xuất phát|thẻ 24]] trước.
+[[Requirements#6. Trạng thái game và UI|Công cụ kiểm tra trong Requirements]].
+
+## Thứ tự
+
+Sau [[Board/23 - Dựng bản đồ lưới ô vuông|thẻ 23]].

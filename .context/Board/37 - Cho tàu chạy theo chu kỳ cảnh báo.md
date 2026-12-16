@@ -1,21 +1,26 @@
 ---
 status: To Do
 milestone: 5
+phase: rewrite
 ---
 # 37 - Cho tàu chạy theo chu kỳ cảnh báo
 
 ## Mục đích
 
-Kiểm tra một kiểu chuyển động có nhịp chờ và cảnh báo trên một hàng ray cố định.
+Đưa ray, đèn cảnh báo và tàu theo đúng chu kỳ của bản cũ.
 
 ## Phạm vi
 
-`WorldPlugin` đăng ký system của tàu trong `PlaySet::Movement`. Phần tàu ở `world/traffic.rs` giữ thời gian chờ, trạng thái đèn và việc tàu chạy qua. Đặt các thông số trong `world/config.rs`. Chu kỳ của tàu do system này điều khiển. Tàu cung cấp dữ liệu `Vehicle` cho phần kiểm tra va chạm đã có khi đang chạy. `WrapMovement` tiếp tục dùng cho xe và gỗ.
+Giữ hình ray, vị trí và nhịp đèn, seed của làn, pha chờ ban đầu, hướng và tốc độ `40..<44 m/s`. Sau mỗi chuyến có 3 giây chờ, 1 giây cảnh báo rồi tàu đi qua. Dùng cùng kiểm tra va chạm với xe khi tàu hiện. Thẻ 40 gắn vào quá trình sinh hàng.
 
-## Kết quả cần thấy
+## Kiểm tra trong game
 
-Chạy `cargo run` từ thư mục gốc. Bấm `Enter` và đứng cạnh hàng ray. Quan sát ít nhất hai chu kỳ chờ, đèn nháy và tàu đi qua. Khi đang trên hàng ray, chỉ tàu đang chạy và chạm nhân vật mới gửi yêu cầu kết thúc lượt qua luồng va chạm.
+Chạy `cargo run`. Quan sát ít nhất hai chu kỳ. Đèn chỉ nháy ở pha cảnh báo. Tàu chỉ hiện và có thể cán Player trong pha chạy.
 
-## Thứ tự và yêu cầu liên quan
+## Đối chiếu
 
-Hoàn thành [[Board/33 - Báo kết thúc lượt khi đụng xe|thẻ 33]] trước. Xem [[Requirements#5. Chướng ngại và va chạm|thời gian và tốc độ của tàu]].
+[`legacy-src/scene/traffic.rs`](../../legacy-src/scene/traffic.rs), [`legacy-src/config.rs`](../../legacy-src/config.rs).
+
+## Thứ tự
+
+Sau [[Board/33 - Báo kết thúc lượt khi đụng xe|thẻ 33]].

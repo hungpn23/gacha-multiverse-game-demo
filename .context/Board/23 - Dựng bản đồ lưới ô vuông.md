@@ -1,22 +1,26 @@
 ---
 status: To Do
 milestone: 1
+phase: rewrite
 ---
 # 23 - Dựng bản đồ lưới ô vuông
 
 ## Mục đích
 
-Có một bản đồ cố định nhìn rõ từng ô để làm mốc quan sát các bước nhảy.
+Có cảnh thử để đối chiếu kích thước ô, mặt đất và góc chiếu sáng trước khi đưa hệ thống sinh hàng vào.
 
 ## Phạm vi
 
-- Dùng `WorldPlugin` dựng vài hàng và cột gồm các ô vuông `1 m × 1 m` trên mặt phẳng XZ. Tâm các ô liền kề cách nhau `1 m`, tâm ô xuất phát có `X = 0`, `Z = 0`, và mặt trên các ô ở `Y = 0`.
-- Xen kẽ hai màu cỏ theo từng ô và thêm nguồn sáng có bóng đổ. Đặt kích thước ô và màu cỏ trong `world/config.rs`. Khi phần di chuyển cần kích thước ô, dùng giá trị do `world` cung cấp qua `world/mod.rs`.
+Giữ lưới thử `1 m × 1 m` trên XZ, mặt trên ở Y = 0, ô xuất phát tại X = Z = 0. Đưa đèn, bóng, màu nền, ambient và vật liệu mờ của bản cũ về `WorldPlugin`. Dùng hai màu cỏ để dễ đọc lưới khi kiểm tra. Thẻ 40 thay lưới cố định bằng hàng sinh theo seed và màu xen kẽ theo hàng như bản cũ.
 
-## Kết quả cần thấy
+## Kiểm tra trong game
 
-Chạy `cargo run` từ thư mục gốc. Nhìn rõ đường phân chia từng ô, thấy đáy khối nhân vật chạm mặt ô xuất phát và bóng của khối đổ lên sàn.
+Chạy `cargo run`. Kiểm tra ô tiếp giáp nhau, mặt đất phẳng, bóng đổ và cảnh giữ cùng góc sáng, màu nền với bản cũ.
 
-## Thứ tự và yêu cầu liên quan
+## Đối chiếu
 
-Hoàn thành [[Board/22 - Dựng nhân vật khối lập phương và camera tĩnh|thẻ 22]] trước.
+[`legacy-src/scene/visuals.rs`](../../legacy-src/scene/visuals.rs), [`legacy-src/scene/mod.rs`](../../legacy-src/scene/mod.rs).
+
+## Thứ tự
+
+Sau [[Board/22 - Dựng nhân vật khối lập phương và camera tĩnh|thẻ 22]].

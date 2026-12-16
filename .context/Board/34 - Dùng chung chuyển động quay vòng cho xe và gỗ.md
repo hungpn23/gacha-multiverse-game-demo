@@ -1,21 +1,26 @@
 ---
 status: To Do
 milestone: 5
+phase: rewrite
 ---
 # 34 - Dùng chung chuyển động quay vòng cho xe và gỗ
 
 ## Mục đích
 
-Tái sử dụng quy tắc quay vòng khi đã có xe và gỗ cùng cần hành vi đó.
+Đưa gỗ trôi vào cảnh thử và dùng chung quy luật quay vòng với xe.
 
 ## Phạm vi
 
-Thêm một hàng sông cố định và một khúc gỗ. Tách dữ liệu tốc độ theo X và mép quay vòng thành `WrapMovement { speed_x, half_width }` cho cả xe và gỗ. `WorldPlugin` đăng ký một system từ `world/movement.rs` vào `PlaySet::Movement` để xử lý cả hai. `world/traffic.rs` và `world/river.rs` tạo đối tượng và gắn dữ liệu chuyển động tương ứng. `Vehicle` vẫn nhận diện đối tượng để kiểm tra va chạm.
+Giữ seed riêng của sông, khoảng cách, kích thước gỗ, pha xuất phát, hướng và tốc độ trong cùng hàng. Dùng chung cập nhật quay vòng khi xe và gỗ có cùng quy luật. Thẻ 35 xử lý Player đứng trên gỗ.
 
-## Kết quả cần thấy
+## Kiểm tra trong game
 
-Chạy `cargo run` từ thư mục gốc. Bấm `Enter`. Quan sát xe và gỗ chạy theo tốc độ riêng rồi xuất hiện lại ở mép đối diện. Kiểm tra va chạm xe vẫn kết thúc lượt như thẻ 33.
+Chạy `cargo run`. Quan sát xe và gỗ qua cả hai mép quay vòng. Trật tự và khoảng cách trên từng hàng giữ đúng khi các vật thể xuất hiện lại.
 
-## Thứ tự và yêu cầu liên quan
+## Đối chiếu
 
-Hoàn thành [[Board/33 - Báo kết thúc lượt khi đụng xe|thẻ 33]] trước. Xem [[Requirements#5. Chướng ngại và va chạm|yêu cầu về chuyển động của xe và gỗ]].
+[`legacy-src/scene/traffic.rs`](../../legacy-src/scene/traffic.rs), [`legacy-src/scene/river.rs`](../../legacy-src/scene/river.rs).
+
+## Thứ tự
+
+Sau [[Board/32 - Cho một xe chạy vòng trên hàng đường|thẻ 32]].

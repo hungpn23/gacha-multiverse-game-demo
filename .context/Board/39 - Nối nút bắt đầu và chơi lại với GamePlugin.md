@@ -1,21 +1,26 @@
 ---
 status: To Do
 milestone: 6
+phase: rewrite
 ---
 # 39 - Nối nút bắt đầu và chơi lại với GamePlugin
 
 ## Mục đích
 
-Kiểm tra UI có thể điều khiển một lượt chơi thông qua cùng kiểu yêu cầu đã dùng ở phần debug.
+Khôi phục menu, màn thua và các thao tác bắt đầu, chơi lại của bản cũ.
 
 ## Phạm vi
 
-`UiPlugin` tạo nút Bắt đầu ở `Menu` và dựng màn kết thúc có nút Chơi lại ở `OnEnter(GameOver)`, rồi dọn nút khi rời trạng thái tương ứng. Khi bấm nút, UI gửi `RunRequest::Start` qua `Message`. UI có thể nhận thao tác bấm dưới dạng `Event` qua observer. `GamePlugin` nhận yêu cầu và quyết định chuyển trạng thái. Player và camera chạy các bước reset đã đăng ký ở `OnEnter(Playing)`.
+Dựng lại màn CROSSY RUN và GAME OVER, nút START GAME và PLAY AGAIN, gợi ý Enter. UI gửi cùng yêu cầu bắt đầu với bàn phím. Dọn màn cũ khi đổi trạng thái. Điểm lượt và kỷ lục trên màn thua được nối ở thẻ 43 và 45.
 
-## Kết quả cần thấy
+## Kiểm tra trong game
 
-Chạy `cargo run` từ thư mục gốc với `DebugPlugin` tạm bỏ khỏi phần lắp app. Bấm Bắt đầu và nhảy được. Để xe chạm nhân vật, kiểm tra nút Chơi lại xuất hiện. Bấm Chơi lại và kiểm tra nút biến mất, nhân vật và camera về mốc xuất phát, `W` bắt đầu được cú nhảy mới.
+Chạy `cargo run` với debug tắt. Bắt đầu bằng nút, chơi đến khi bị xe cán, chơi lại bằng nút. Lặp lại bằng Enter ở menu và R/Enter ở màn thua. Một lượt mới luôn bắt đầu sạch.
 
-## Thứ tự và yêu cầu liên quan
+## Đối chiếu
 
-Hoàn thành [[Board/31 - Reset nhân vật và camera khi chơi lại|thẻ 31]] và [[Board/33 - Báo kết thúc lượt khi đụng xe|thẻ 33]] trước.
+[`legacy-src/game/screens.rs`](../../legacy-src/game/screens.rs), [`legacy-src/game/mod.rs`](../../legacy-src/game/mod.rs).
+
+## Thứ tự
+
+Sau [[Board/31 - Reset nhân vật và camera khi chơi lại|thẻ 31]], [[Board/33 - Báo kết thúc lượt khi đụng xe|thẻ 33]].

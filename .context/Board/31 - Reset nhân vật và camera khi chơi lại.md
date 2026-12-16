@@ -1,21 +1,26 @@
 ---
 status: To Do
-milestone: 2
+milestone: 3
+phase: rewrite
 ---
 # 31 - Reset nhân vật và camera khi chơi lại
 
 ## Mục đích
 
-Bắt đầu được lượt mới từ cùng mốc xuất phát sau khi kết thúc một lượt.
+Chơi lại bằng R hoặc Enter và trở về cùng trạng thái xuất phát như bản cũ.
 
 ## Phạm vi
 
-`GamePlugin` chấp nhận `RunRequest::Start` từ `GameOver`. `PlayerPlugin` và `CameraPlugin` đăng ký system riêng trong `OnEnter(Playing)`. Player đưa `Transform` về giá trị xuất phát và gỡ các component `ActiveHop` và `PendingHopDirection` nếu còn trên entity. Camera khôi phục vị trí nhìn, đích bám và mốc hàng xa nhất. Giữ lại cảnh tĩnh để kiểm tra cùng một mốc.
+Giữ R và Enter ở `GameOver`. Player và camera tự reset khi bắt đầu lượt mới. Khôi phục vị trí, scale, trạng thái nhảy và hướng chờ của Player cùng vị trí, mốc bám và tốc độ camera. Dọn liên kết gỗ, world, điểm và coin ở các thẻ sở hữu chúng khi các phần đó được đưa vào.
 
-## Kết quả cần thấy
+## Kiểm tra trong game
 
-Chạy `cargo run` từ thư mục gốc. Bấm `Enter`, nhảy tới hàng kế tiếp rồi bấm `K`. Bấm `Enter` lần nữa và thấy log `Playing`. Camera trở về góc xuất phát, `P` báo tâm khối `(0, 0.5, 0)` và `W` bắt đầu được cú nhảy mới.
+Chạy `cargo run`. Nhảy khỏi điểm xuất phát, kết thúc lượt bằng K, rồi chơi lại. Thử riêng R và Enter. Player và camera về điểm gốc, hướng chờ cũ không gây ra cú nhảy mới.
 
-## Thứ tự và yêu cầu liên quan
+## Đối chiếu
 
-Hoàn thành [[Board/30 - Kết thúc lượt bằng yêu cầu debug|thẻ 30]] trước. Xem [[Requirements#6. Trạng thái game và UI|quy tắc chuyển trạng thái và reset lượt]].
+[`legacy-src/player.rs`](../../legacy-src/player.rs), [`legacy-src/camera.rs`](../../legacy-src/camera.rs), [`legacy-src/game/screens.rs`](../../legacy-src/game/screens.rs).
+
+## Thứ tự
+
+Sau [[Board/30 - Kết thúc lượt bằng yêu cầu debug|thẻ 30]].

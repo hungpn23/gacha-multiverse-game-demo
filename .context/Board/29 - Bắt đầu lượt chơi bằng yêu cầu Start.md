@@ -1,23 +1,26 @@
 ---
 status: To Do
-milestone: 2
+milestone: 3
+phase: rewrite
 ---
 # 29 - Bắt đầu lượt chơi bằng yêu cầu Start
 
 ## Mục đích
 
-Kiểm tra điều kiện bắt đầu lượt trước khi dựng màn menu.
+Đưa trạng thái Menu và thao tác Enter bắt đầu chơi vào `GamePlugin`.
 
 ## Phạm vi
 
-- `GamePlugin` khởi tạo `GameState` ở `Menu` và đăng ký `RunRequest` làm `Message`. `DebugPlugin` nhận phím `Enter` và gửi `RunRequest::Start`.
-- System của `GamePlugin` trong `game/flow.rs` đọc yêu cầu, chấp nhận `Start` từ `Menu` và là nơi duy nhất ghi `NextState<GameState>`. `GamePlugin` cấu hình nhóm di chuyển và nhóm bám theo nhân vật chỉ chạy trong `Playing`.
-- `DebugPlugin` tự đăng ký log khi vào `Menu` hoặc `Playing`. Phần gửi yêu cầu và phần quan sát trạng thái dùng kiểu `RunRequest` và `GameState` mà `game` mở ra.
+Dùng `GameState` và `RunRequest` để `GamePlugin` xử lý chuyển trạng thái. Bắt đầu ở `Menu`, Enter vào `Playing`. Giữ Enter là điều khiển của game khi tắt debug. Chỉ cập nhật gameplay khi đang chơi. Nút bấm và màn hình được đưa vào ở thẻ 39.
 
-## Kết quả cần thấy
+## Kiểm tra trong game
 
-Chạy `cargo run` từ thư mục gốc. Thấy log `Menu` và nhân vật đứng yên khi bấm `W`. Bấm `Enter`, thấy log chuyển sang `Playing`, rồi bấm `W` để xác nhận nhân vật nhảy được. Bấm `Enter` lần nữa trong `Playing` và kiểm tra không bắt đầu thêm lượt.
+Chạy `cargo run`. Nhấn W trước khi bắt đầu, Player đứng yên. Nhấn Enter, sau đó W đi đúng một ô. Nhấn Enter tiếp trong lúc chơi không khởi động lại lượt.
 
-## Thứ tự và yêu cầu liên quan
+## Đối chiếu
 
-Hoàn thành [[Board/25 - In vị trí nhân vật bằng DebugPlugin|thẻ 25]] và [[Board/28 - Cho camera bám hàng xa nhất|thẻ 28]] trước.
+[`legacy-src/game/mod.rs`](../../legacy-src/game/mod.rs), [`legacy-src/game/screens.rs`](../../legacy-src/game/screens.rs).
+
+## Thứ tự
+
+Sau [[Board/28 - Cho camera bám hàng xa nhất|thẻ 28]].

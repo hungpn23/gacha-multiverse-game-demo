@@ -1,21 +1,26 @@
 ---
 status: To Do
 milestone: 4
+phase: rewrite
 ---
 # 32 - Cho một xe chạy vòng trên hàng đường
 
 ## Mục đích
 
-Kiểm tra chuyển động quay vòng của xe trên một hàng cố định.
+Đưa xe con, xe tải và chuyển động trên làn đường từ bản cũ vào `WorldPlugin`.
 
 ## Phạm vi
 
-`WorldPlugin` tạo một hàng đường và một `Vehicle` mẫu trong `world/traffic.rs`. System của world cập nhật `Transform` của xe trong `PlaySet::Movement`. Lấy tốc độ và mép quay vòng từ cấu hình của world. Thêm va chạm ở thẻ 33.
+Dùng một làn thử để đưa vào hình xe, vạch đường, seed riêng của làn, hai hướng chạy, khoảng cách, số xe và tốc độ theo độ khó. Giữ quay vòng ở X = ±24 m và nhịp chuyển động cùng làn. Thẻ 40 gắn phần này vào hệ thống sinh hàng.
 
-## Kết quả cần thấy
+## Kiểm tra trong game
 
-Chạy `cargo run` từ thư mục gốc. Xe đứng yên khi log báo `Menu`. Bấm `Enter`, kiểm tra xe chạy dọc hàng đường, vượt mép và xuất hiện lại ở mép đối diện.
+Chạy `cargo run`. Quan sát xe con và xe tải chạy cùng hướng trên một làn, giữ khoảng cách khi qua mép. Đối chiếu hai hàng thử có seed khác nhau và cấu hình độ khó với bản cũ.
 
-## Thứ tự và yêu cầu liên quan
+## Đối chiếu
 
-Hoàn thành [[Board/31 - Reset nhân vật và camera khi chơi lại|thẻ 31]] trước. Xem [[Requirements#5. Chướng ngại và va chạm|yêu cầu chuyển động của xe]].
+[`legacy-src/scene/traffic.rs`](../../legacy-src/scene/traffic.rs), [`legacy-src/scene/generation.rs`](../../legacy-src/scene/generation.rs).
+
+## Thứ tự
+
+Sau [[Board/31 - Reset nhân vật và camera khi chơi lại|thẻ 31]].

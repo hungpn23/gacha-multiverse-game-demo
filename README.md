@@ -1,10 +1,8 @@
 # Game project
 
-Dự án đang được phát triển thành một game kiểu Crossy Road: người chơi nhảy qua các hàng chướng ngại để tiến xa nhất có thể. Game hiện có đường ray với tàu và đèn cảnh báo, cùng các địa hình và chướng ngại khác.
+Crossy Run là game đi theo từng ô qua đường, đường ray và sông để tiến xa nhất có thể. Bản trong `legacy-src/` là mốc hành vi cho việc viết lại toàn bộ game trong `src/`. Mục tiêu là giữ nguyên lối chơi và tổ chức code dễ đọc, dễ sửa, dễ mở rộng.
 
-Khu vực chơi rộng 11 cột: cột giữa và 5 ô mỗi bên. Cây và đá phủ hai bên để chặn người chơi; các hàng mới tiếp tục được sinh khi đi về phía trước.
-
-Chạy game từ thư mục gốc bằng `cargo run`.
+Chạy `cargo run` từ thư mục gốc để mở bản `src/`. Bản này đang trong quá trình chuyển đổi. Board và Requirements ghi phạm vi và các bước kiểm tra với bản cũ.
 
 ## Tài liệu dự án
 
@@ -29,9 +27,9 @@ src/
 │   └── config.rs            # Góc nhìn, tầm nhìn, tốc độ bám và tự cuộn
 ├── player/
 │   ├── mod.rs               # PlayerPlugin
-│   ├── components.rs        # Player, ActiveHop, PendingHopDirection, RidingLog
-│   ├── systems.rs           # Tạo nhân vật, xử lý nhảy và reset
-│   └── config.rs            # Thời gian, độ cao và hiệu ứng khi đáp
+│   ├── components.rs        # Player (movement, pending_movement_direction), RidingLog
+│   ├── systems.rs           # Tạo nhân vật, xử lý di chuyển và reset
+│   └── config.rs            # Thời lượng, độ cao và hiệu ứng khi đến ô đích
 ├── world/
 │   ├── mod.rs               # WorldPlugin
 │   ├── generation.rs        # Sinh và dọn các hàng

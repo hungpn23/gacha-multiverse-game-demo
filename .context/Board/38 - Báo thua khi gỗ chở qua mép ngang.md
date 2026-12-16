@@ -1,22 +1,26 @@
 ---
 status: To Do
 milestone: 5
+phase: rewrite
 ---
 # 38 - Báo thua khi gỗ chở qua mép ngang
 
 ## Mục đích
 
-Kiểm tra `GamePlugin` xử lý được cả yêu cầu từ va chạm trong `Update` và yêu cầu từ camera ở bước sau.
+Khôi phục thua khi gỗ chở Player qua mép ngang màn hình.
 
 ## Phạm vi
 
-- `CameraPlugin` đọc `Option<&RidingLog>` và dùng `world_to_ndc()` để kiểm tra mép ngang khi nhân vật đang được gỗ chở. Khi vượt mép, camera gửi `RunRequest::End`.
-- Gắn system của camera vào nhóm kiểm tra mép trong `PostUpdate`, sau khi Bevy cập nhật vị trí thế giới và thông số phép chiếu. `GamePlugin` khai báo nhóm và xếp system nhận yêu cầu đã có chạy sau nhóm đó trong cùng `PostUpdate`. System này xử lý cả yêu cầu từ xe lẫn camera. Theo lịch mặc định của Bevy, `StateTransition` áp dụng trạng thái đã chốt ở lượt cập nhật kế tiếp.
+Ở `PostUpdate` sau cập nhật transform toàn cục và phép chiếu, kiểm tra Player đang được gỗ chở và nằm ngoài mép ngang. Bỏ qua khi camera chưa có đích render hoặc điểm nằm ngoài phạm vi độ sâu. Áp dụng dáng rơi như bản cũ, rồi gửi yêu cầu kết thúc cho `GamePlugin`. Cho bước chốt yêu cầu nhận được cả va chạm trong `Update` và việc vượt mép trong `PostUpdate`.
 
-## Kết quả cần thấy
+## Kiểm tra trong game
 
-Chạy `cargo run` từ thư mục gốc. Dùng góc nhìn đủ hẹp để gỗ chở nhân vật qua mép màn hình trước khi quay vòng. Kiểm tra vượt mép ngang khi có `RidingLog` thì thấy log `GameOver`. Lặp lại với va chạm xe để kiểm tra yêu cầu gửi trong `Update` vẫn kết thúc lượt.
+Chạy `cargo run`. Đứng trên gỗ rồi để trôi qua mép ngang, dùng cửa sổ hẹp nếu cần. Kiểm tra hiệu ứng và `GameOver`, sau đó kiểm tra lại đường thua bằng xe.
 
-## Thứ tự và yêu cầu liên quan
+## Đối chiếu
 
-Hoàn thành [[Board/36 - Cho camera đọc vị trí sau khi gỗ chở người|thẻ 36]] trước.
+[`legacy-src/game/mod.rs`](../../legacy-src/game/mod.rs), [`legacy-src/camera.rs`](../../legacy-src/camera.rs).
+
+## Thứ tự
+
+Sau [[Board/33 - Báo kết thúc lượt khi đụng xe|thẻ 33]], [[Board/36 - Cho camera đọc vị trí sau khi gỗ chở người|thẻ 36]].

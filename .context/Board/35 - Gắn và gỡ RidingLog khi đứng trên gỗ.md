@@ -1,22 +1,26 @@
 ---
 status: To Do
 milestone: 5
+phase: rewrite
 ---
 # 35 - Gắn và gỡ RidingLog khi đứng trên gỗ
 
 ## Mục đích
 
-Kiểm tra liên kết với khúc gỗ tồn tại theo thời gian nhân vật được chở.
+Khôi phục đứng trên gỗ, trôi theo gỗ và rơi nước khi hụt chỗ đáp.
 
 ## Phạm vi
 
-- Đặt `RidingLog` thành component riêng trên entity nhân vật, chỉ lưu ID khúc gỗ đang chở. System phần sông trong `WorldPlugin` kiểm tra sự hiện diện của `ActiveHop` để biết nhân vật còn đang nhảy. Khi nhân vật đã đáp và có gỗ đỡ, system gắn hoặc cập nhật `RidingLog` với ID khúc gỗ đó. Trong `PlaySet::Carry`, phần sông cập nhật `Transform.translation.x` của nhân vật từ `WrapMovement` của gỗ.
-- `PlayerPlugin` gỡ `RidingLog` khi chấp nhận cú nhảy và khi reset lượt. `WorldPlugin` gỡ liên kết nếu gỗ không còn đỡ. `GamePlugin` xếp `Carry` sau `Movement` và trước kiểm tra va chạm. Bảo đảm thay đổi `ActiveHop` từ `Movement` đã được áp dụng trước khi `Carry` đọc, và thay đổi `RidingLog` đã được áp dụng trước bước cần đọc trong cùng lượt. `DebugPlugin` thêm ID gỗ hoặc giá trị trống vào log `P`.
+Đọc hàng đã đáp sau cập nhật cú nhảy và vị trí mới của gỗ. Khi Player đứng đủ sâu trên mặt gỗ, lưu liên kết, đặt Y tại mặt trên, dịch X theo gỗ nếu ô tới không bị cây đá chặn, và cập nhật cột logic theo X làm tròn. Gỡ liên kết khi nhảy, rời gỗ hoặc reset. Khi dừng trên sông mà không còn gỗ đỡ, giữ dáng rơi nước của bản cũ và gửi `RunRequest::End`. Kiểm tra chặn bởi cây đá đầy đủ sau thẻ 41.
 
-## Kết quả cần thấy
+## Kiểm tra trong game
 
-Chạy `cargo run` từ thư mục gốc và bấm `Enter`. Nhảy lên gỗ, bấm `P` thấy ID gỗ và X của nhân vật đổi theo gỗ. Nhảy từ gỗ lên bờ an toàn rồi bấm `P` để kiểm tra liên kết đã mất. Bắt đầu lại khi đang đứng trên gỗ bằng `K` rồi `Enter` và kiểm tra ID cũ không còn trong log.
+Chạy `cargo run`. Thử đáp giữa gỗ, nhảy khỏi gỗ và đáp hụt. Player chỉ được chở khi đứng trên gỗ. Đáp xuống nước làm Player hạ thấp, dẹt và kết thúc lượt. Chơi lại xóa liên kết gỗ cũ.
 
-## Thứ tự và yêu cầu liên quan
+## Đối chiếu
 
-Hoàn thành [[Board/34 - Dùng chung chuyển động quay vòng cho xe và gỗ|thẻ 34]] trước. Xem [[Requirements#7. Cấu trúc dự án đề xuất|thứ tự nhóm system]].
+[`legacy-src/scene/river.rs`](../../legacy-src/scene/river.rs), [`legacy-src/player.rs`](../../legacy-src/player.rs).
+
+## Thứ tự
+
+Sau [[Board/26 - Cho Player nhảy trong map|thẻ 26]], [[Board/31 - Reset nhân vật và camera khi chơi lại|thẻ 31]], [[Board/34 - Dùng chung chuyển động quay vòng cho xe và gỗ|thẻ 34]].

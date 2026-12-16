@@ -1,22 +1,26 @@
 ---
 status: To Do
 milestone: 4
+phase: rewrite
 ---
 # 33 - Báo kết thúc lượt khi đụng xe
 
 ## Mục đích
 
-Đưa một nguồn báo thua từ gameplay vào luồng chuyển trạng thái đã hoạt động qua phím debug.
+Giữ điều kiện xe cán và hiệu ứng thua của bản cũ.
 
 ## Phạm vi
 
-- `WorldPlugin` đọc hàng của nhân vật và vị trí xe, rồi so khoảng theo trục X khi cùng hàng. Đăng ký nhóm kiểm tra va chạm sau cập nhật vị trí. `game/schedule.rs` giữ thứ tự của nhóm.
-- System va chạm gửi `RunRequest::End`. `GamePlugin` xử lý yêu cầu qua luồng đã có và chốt sau nhóm kiểm tra. Phần va chạm chỉ đọc dữ liệu nhân vật và phương tiện ở mốc này.
+Sau khi cập nhật vị trí, so hàng từ Z hiển thị đã làm tròn và khoảng ngang giữa Player với xe đang hiện. Giữ bán kính va chạm ngang của Player `0.35 m`. Khi chạm, làm dẹt Player và gửi `RunRequest::End`. Tàu dùng chung bước kiểm tra ở thẻ 37.
 
-## Kết quả cần thấy
+## Kiểm tra trong game
 
-Chạy `cargo run` từ thư mục gốc. Bấm `Enter` và đứng ở hàng cỏ khi xe đi ngang cùng cột X. Lượt vẫn tiếp tục. Nhảy sang đường và để xe chạm nhân vật. Terminal ghi `GameOver` một lần và xe dừng, với thao tác chơi không cần phím `K`.
+Chạy `cargo run`. Thử đứng cùng hàng, khác hàng, vừa chạm biên va chạm và ở ngoài tầm. Chỉ va chạm hợp lệ làm dẹt Player và kết thúc lượt.
 
-## Thứ tự và yêu cầu liên quan
+## Đối chiếu
 
-Hoàn thành [[Board/32 - Cho một xe chạy vòng trên hàng đường|thẻ 32]] trước. Xem [[Board/30 - Kết thúc lượt bằng yêu cầu debug|luồng nhận End đã có]].
+[`legacy-src/scene/traffic.rs`](../../legacy-src/scene/traffic.rs), [`legacy-src/config.rs`](../../legacy-src/config.rs).
+
+## Thứ tự
+
+Sau [[Board/32 - Cho một xe chạy vòng trên hàng đường|thẻ 32]].
