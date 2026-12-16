@@ -29,7 +29,7 @@ src/
 │   ├── mod.rs               # PlayerPlugin
 │   ├── components.rs        # Player (movement, pending_movement_direction), RidingLog
 │   ├── systems.rs           # Tạo nhân vật, xử lý di chuyển và reset
-│   └── config.rs            # Thời lượng, độ cao và hiệu ứng khi đến ô đích
+│   └── config.rs            # Thời lượng và độ cao cú nhảy
 ├── world/
 │   ├── mod.rs               # WorldPlugin
 │   ├── generation.rs        # Sinh và dọn các hàng

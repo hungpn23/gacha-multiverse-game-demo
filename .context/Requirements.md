@@ -31,7 +31,7 @@ Chuyển toàn bộ game từ [legacy-src](../legacy-src) sang [src](../src) đ�
 ## 4. Người chơi
 
 - Giữ ngoại hình gà khối và điểm gốc ở cột 0, hàng 0. Dùng vị trí ô logic đã đáp cho luật đi theo ô, điểm, coin và thế giới. Dùng `Transform` cho vị trí và scale đang hiển thị. Trong lúc đang dùng khối thử, tâm của khối ở Y = 0.5 để đáy nằm trên mặt đất.
-- WASD hoặc mũi tên nhảy một ô theo hướng tương ứng mỗi lần nhấn. Giữ thời lượng 0.12 giây, smoothstep XZ và quỹ đạo Y cao 0.35 m. Từ 75% tiến độ, thân nén theo Y và nở theo X/Z, rồi trở về scale chuẩn lúc đáp. Từ chối nhảy vào ô bị chặn.
+- WASD hoặc mũi tên nhảy một ô theo hướng tương ứng mỗi lần nhấn. Giữ thời lượng 0.12 giây, smoothstep XZ và quỹ đạo Y cao 0.35 m. Cú nhảy chỉ cập nhật vị trí hiển thị. Từ chối nhảy vào ô bị chặn.
 - `Player.movement: Option<Movement>` theo dõi cú nhảy hiện tại. `Player.pending_movement_direction` giữ một hướng chờ, lấy ở frame sau khi đáp. Đối chiếu xử lý nhiều phím cùng frame và phím mới đến khi dùng hướng chờ theo thẻ 26.
 - Chơi lại khôi phục vị trí ô, transform, cú nhảy, hướng chờ và liên kết gỗ.
 
