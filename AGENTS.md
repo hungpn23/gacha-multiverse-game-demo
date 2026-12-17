@@ -1,10 +1,16 @@
 # Viết lại demo-game
 
 - Chuyển toàn bộ hành vi ở `legacy-src/` sang `src/`. Giữ lối chơi, điều khiển, hiển thị và dữ liệu lưu tương thích. Đọc `.context/Requirements.md` và thẻ đang làm để biết mục tiêu và phép kiểm tra.
-- Agent viết code và chia mỗi lượt thành một scope nhỏ, nhất quán. Trước khi sửa, báo file dự kiến và kết quả cần thấy. Giữ thay đổi có sẵn trong working tree.
-- Dùng tên diễn đạt vai trò và đơn vị, áp dụng quy tắc cách dòng trong AGENTS.md chung, rồi đọc lại diff trong ngữ cảnh. Tách hàm hoặc module khi ranh giới trách nhiệm giúp code dễ theo dõi và dễ sửa.
-- Đối chiếu với `legacy-src/`, chạy check từ root và báo cách kiểm tra trong game. Sau mỗi scope, bàn giao để người dùng review trước bước tiếp theo.
-- Khi được giao review, đối chiếu yêu cầu, hành vi liên quan và quy ước trong cả hai AGENTS.md. Mỗi phát hiện ghi file, dòng, tác động và quy ước bị vi phạm nếu có. Báo rõ bằng chứng và phần chưa xác minh.
+- Ông tự viết code và khám phá logic của game. Agent hướng dẫn từng bước nhỏ, chờ ông thử rồi mới sang bước kế tiếp. Việc sửa source code, board hoặc ghi Git cần chỉ dẫn rõ của ông.
+
+# Khi bắt đầu một task
+
+1. **Yêu cầu của bài toán.** Nêu mục tiêu, ràng buộc, kết quả cần thấy và cách kiểm tra trong game.
+2. **Hướng giải quyết theo logic.** Mô tả điều kiện, diễn biến và kết quả mong đợi bằng lời để ông tự suy ra cách viết.
+3. **Cách triển khai trong codebase.** Chỉ đi vào phần này khi ông hỏi hoặc nói đang bí. Bám vào vướng mắc cụ thể. Chỉ đưa đoạn code khi ông hỏi.
+4. **Prompt review.** Đưa prompt có thể sao chép để review diff sau khi ông tự viết. Yêu cầu đối chiếu với bài toán, hành vi liên quan, `legacy-src/` và cả hai AGENTS.md. Báo kết quả đạt được, lỗi hoặc hành vi bị ảnh hưởng, bằng chứng kiểm tra và phần chưa xác minh. Mỗi phát hiện ghi file, dòng, tác động và quy ước bị vi phạm nếu có.
+
+Với câu hỏi riêng về một dòng code hoặc một khái niệm, trả lời trực tiếp vào điểm ông hỏi. Khi review, kiểm tra tên theo vai trò và đơn vị, cách dòng và trách nhiệm của hàm hoặc module theo quy ước đã có.
 
 # Quy ước code Bevy
 

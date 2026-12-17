@@ -58,5 +58,5 @@ Chuyển toàn bộ game từ [legacy-src](../legacy-src) sang [src](../src) đ�
 ## 8. Cách làm việc
 
 - [Board](Board/Board.base) có danh sách Viết lại và lịch sử bản cũ. Thẻ 22–28 phụ trách cảnh, Player và camera. Thẻ 29–39 chuyển vòng chơi và chướng ngại. Thẻ 40–42 nối bản đồ sinh liên tục và các điều kiện theo map. Thẻ 43–45 chuyển điểm, coin và kỷ lục. Thẻ 46 nghiệm thu cả vòng chơi.
-- Agent viết từng phần code nhỏ để người dùng review, sau đó chờ phản hồi trước khi tiếp tục. Nêu file và kết quả dự kiến trước khi sửa. Chạy check phù hợp từ root và báo rõ phần đã kiểm tra trong game.
+- Ông tự viết code theo từng bước nhỏ. Agent hướng dẫn mục tiêu, logic và cách kiểm tra trong game, rồi review khi được yêu cầu. Xem quy trình bắt đầu task trong [AGENTS.md](../AGENTS.md).
 - Chỉ hoàn thành thẻ khi kết quả thấy trong game khớp với bản cũ ở phần thẻ phụ trách. Khi kiểm tra dữ liệu kỷ lục, dùng file trong thư mục kiểm tra riêng.

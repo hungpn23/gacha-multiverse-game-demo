@@ -3,6 +3,8 @@ mod systems;
 
 use bevy::prelude::*;
 
+pub(crate) use config::TITLE_SIZE_METERS;
+
 pub struct WorldPlugin;
 
 impl Plugin for WorldPlugin {
