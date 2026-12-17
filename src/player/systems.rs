@@ -4,6 +4,7 @@ use crate::world;
 
 use super::components::{Movement, Player};
 use super::config;
+use super::utils;
 
 pub(super) fn spawn_player(
     mut commands: Commands,
@@ -36,14 +37,15 @@ pub(super) fn control_player_movement(
             // movement in progress
             let movement_progress =
                 movement.elapsed_time_seconds / config::MOVEMENT_DURATION_SECONDS;
-            let eased_movement_progress =
-                movement_progress.powi(2) * (3.0 - 2.0 * movement_progress);
+
+            let smoothed_movement_progress = utils::cubic_smoothstep(movement_progress);
+
             let jump_height_meters =
-                4.0 * config::JUMP_HEIGHT_METERS * movement_progress * (1.0 - movement_progress);
+                utils::parabolic_jump_height(movement_progress, config::JUMP_HEIGHT_METERS);
 
             transform.translation = movement
                 .begin_translation
-                .lerp(movement.end_translation, eased_movement_progress)
+                .lerp(movement.end_translation, smoothed_movement_progress)
                 + Vec3::Y * jump_height_meters;
         }
 

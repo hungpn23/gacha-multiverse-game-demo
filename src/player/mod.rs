@@ -1,6 +1,7 @@
 mod components;
 mod config;
 mod systems;
+mod utils;
 
 use bevy::prelude::*;
 
