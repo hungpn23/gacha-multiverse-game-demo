@@ -2,6 +2,7 @@ use bevy::prelude::*;
 
 #[derive(Component)]
 pub(crate) struct Player {
+    pub(crate) pending_movement_direction: Option<Vec3>,
     pub(super) movement: Option<Movement>,
 }
 

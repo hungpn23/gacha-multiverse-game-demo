@@ -1,5 +1,5 @@
 ---
-status: In Progress
+status: Done
 milestone: 2
 phase: rewrite
 ---
@@ -12,7 +12,7 @@ phase: rewrite
 ## Phạm vi
 
 - Một lần nhấn WASD hoặc phím mũi tên đi đúng một ô. Giữ phím không tự đi liên tục. Khi nhiều hướng cùng được ghi nhận trong một frame, bản cũ ưu tiên W/↑, S/↓, A/← rồi D/→.
-- Giữ `Player.movement: Option<Movement>`, nội suy XZ bằng smoothstep, Y theo parabol cao `0.35 m` trong `0.12 s`. Đối chiếu mốc tick đầu với bản cũ. Khi đáp, chốt đúng ô và xóa `movement`. Đặt thời lượng và độ cao trong `player/config.rs`.
+- Giữ `Player.movement: Option<Movement>`, nội suy XZ bằng smoothstep, Y theo parabol cao `0.35 m` trong `0.1 s`. Đối chiếu mốc tick đầu với bản cũ. Khi đáp, chốt đúng ô và xóa `movement`. Đặt thời lượng và độ cao trong `player/config.rs`.
 - Viết và kiểm tra từng phần nhỏ trên cảnh đang có. Thẻ 24 chốt ngoại hình và mốc Player. Thẻ 41 chặn ô đích trước khi nhận bước nhảy.
 
 ### Lệnh nhảy chờ

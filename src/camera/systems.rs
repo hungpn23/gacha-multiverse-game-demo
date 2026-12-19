@@ -17,9 +17,8 @@ pub(super) fn spawn_main_camera(mut commands: Commands) {
 
     let target_translation = Vec3::new(0.0, 0.0, config::CAMERA_LOOK_AHEAD_Z);
 
-    let mut camera_transform = Transform::from_translation(
-        target_translation + camera_unit_vector * config::CAMERA_DISTANCE,
-    );
+    let mut camera_transform =
+        Transform::from_translation(target_translation + camera_unit_vector * config::CAMERA_DISTANCE);
 
     camera_transform.look_at(target_translation, Vec3::Y);
 
