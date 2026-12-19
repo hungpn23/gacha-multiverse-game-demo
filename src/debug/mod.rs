@@ -2,7 +2,7 @@ mod systems;
 
 use bevy::prelude::*;
 
-pub struct DebugPlugin;
+pub(crate) struct DebugPlugin;
 
 impl Plugin for DebugPlugin {
     fn build(&self, app: &mut App) {

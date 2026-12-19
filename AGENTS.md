@@ -14,5 +14,6 @@ Với câu hỏi riêng về một dòng code hoặc một khái niệm, trả l
 
 # Quy ước code Bevy
 
+- Khi viết hoặc review code Rust, kiểm tra visibility của các khai báo bị ảnh hưởng, kể cả khi refactor làm thay đổi nơi sử dụng mà Clippy không cảnh báo. Đối chiếu các nơi truy cập, re-export và API cần giữ để chọn phạm vi hẹp nhất đủ dùng. Ưu tiên private, chỉ mở rộng bằng `pub(super)`, `pub(in …)`, `pub(crate)` hoặc `pub` khi cần. Nếu phát hiện quyền truy cập quá rộng, nêu phạm vi đề xuất và lý do.
 - Định nghĩa các `const` của mỗi tính năng trong `config.rs` cùng cấp với `systems.rs` và `components.rs` của tính năng đó.
 - Xếp tham số trong chữ ký system theo nhóm `Commands` → `Res`/`ResMut` → `Query`/`Single`. Đặt đầu vào có vị trí do Bevy quy định, chẳng hạn `In<T>` hoặc `On<E>`, ở đầu chữ ký.

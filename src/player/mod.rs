@@ -7,7 +7,7 @@ use bevy::prelude::*;
 
 pub(crate) use components::Player;
 
-pub struct PlayerPlugin;
+pub(crate) struct PlayerPlugin;
 
 impl Plugin for PlayerPlugin {
     fn build(&self, app: &mut App) {
