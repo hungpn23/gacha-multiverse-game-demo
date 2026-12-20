@@ -1,32 +1,63 @@
 use bevy::{camera::ScalingMode, prelude::*};
 
-use super::components;
-use super::config;
+use crate::player::Player;
 
-pub(super) fn spawn_main_camera(mut commands: Commands) {
+use super::config::{CAMERA_FOLLOW_LERP_SPEED_PER_SEC, CAMERA_SNAP_DISTANCE, CAMERA_ZOOM_WIDTH};
+use super::resources::CameraRig;
+use super::utils::calc_camera_translation;
+
+pub(super) fn spawn_main_camera(mut commands: Commands, camera_rig: Res<CameraRig>) {
     let projection = OrthographicProjection {
         scaling_mode: ScalingMode::FixedHorizontal {
-            viewport_width: config::CAMERA_ZOOM_WIDTH,
+            viewport_width: CAMERA_ZOOM_WIDTH,
         },
         ..OrthographicProjection::default_3d()
     };
 
-    let (sin_pitch, cos_pitch) = config::CAMERA_PITCH_DEGREES.to_radians().sin_cos();
-    let (sin_yaw, cos_yaw) = config::CAMERA_YAW_DEGREES.to_radians().sin_cos();
-    let camera_unit_vector = Vec3::new(sin_yaw * cos_pitch, sin_pitch, cos_yaw * cos_pitch);
+    let target_pos = camera_rig.calc_target_pos(0.0);
+    let mut camera_transform = Transform::from_translation(calc_camera_translation(target_pos));
 
-    let target_translation = Vec3::new(0.0, 0.0, config::CAMERA_LOOK_AHEAD_Z);
-
-    let mut camera_transform =
-        Transform::from_translation(target_translation + camera_unit_vector * config::CAMERA_DISTANCE);
-
-    camera_transform.look_at(target_translation, Vec3::Y);
+    camera_transform.look_at(target_pos, Vec3::Y);
 
     commands.spawn((
-        components::MainCamera,
         Camera3d::default(),
         Projection::Orthographic(projection),
         Msaa::Sample4,
         camera_transform,
     ));
+}
+
+pub(super) fn ctrl_camera_rig(
+    mut camera_rig: ResMut<CameraRig>,
+    player_components: Single<(&Player, &Transform)>,
+) -> Vec3 {
+    let (player, transform) = player_components.into_inner();
+
+    if camera_rig.should_update_lowest_z(player.is_idle(), transform.translation.z) {
+        camera_rig.update_lowest_z(transform.translation.z);
+    }
+
+    camera_rig.calc_target_pos(transform.translation.x)
+}
+
+pub(super) fn move_camera(
+    In(target_pos): In<Vec3>,
+    time: Res<Time>,
+    mut transform: Single<&mut Transform, With<Camera3d>>,
+) {
+    let delta_secs = time.delta_secs();
+    let lerp_factor = (CAMERA_FOLLOW_LERP_SPEED_PER_SEC * delta_secs).min(1.0);
+    let desired_translation = calc_camera_translation(target_pos);
+    let interpolated_translation = transform.translation.lerp(desired_translation, lerp_factor);
+    let remaining_distance = interpolated_translation.distance(desired_translation);
+
+    let next_translation = if remaining_distance <= CAMERA_SNAP_DISTANCE {
+        desired_translation
+    } else {
+        interpolated_translation
+    };
+
+    if transform.translation != next_translation {
+        transform.translation = next_translation;
+    }
 }

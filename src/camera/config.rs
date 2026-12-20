@@ -3,3 +3,7 @@ pub(super) const CAMERA_YAW_DEGREES: f32 = 20.0;
 pub(super) const CAMERA_DISTANCE: f32 = 40.0;
 pub(super) const CAMERA_ZOOM_WIDTH: f32 = 16.0;
 pub(super) const CAMERA_LOOK_AHEAD_Z: f32 = -3.5;
+pub(super) const CAMERA_MIN_X: f32 = -12.0;
+pub(super) const CAMERA_MAX_X: f32 = 12.0;
+pub(super) const CAMERA_FOLLOW_LERP_SPEED_PER_SEC: f32 = 5.0;
+pub(super) const CAMERA_SNAP_DISTANCE: f32 = 0.01;

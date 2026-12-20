@@ -18,3 +18,6 @@ opt-level = 3
 
 [lints.rust]
 unreachable_pub = "warn"
+
+[lints.clippy]
+needless_pass_by_ref_mut = "warn"
