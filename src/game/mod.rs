@@ -13,11 +13,14 @@ pub(crate) enum GameState {
 }
 
 #[derive(Message)]
-enum GameCommand {
+pub(crate) enum GameCommand {
     Start,
     End,
     Retry,
 }
+
+#[derive(SystemSet, Debug, Hash, PartialEq, Eq, Clone)]
+pub(crate) struct GameCommandWriter;
 
 pub(crate) struct GamePlugin;
 
@@ -27,7 +30,13 @@ impl Plugin for GamePlugin {
         app.add_message::<GameCommand>();
         app.add_systems(
             Update,
-            (write_start_cmd.run_if(in_state(GameState::Menu)), handle_game_cmd).chain(),
+            (
+                write_start_cmd
+                    .in_set(GameCommandWriter)
+                    .run_if(in_state(GameState::Menu)),
+                handle_game_cmd.after(GameCommandWriter),
+            )
+                .chain(),
         );
     }
 }

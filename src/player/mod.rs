@@ -12,7 +12,7 @@ pub(crate) use components::Player;
 use systems::{ctrl_player_movement, spawn_player};
 
 #[derive(SystemSet, Debug, Hash, PartialEq, Eq, Clone)]
-pub(crate) struct PlayerMovementSet;
+pub(crate) struct PlayerMovement;
 
 pub(crate) struct PlayerPlugin;
 
@@ -22,7 +22,7 @@ impl Plugin for PlayerPlugin {
         app.add_systems(
             Update,
             ctrl_player_movement
-                .in_set(PlayerMovementSet)
+                .in_set(PlayerMovement)
                 .run_if(in_state(GameState::Playing)),
         );
     }

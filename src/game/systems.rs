@@ -22,6 +22,7 @@ pub(super) fn handle_game_cmd(
 
         target_game_state = match (game_state.get(), cmd) {
             (GameState::Menu, GameCommand::Start) => Some(GameState::Playing),
+            (GameState::Playing, GameCommand::End) => Some(GameState::GameOver),
             _ => None,
         };
     }
