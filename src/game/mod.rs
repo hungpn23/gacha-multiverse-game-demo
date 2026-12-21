@@ -2,7 +2,7 @@ mod systems;
 
 use bevy::prelude::*;
 
-use systems::{handle_game_cmd, write_start_cmd};
+use systems::{handle_game_cmd, write_retry_cmd, write_start_cmd};
 
 #[derive(States, Default, Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub(crate) enum GameState {
@@ -34,6 +34,9 @@ impl Plugin for GamePlugin {
                 write_start_cmd
                     .in_set(GameCommandWriter)
                     .run_if(in_state(GameState::Menu)),
+                write_retry_cmd
+                    .in_set(GameCommandWriter)
+                    .run_if(in_state(GameState::GameOver)),
                 handle_game_cmd.after(GameCommandWriter),
             )
                 .chain(),
