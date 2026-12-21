@@ -5,6 +5,7 @@ mod utils;
 
 use bevy::prelude::*;
 
+use crate::game::GameState;
 use crate::player::PlayerMovementSet;
 
 use resources::CameraRig;
@@ -16,6 +17,12 @@ impl Plugin for CameraPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<CameraRig>();
         app.add_systems(Startup, spawn_main_camera);
-        app.add_systems(Update, ctrl_camera_rig.pipe(move_camera).after(PlayerMovementSet));
+        app.add_systems(
+            Update,
+            ctrl_camera_rig
+                .pipe(move_camera)
+                .run_if(in_state(GameState::Playing))
+                .after(PlayerMovementSet),
+        );
     }
 }

@@ -1,5 +1,6 @@
 mod camera;
 mod debug;
+mod game;
 mod player;
 mod world;
 
@@ -9,6 +10,7 @@ fn main() {
     let mut app = App::new();
 
     app.add_plugins(DefaultPlugins);
+    app.add_plugins(game::GamePlugin);
     app.add_plugins(camera::CameraPlugin);
     app.add_plugins(debug::DebugPlugin);
     app.add_plugins(player::PlayerPlugin);
