@@ -1,6 +1,7 @@
 use bevy::prelude::*;
 
 use super::config::{CAMERA_LOOK_AHEAD_Z, CAMERA_MAX_X, CAMERA_MIN_X};
+use super::utils::calc_camera_translation;
 
 #[derive(Resource)]
 pub(super) struct CameraRig {
@@ -22,6 +23,15 @@ impl CameraRig {
             0.0,
             self.lowest_z + CAMERA_LOOK_AHEAD_Z,
         )
+    }
+
+    pub(super) fn default_transform(&self) -> Transform {
+        let target_pos = self.calc_target_pos(0.0);
+        let mut transform = Transform::from_translation(calc_camera_translation(target_pos));
+
+        transform.look_at(target_pos, Vec3::Y);
+
+        transform
     }
 }
 

@@ -9,7 +9,7 @@ use crate::game::GameState;
 
 pub(crate) use components::Player;
 
-use systems::{ctrl_player_movement, spawn_player};
+use systems::{ctrl_player_movement, reset_player, spawn_player};
 
 #[derive(SystemSet, Debug, Hash, PartialEq, Eq, Clone)]
 pub(crate) struct PlayerMovement;
@@ -25,5 +25,6 @@ impl Plugin for PlayerPlugin {
                 .in_set(PlayerMovement)
                 .run_if(in_state(GameState::Playing)),
         );
+        app.add_systems(OnExit(GameState::GameOver), reset_player);
     }
 }

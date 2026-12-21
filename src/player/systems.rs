@@ -1,7 +1,6 @@
 use bevy::prelude::*;
 
 use super::components::Player;
-use super::config::GROUNDED_CENTER_Y;
 
 pub(super) fn spawn_player(
     mut commands: Commands,
@@ -9,14 +8,18 @@ pub(super) fn spawn_player(
     mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
     commands.spawn((
-        Player {
-            movement: None,
-            pending_movement_dir: None,
-        },
+        Player::default(),
+        Player::default_transform(),
         Mesh3d(meshes.add(Cuboid::default())),
         MeshMaterial3d(materials.add(StandardMaterial::default())),
-        Transform::from_xyz(0.0, GROUNDED_CENTER_Y, 0.0),
     ));
+}
+
+pub(super) fn reset_player(player_components: Single<(&mut Player, &mut Transform)>) {
+    let (mut player, mut transform) = player_components.into_inner();
+
+    *player = Player::default();
+    *transform = Player::default_transform();
 }
 
 pub(super) fn ctrl_player_movement(

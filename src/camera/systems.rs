@@ -6,7 +6,7 @@ use super::config::{CAMERA_FOLLOW_LERP_SPEED_PER_SEC, CAMERA_SNAP_DISTANCE, CAME
 use super::resources::CameraRig;
 use super::utils::calc_camera_translation;
 
-pub(super) fn spawn_main_camera(mut commands: Commands, camera_rig: Res<CameraRig>) {
+pub(super) fn spawn_camera(mut commands: Commands, camera_rig: Res<CameraRig>) {
     let projection = OrthographicProjection {
         scaling_mode: ScalingMode::FixedHorizontal {
             viewport_width: CAMERA_ZOOM_WIDTH,
@@ -14,17 +14,17 @@ pub(super) fn spawn_main_camera(mut commands: Commands, camera_rig: Res<CameraRi
         ..OrthographicProjection::default_3d()
     };
 
-    let target_pos = camera_rig.calc_target_pos(0.0);
-    let mut camera_transform = Transform::from_translation(calc_camera_translation(target_pos));
-
-    camera_transform.look_at(target_pos, Vec3::Y);
-
     commands.spawn((
         Camera3d::default(),
         Projection::Orthographic(projection),
         Msaa::Sample4,
-        camera_transform,
+        camera_rig.default_transform(),
     ));
+}
+
+pub(super) fn reset_camera(mut camera_rig: ResMut<CameraRig>, mut transform: Single<&mut Transform, With<Camera3d>>) {
+    *camera_rig = CameraRig::default();
+    **transform = camera_rig.default_transform();
 }
 
 pub(super) fn ctrl_camera_rig(

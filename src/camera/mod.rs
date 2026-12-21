@@ -9,14 +9,15 @@ use crate::game::GameState;
 use crate::player::PlayerMovement;
 
 use resources::CameraRig;
-use systems::{ctrl_camera_rig, move_camera, spawn_main_camera};
+use systems::{ctrl_camera_rig, move_camera, reset_camera, spawn_camera};
 
 pub(crate) struct CameraPlugin;
 
 impl Plugin for CameraPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<CameraRig>();
-        app.add_systems(Startup, spawn_main_camera);
+        app.add_systems(Startup, spawn_camera);
+        app.add_systems(OnExit(GameState::GameOver), reset_camera);
         app.add_systems(
             Update,
             ctrl_camera_rig

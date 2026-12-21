@@ -5,7 +5,7 @@ use crate::world;
 use super::config::{GROUNDED_CENTER_Y, JUMP_HEIGHT, MOVEMENT_DURATION_SECS};
 use super::utils::{cubic_smoothstep, parabolic_jump_height};
 
-#[derive(Component)]
+#[derive(Component, Default)]
 pub(crate) struct Player {
     pub(super) movement: Option<Movement>,
     pub(crate) pending_movement_dir: Option<Vec3>,
@@ -26,6 +26,10 @@ impl Player {
             end_translation,
             elapsed_secs: 0.0,
         });
+    }
+
+    pub(super) fn default_transform() -> Transform {
+        Transform::from_xyz(0.0, GROUNDED_CENTER_Y, 0.0)
     }
 }
 
