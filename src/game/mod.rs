@@ -1,8 +1,14 @@
 mod systems;
+mod types;
+mod utils;
 
 use bevy::prelude::*;
 
-use systems::{handle_game_cmd, write_retry_cmd, write_start_cmd};
+use crate::{
+    game::systems::{handle_game_cmd, handle_vehicle_collision, write_retry_cmd, write_start_cmd},
+    player::PlayerMovement,
+    world::VehicleMovement,
+};
 
 #[derive(States, Default, Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub(crate) enum GameState {
@@ -37,9 +43,13 @@ impl Plugin for GamePlugin {
                 write_retry_cmd
                     .in_set(GameCommandWriter)
                     .run_if(in_state(GameState::GameOver)),
+                handle_vehicle_collision
+                    .in_set(GameCommandWriter)
+                    .after(PlayerMovement)
+                    .after(VehicleMovement)
+                    .run_if(in_state(GameState::Playing)),
                 handle_game_cmd.after(GameCommandWriter),
-            )
-                .chain(),
+            ),
         );
     }
 }

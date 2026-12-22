@@ -1,9 +1,12 @@
 use bevy::prelude::*;
 
-use crate::world;
-
-use super::config::{GROUNDED_CENTER_Y, JUMP_HEIGHT, MOVEMENT_DURATION_SECS};
-use super::utils::{cubic_smoothstep, parabolic_jump_height};
+use crate::{
+    player::{
+        config::{GROUNDED_CENTER_Y, JUMP_HEIGHT, MOVEMENT_DURATION_SECS},
+        utils::{cubic_smoothstep, parabolic_jump_height},
+    },
+    world::TILE_SIZE,
+};
 
 #[derive(Component, Default)]
 pub(crate) struct Player {
@@ -16,8 +19,13 @@ impl Player {
         self.movement.is_none()
     }
 
+    pub(crate) fn flatten(transform: &mut Transform) {
+        transform.translation.y = 0.0;
+        transform.scale.y = 0.1;
+    }
+
     pub(super) fn start_movement(&mut self, transform: &Transform, movement_dir: Vec3) {
-        let movement_offset = movement_dir * world::TILE_SIZE;
+        let movement_offset = movement_dir * TILE_SIZE;
         let begin_translation = transform.translation;
         let end_translation = (begin_translation + movement_offset).with_y(GROUNDED_CENTER_Y);
 

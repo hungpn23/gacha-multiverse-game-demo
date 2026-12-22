@@ -11,7 +11,7 @@ Giữ điều kiện xe cán và hiệu ứng thua của bản cũ.
 
 ## Phạm vi
 
-Sau khi cập nhật vị trí, so hàng từ Z hiển thị đã làm tròn và khoảng ngang giữa Player với xe đang hiện. Giữ bán kính va chạm ngang của Player `0.35 m`. Khi chạm, làm dẹt Player và gửi `RunRequest::End`. Tàu dùng chung bước kiểm tra ở thẻ 37.
+Sau khi cập nhật vị trí, so hàng từ Z hiển thị đã làm tròn và khoảng ngang giữa Player với xe đang hiện. Khi chạm, làm dẹt Player và gửi `RunRequest::End`. Tàu dùng chung bước kiểm tra ở thẻ 37.
 
 ## Kiểm tra trong game
 

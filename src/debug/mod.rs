@@ -2,9 +2,10 @@ mod systems;
 
 use bevy::prelude::*;
 
-use systems::{print_player_position, write_end_cmd};
-
-use crate::game::{GameCommandWriter, GameState};
+use crate::{
+    debug::systems::{print_player_position, write_end_cmd},
+    game::{GameCommandWriter, GameState},
+};
 
 pub(crate) struct DebugPlugin;
 

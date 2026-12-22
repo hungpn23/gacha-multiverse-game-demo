@@ -37,13 +37,13 @@ Chuyển toàn bộ game từ [legacy-src](../legacy-src) sang [src](../src) đ�
 
 ## 5. Chướng ngại và va chạm
 
-- **Đường.** Xe con và xe tải chạy ngang, quay vòng theo giới hạn, với số lượng và tốc độ theo độ khó. Xe va chạm khi cùng hàng theo Z hiển thị đã làm tròn và các khoảng X chạm nhau. Player bị dẹt khi thua.
+- **Đường.** Xe con và xe tải chạy ngang, quay vòng theo giới hạn, với số lượng và tốc độ theo độ khó. Trong `Playing`, xe va chạm khi cùng hàng theo Z hiển thị đã làm tròn và các khoảng X chạm nhau. Player bị dẹt khi thua.
 - **Ray.** Tàu giữ tốc độ từ 40 đến dưới 44 m/s, pha chờ ban đầu theo seed, chu kỳ chờ 3 giây và đèn nháy 1 giây trước khi chạy. Tàu chỉ hiện và dùng được kiểm tra va chạm trong pha chạy.
 - **Sông.** Gỗ chạy ngang và quay vòng. Khi Player đã đáp đủ sâu trên gỗ, cập nhật vị trí, cột logic và cao độ theo mặt gỗ. Cây đá chặn dịch ngang. Nhảy khỏi gỗ, xuống nước, qua mép ngang hoặc chơi lại phải xử lý liên kết theo đúng vòng đời. Xuống nước hoặc được gỗ chở qua mép ngang kết thúc lượt với dáng rơi của bản cũ.
 
 ## 6. Trạng thái game và UI
 
-- Giữ vòng lặp Menu → Playing → GameOver → Playing. Menu có nút START GAME và Enter. Màn GAME OVER có PLAY AGAIN, R và Enter. Gameplay dừng ngoài `Playing`.
+- Giữ vòng lặp Menu → Playing → GameOver → Playing. Menu có nút START GAME và Enter. Màn GAME OVER có PLAY AGAIN, R và Enter. Gameplay của lượt chạy trong `Playing`. Xe con và xe tải tiếp tục di chuyển trong cả `Menu` và `GameOver`.
 - Điểm là hàng xa nhất đã đáp. Coin xuất hiện ở ô cỏ hợp lệ, có coin cố định ở hàng −1, chỉ nhặt khi đã đáp. HUD điểm và coin hiện trong lúc chơi. Màn thua hiện Score và Best.
 - Kỷ lục đọc từ `highscore.txt`, cập nhật khi vượt điểm cũ và lưu qua file tạm `highscore.tmp`. Giữ hành vi khi chưa có file, khi dữ liệu hỏng hoặc không thể lưu.
 - `DebugPlugin` hỗ trợ kiểm tra bằng P để in vị trí và K để chốt lượt thử ở mốc tương ứng. Kiểm tra vòng chơi hoàn chỉnh với debug tắt.

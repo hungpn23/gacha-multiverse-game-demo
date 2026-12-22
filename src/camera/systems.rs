@@ -1,10 +1,13 @@
 use bevy::{camera::ScalingMode, prelude::*};
 
-use crate::player::Player;
-
-use super::config::{CAMERA_SPEED, CAMERA_ZOOM_WIDTH};
-use super::resources::CameraRig;
-use super::utils::{calc_camera_translation, snap_translation_if_close};
+use crate::{
+    camera::{
+        CameraRig,
+        config::{CAMERA_SPEED, CAMERA_ZOOM_WIDTH},
+        utils::{calc_camera_translation, snap_translation_if_close},
+    },
+    player::Player,
+};
 
 pub(super) fn spawn_camera(mut commands: Commands, camera_rig: Res<CameraRig>) {
     let projection = OrthographicProjection {

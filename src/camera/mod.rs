@@ -5,11 +5,14 @@ mod utils;
 
 use bevy::prelude::*;
 
-use crate::game::GameState;
-use crate::player::PlayerMovement;
-
-use resources::CameraRig;
-use systems::{ctrl_camera_rig, move_camera, reset_camera, spawn_camera};
+use crate::{
+    camera::{
+        resources::CameraRig,
+        systems::{ctrl_camera_rig, move_camera, reset_camera, spawn_camera},
+    },
+    game::GameState,
+    player::PlayerMovement,
+};
 
 pub(crate) struct CameraPlugin;
 

@@ -11,7 +11,7 @@ phase: rewrite
 
 ## Phạm vi
 
-Dùng `GameState` và `RunRequest` để `GamePlugin` xử lý chuyển trạng thái. Bắt đầu ở `Menu`, Enter vào `Playing`. Giữ Enter là điều khiển của game khi tắt debug. Chỉ cập nhật gameplay khi đang chơi. Nút bấm và màn hình được đưa vào ở thẻ 39.
+Dùng `GameState` và `RunRequest` để `GamePlugin` xử lý chuyển trạng thái. Bắt đầu ở `Menu`, Enter vào `Playing`. Giữ Enter là điều khiển của game khi tắt debug. Player chỉ nhận điều khiển di chuyển trong `Playing`. Nút bấm và màn hình được đưa vào ở thẻ 39.
 
 ## Kiểm tra trong game
 

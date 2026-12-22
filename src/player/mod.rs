@@ -5,11 +5,13 @@ mod utils;
 
 use bevy::prelude::*;
 
-use crate::game::GameState;
-
 pub(crate) use components::Player;
+pub(crate) use config::PLAYER_SIZE;
 
-use systems::{ctrl_player_movement, reset_player, spawn_player};
+use crate::{
+    game::GameState,
+    player::systems::{ctrl_player_movement, reset_player, spawn_player},
+};
 
 #[derive(SystemSet, Debug, Hash, PartialEq, Eq, Clone)]
 pub(crate) struct PlayerMovement;

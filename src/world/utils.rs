@@ -1,6 +1,6 @@
 use bevy::prelude::*;
 
-use super::config::{GRASS_DARK_GREEN, GRASS_LIGHT_GREEN, ROAD_COLOR, TEST_ROAD_ROW};
+use crate::world::config::{GRASS_DARK_GREEN, GRASS_LIGHT_GREEN, ROAD_COLOR, TEST_ROAD_ROW};
 
 pub(super) fn floor_color(x: i32, z: i32) -> Color {
     let mut color = if (z + x) % 2 == 0 {

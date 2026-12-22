@@ -1,11 +1,12 @@
 use bevy::prelude::*;
 
-use super::components::Vehicle;
-use super::config::{
-    CAR_SIZE, TEST_ROAD_ROW, TILE_SIZE, TILE_THICKNESS, TRUCK_SIZE, VEHICLE_BLUE, VEHICLE_RED, VEHICLE_SPEED,
-    VEHICLE_YELLOW,
+use crate::world::{
+    TILE_SIZE, Vehicle,
+    config::{
+        CAR_SIZE, TEST_ROAD_ROW, TILE_THICKNESS, TRUCK_SIZE, VEHICLE_BLUE, VEHICLE_RED, VEHICLE_SPEED, VEHICLE_YELLOW,
+    },
+    utils::floor_color,
 };
-use super::utils::floor_color;
 
 pub(super) fn spawn_floor(
     mut commands: Commands,

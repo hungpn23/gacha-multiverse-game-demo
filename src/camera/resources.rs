@@ -1,7 +1,9 @@
 use bevy::prelude::*;
 
-use super::config::{CAMERA_LOOK_AHEAD_Z, CAMERA_MAX_X, CAMERA_MIN_X};
-use super::utils::calc_camera_translation;
+use crate::camera::{
+    config::{CAMERA_LOOK_AHEAD_Z, CAMERA_MAX_X, CAMERA_MIN_X},
+    utils::calc_camera_translation,
+};
 
 #[derive(Resource)]
 pub(super) struct CameraRig {

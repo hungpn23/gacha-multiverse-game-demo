@@ -1,6 +1,6 @@
 use bevy::prelude::*;
 
-use super::components::Player;
+use crate::player::{PLAYER_SIZE, components::Player};
 
 pub(super) fn spawn_player(
     mut commands: Commands,
@@ -10,7 +10,7 @@ pub(super) fn spawn_player(
     commands.spawn((
         Player::default(),
         Player::default_transform(),
-        Mesh3d(meshes.add(Cuboid::default())),
+        Mesh3d(meshes.add(Cuboid::from_size(PLAYER_SIZE))),
         MeshMaterial3d(materials.add(StandardMaterial::default())),
     ));
 }
