@@ -3,6 +3,10 @@ use bevy::prelude::*;
 use crate::world::{
     TILE_SIZE, Vehicle,
     config::TILE_THICKNESS,
+    river::{
+        components::Log,
+        config::{LOG_COLOR, LOG_SIZE, TEST_LOG_X, TEST_RIVER_ROW},
+    },
     road::config::{CAR_COLOR, CAR_SIZE, TEST_CAR_X, TEST_ROAD_ROW, TEST_TRUCK_X, TRUCK_COLOR, TRUCK_SIZE},
     utils::floor_color,
 };
@@ -47,6 +51,21 @@ pub(in crate::world) fn spawn_test_vehicles(
             Transform::from_xyz(x, size.y / 2.0, road_z),
         ));
     }
+}
+
+pub(in crate::world) fn spawn_test_logs(
+    mut commands: Commands,
+    mut meshes: ResMut<Assets<Mesh>>,
+    mut materials: ResMut<Assets<StandardMaterial>>,
+) {
+    let river_z = TEST_RIVER_ROW.val_num_f32() * TILE_SIZE;
+
+    commands.spawn((
+        Log,
+        Mesh3d(meshes.add(Cuboid::from_size(LOG_SIZE))),
+        MeshMaterial3d(materials.add(StandardMaterial::from_color(LOG_COLOR))),
+        Transform::from_xyz(TEST_LOG_X, LOG_SIZE.y / 2.0, river_z),
+    ));
 }
 
 pub(in crate::world) fn spawn_light(mut commands: Commands) {
