@@ -1,11 +1,7 @@
 use bevy::{camera::ScalingMode, prelude::*};
 
 use crate::{
-    camera::{
-        CameraRig,
-        config::{CAMERA_SPEED, CAMERA_ZOOM_WIDTH},
-        utils::{calc_camera_translation, snap_translation_if_close},
-    },
+    camera::{CameraRig, config::CAMERA_ZOOM_WIDTH, utils::calc_next_camera_translation},
     player::Player,
 };
 
@@ -30,32 +26,22 @@ pub(super) fn reset_camera(mut camera_rig: ResMut<CameraRig>, mut transform: Sin
     **transform = camera_rig.default_transform();
 }
 
-pub(super) fn ctrl_camera_rig(
+pub(super) fn ctrl_camera(
+    time: Res<Time>,
     mut camera_rig: ResMut<CameraRig>,
     player_components: Single<(&Player, &Transform)>,
-) -> Vec3 {
-    let (player, transform) = player_components.into_inner();
+    mut camera_transform: Single<&mut Transform, (With<Camera3d>, Without<Player>)>,
+) {
+    let (player, player_transform) = player_components.into_inner();
 
-    if camera_rig.should_update_lowest_z(player.is_idle(), transform.translation.z) {
-        camera_rig.update_lowest_z(transform.translation.z);
+    if camera_rig.should_update_lowest_z(player.is_idle(), player_transform.translation.z) {
+        camera_rig.update_lowest_z(player_transform.translation.z);
     }
 
-    camera_rig.calc_target_pos(transform.translation.x)
-}
+    let target_pos = camera_rig.calc_target_pos(player_transform.translation.x);
 
-pub(super) fn move_camera(
-    In(target_pos): In<Vec3>,
-    time: Res<Time>,
-    mut transform: Single<&mut Transform, With<Camera3d>>,
-) {
-    let delta_secs = time.delta_secs();
-    let lerp_factor = (CAMERA_SPEED * delta_secs).min(1.0);
-    let desired_translation = calc_camera_translation(target_pos);
-    let interpolated_translation = transform.translation.lerp(desired_translation, lerp_factor);
-
-    let next_translation = snap_translation_if_close(interpolated_translation, desired_translation);
-
-    if transform.translation != next_translation {
-        transform.translation = next_translation;
+    let next_camera_translation = calc_next_camera_translation(&time, &camera_transform, target_pos);
+    if camera_transform.translation != next_camera_translation {
+        camera_transform.translation = next_camera_translation;
     }
 }
