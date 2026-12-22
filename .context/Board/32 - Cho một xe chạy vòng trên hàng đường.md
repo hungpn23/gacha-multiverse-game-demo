@@ -11,11 +11,13 @@ phase: rewrite
 
 ## Phạm vi
 
-Dùng một làn thử để đưa vào hình xe, vạch đường, seed riêng của làn, hai hướng chạy, khoảng cách, số xe và tốc độ theo độ khó. Giữ quay vòng ở X = ±24 m và nhịp chuyển động cùng làn. Thẻ 40 gắn phần này vào hệ thống sinh hàng.
+Dùng một làn thử để đưa vào hình xe, vạch đường, seed riêng của làn và hai hướng chạy. Số xe và tốc độ vẫn theo độ khó của bản cũ. Xe cùng làn chạy cùng hướng, cùng tốc độ và cách đều trên vòng dài 36 m. Tâm xe quay vòng ở X = ±18 m và giữ phần quãng đường đã vượt mép.
+
+Player chỉ được nhảy trong 11 cột từ X = −5 đến X = 5, tính cả hai đầu. Luật chặn ô đích thuộc [[Board/41 - Chặn đường bằng cây và đá|thẻ 41]]. Thẻ 40 gắn làn đường và xe vào hệ thống sinh hàng.
 
 ## Kiểm tra trong game
 
-Chạy `cargo run`. Quan sát xe con và xe tải chạy cùng hướng trên một làn, giữ khoảng cách khi qua mép. Đối chiếu hai hàng thử có seed khác nhau và cấu hình độ khó với bản cũ.
+Chạy `cargo run`. Quan sát xe con và xe tải giữ khoảng cách khi quay vòng qua cả hai mép. Đứng ở X = −5 và X = 5 để kiểm tra xe đã khuất khỏi khung hình khi quay vòng. Đối chiếu hướng, số xe và tốc độ của hai hàng thử theo seed và độ khó với bản cũ, dùng vòng 36 m để kiểm tra khoảng cách.
 
 ## Đối chiếu
 
