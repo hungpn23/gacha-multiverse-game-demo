@@ -5,8 +5,7 @@ mod utils;
 
 use bevy::prelude::*;
 
-pub(crate) use components::Player;
-pub(crate) use config::PLAYER_SIZE;
+pub(crate) use {components::Player, config::PLAYER_SIZE};
 
 use crate::{
     game::GameState,

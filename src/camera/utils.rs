@@ -1,4 +1,4 @@
-use ::bevy::prelude::*;
+use bevy::prelude::*;
 
 use crate::camera::config::{CAMERA_DISTANCE, CAMERA_PITCH_DEGREES, CAMERA_SNAP_DISTANCE, CAMERA_YAW_DEGREES};
 

@@ -1,6 +1,6 @@
 use bevy::prelude::*;
 
-use crate::player::{PLAYER_SIZE, components::Player};
+use crate::player::{PLAYER_SIZE, Player};
 
 pub(super) fn spawn_player(
     mut commands: Commands,
