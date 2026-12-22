@@ -2,9 +2,9 @@ use bevy::{camera::ScalingMode, prelude::*};
 
 use crate::player::Player;
 
-use super::config::{CAMERA_FOLLOW_LERP_SPEED_PER_SEC, CAMERA_SNAP_DISTANCE, CAMERA_ZOOM_WIDTH};
+use super::config::{CAMERA_SPEED, CAMERA_ZOOM_WIDTH};
 use super::resources::CameraRig;
-use super::utils::calc_camera_translation;
+use super::utils::{calc_camera_translation, snap_translation_if_close};
 
 pub(super) fn spawn_camera(mut commands: Commands, camera_rig: Res<CameraRig>) {
     let projection = OrthographicProjection {
@@ -46,16 +46,11 @@ pub(super) fn move_camera(
     mut transform: Single<&mut Transform, With<Camera3d>>,
 ) {
     let delta_secs = time.delta_secs();
-    let lerp_factor = (CAMERA_FOLLOW_LERP_SPEED_PER_SEC * delta_secs).min(1.0);
+    let lerp_factor = (CAMERA_SPEED * delta_secs).min(1.0);
     let desired_translation = calc_camera_translation(target_pos);
     let interpolated_translation = transform.translation.lerp(desired_translation, lerp_factor);
-    let remaining_distance = interpolated_translation.distance(desired_translation);
 
-    let next_translation = if remaining_distance <= CAMERA_SNAP_DISTANCE {
-        desired_translation
-    } else {
-        interpolated_translation
-    };
+    let next_translation = snap_translation_if_close(interpolated_translation, desired_translation);
 
     if transform.translation != next_translation {
         transform.translation = next_translation;
