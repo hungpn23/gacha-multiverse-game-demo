@@ -35,7 +35,7 @@ pub(super) fn print_player_position(
 
         info!(
             "Vị trí trong không gian: ({}, {}, {}) | Hướng nhảy chờ: {:?}",
-            transform.translation.x, transform.translation.y, transform.translation.z, player.pending_movement_dir
+            transform.translation.x, transform.translation.y, transform.translation.z, player.pending_jump_dir
         );
     }
 }

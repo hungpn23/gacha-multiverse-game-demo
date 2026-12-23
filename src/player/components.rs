@@ -3,16 +3,16 @@ use bevy::prelude::*;
 use crate::{
     common::traits::EntityName,
     player::{
-        config::{GROUNDED_CENTER_Y, JUMP_HEIGHT, MOVEMENT_DURATION_SECS},
-        utils::{cubic_smoothstep, parabolic_jump_height},
+        config::{GROUNDED_CENTER_Y, JUMP_DURATION_SECS, JUMP_HEIGHT},
+        utils::{cubic_smoothstep, parabolic_height},
     },
     world::TILE_SIZE,
 };
 
 #[derive(Component, Default, Reflect)]
 pub(crate) struct Player {
-    pub(super) movement: Option<Movement>,
-    pub(crate) pending_movement_dir: Option<Vec3>,
+    pub(super) jump: Option<Jump>,
+    pub(crate) pending_jump_dir: Option<Vec3>,
     pub(crate) riding_log: Option<Entity>,
     pub(crate) just_landed: bool,
 }
@@ -29,17 +29,17 @@ impl Player {
         transform.scale.y = 0.1;
     }
 
-    pub(super) fn finish_movement(&mut self) {
+    pub(super) fn on_jump_finished(&mut self) {
         self.just_landed = true;
-        self.movement = None;
+        self.jump = None;
     }
 
-    pub(super) fn start_movement(&mut self, transform: &Transform, movement_dir: Vec3) {
-        let movement_offset = movement_dir * TILE_SIZE;
+    pub(super) fn start_jump(&mut self, transform: &Transform, dir: Vec3) {
+        let distance = dir * TILE_SIZE;
         let begin_translation = transform.translation;
-        let end_translation = (begin_translation + movement_offset).with_y(GROUNDED_CENTER_Y);
+        let end_translation = (begin_translation + distance).with_y(GROUNDED_CENTER_Y);
 
-        self.movement = Some(Movement {
+        self.jump = Some(Jump {
             begin_translation,
             end_translation,
             elapsed_secs: 0.0,
@@ -52,30 +52,48 @@ impl Player {
 }
 
 #[derive(Reflect)]
-pub(super) struct Movement {
+pub(super) struct Jump {
     begin_translation: Vec3,
     end_translation: Vec3,
     elapsed_secs: f32,
 }
 
-impl Movement {
+impl Jump {
     pub(super) fn update(&mut self, time: &Time, transform: &mut Transform) -> bool {
         self.elapsed_secs += time.delta_secs();
 
-        let is_movement_finished = self.elapsed_secs >= MOVEMENT_DURATION_SECS;
-        if is_movement_finished {
+        let is_finished = self.elapsed_secs >= JUMP_DURATION_SECS;
+        if is_finished {
             transform.translation = self.end_translation;
         } else {
-            let movement_progress = self.elapsed_secs / MOVEMENT_DURATION_SECS;
-            let smoothed_movement_progress = cubic_smoothstep(movement_progress);
-            let jump_height = parabolic_jump_height(movement_progress, JUMP_HEIGHT);
+            let progress = self.elapsed_secs / JUMP_DURATION_SECS;
+            let smoothed_progress = cubic_smoothstep(progress);
+            let height = parabolic_height(progress, JUMP_HEIGHT);
 
-            transform.translation = self
-                .begin_translation
-                .lerp(self.end_translation, smoothed_movement_progress)
-                + Vec3::Y * jump_height;
+            transform.translation =
+                self.begin_translation.lerp(self.end_translation, smoothed_progress) + Vec3::Y * height;
         }
 
-        is_movement_finished
+        is_finished
+    }
+
+    pub(super) fn get_jump_dir(keyboard_input: &ButtonInput<KeyCode>) -> Option<Vec3> {
+        if keyboard_input.any_just_pressed([KeyCode::KeyW, KeyCode::ArrowUp]) {
+            return Some(Vec3::NEG_Z);
+        }
+
+        if keyboard_input.any_just_pressed([KeyCode::KeyS, KeyCode::ArrowDown]) {
+            return Some(Vec3::Z);
+        }
+
+        if keyboard_input.any_just_pressed([KeyCode::KeyA, KeyCode::ArrowLeft]) {
+            return Some(Vec3::NEG_X);
+        }
+
+        if keyboard_input.any_just_pressed([KeyCode::KeyD, KeyCode::ArrowRight]) {
+            return Some(Vec3::X);
+        }
+
+        None
     }
 }

@@ -2,7 +2,7 @@ use bevy::prelude::*;
 
 use crate::{
     common::traits::EntityName,
-    player::{PLAYER_SIZE, Player},
+    player::{PLAYER_SIZE, Player, components::Jump},
 };
 
 pub(super) fn spawn_player(
@@ -26,7 +26,7 @@ pub(super) fn reset_player(player_components: Single<(&mut Player, &mut Transfor
     *transform = Player::default_transform();
 }
 
-pub(super) fn ctrl_player_movement(
+pub(super) fn handle_jump(
     keyboard_input: Res<ButtonInput<KeyCode>>,
     time: Res<Time>,
     player_components: Single<(&mut Player, &mut Transform)>,
@@ -35,41 +35,21 @@ pub(super) fn ctrl_player_movement(
 
     player.just_landed = false;
 
-    let mut movement_dir = get_movement_dir(&keyboard_input);
+    let mut jump_dir = Jump::get_jump_dir(&keyboard_input);
 
-    if player.movement.is_none() {
-        if let Some(pending_movement_dir) = player.pending_movement_dir.take() {
-            player.start_movement(&transform, pending_movement_dir);
-        } else if let Some(movement_dir) = movement_dir.take() {
-            player.start_movement(&transform, movement_dir);
+    if player.jump.is_none() {
+        if let Some(pending_jump_dir) = player.pending_jump_dir.take() {
+            player.start_jump(&transform, pending_jump_dir);
+        } else if let Some(jump_dir) = jump_dir.take() {
+            player.start_jump(&transform, jump_dir);
         }
     }
 
-    if player.pending_movement_dir.is_none() {
-        player.pending_movement_dir = movement_dir;
+    if player.pending_jump_dir.is_none() {
+        player.pending_jump_dir = jump_dir;
     }
 
-    if let Some(movement) = &mut player.movement {
-        movement.update(&time, &mut transform).then(|| player.finish_movement());
+    if let Some(jump) = &mut player.jump {
+        jump.update(&time, &mut transform).then(|| player.on_jump_finished());
     }
-}
-
-fn get_movement_dir(keyboard_input: &ButtonInput<KeyCode>) -> Option<Vec3> {
-    if keyboard_input.any_just_pressed([KeyCode::KeyW, KeyCode::ArrowUp]) {
-        return Some(Vec3::NEG_Z);
-    }
-
-    if keyboard_input.any_just_pressed([KeyCode::KeyS, KeyCode::ArrowDown]) {
-        return Some(Vec3::Z);
-    }
-
-    if keyboard_input.any_just_pressed([KeyCode::KeyA, KeyCode::ArrowLeft]) {
-        return Some(Vec3::NEG_X);
-    }
-
-    if keyboard_input.any_just_pressed([KeyCode::KeyD, KeyCode::ArrowRight]) {
-        return Some(Vec3::X);
-    }
-
-    None
 }

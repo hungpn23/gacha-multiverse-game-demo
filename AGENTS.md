@@ -14,7 +14,7 @@ Với câu hỏi riêng về một dòng code hoặc một khái niệm, trả l
 
 # Quy ước code Bevy
 
-- Với tọa độ, kích thước và khoảng cách trong thế giới game, có thể bỏ `_meters` khi đơn vị đã rõ, ví dụ `player_x`, `JUMP_HEIGHT` và `CAMERA_SNAP_DISTANCE`. Giữ `_secs` cho thời lượng tính bằng giây như `delta_secs` và `MOVEMENT_DURATION_SECS`. Dùng `_per_sec` cho tốc độ tính trên mỗi giây khi cần làm rõ đơn vị.
+- Với tọa độ, kích thước và khoảng cách trong thế giới game, có thể bỏ `_meters` khi đơn vị đã rõ, ví dụ `player_x`, `JUMP_HEIGHT` và `CAMERA_SNAP_DISTANCE`. Giữ `_secs` cho thời lượng tính bằng giây như `delta_secs` và `JUMP_DURATION_SECS`. Dùng `_per_sec` cho tốc độ tính trên mỗi giây khi cần làm rõ đơn vị.
 - Khi viết hoặc review code Rust, kiểm tra visibility của các khai báo bị ảnh hưởng, kể cả khi refactor làm thay đổi nơi sử dụng mà Clippy không cảnh báo. Đối chiếu các nơi truy cập, re-export và API cần giữ để chọn phạm vi hẹp nhất đủ dùng. Ưu tiên private, chỉ mở rộng bằng `pub(super)`, `pub(in …)`, `pub(crate)` hoặc `pub` khi cần. Nếu phát hiện quyền truy cập quá rộng, nêu phạm vi đề xuất và lý do.
 - Định nghĩa các `const` của mỗi tính năng trong `config.rs` cùng cấp với `systems.rs` và `components.rs` của tính năng đó.
 - Xếp tham số trong chữ ký system theo nhóm `Commands` → `Res`/`ResMut` → `Query`/`Single`. Đặt đầu vào có vị trí do Bevy quy định, chẳng hạn `In<T>` hoặc `On<E>`, ở đầu chữ ký.

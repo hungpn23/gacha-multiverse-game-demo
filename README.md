@@ -27,8 +27,8 @@ src/
 │   └── config.rs            # Góc nhìn, tầm nhìn, tốc độ bám và tự cuộn
 ├── player/
 │   ├── mod.rs               # PlayerPlugin
-│   ├── components.rs        # Player (movement, pending_movement_direction), RidingLog
-│   ├── systems.rs           # Tạo nhân vật, xử lý di chuyển và reset
+│   ├── components.rs        # Player (jump, pending_jump_dir), Jump, RidingLog
+│   ├── systems.rs           # Tạo nhân vật, xử lý nhảy và reset
 │   └── config.rs            # Thời lượng và độ cao cú nhảy
 ├── world/
 │   ├── mod.rs               # WorldPlugin

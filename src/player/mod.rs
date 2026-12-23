@@ -9,11 +9,11 @@ pub(crate) use {components::Player, config::PLAYER_SIZE};
 
 use crate::{
     game::GameState,
-    player::systems::{ctrl_player_movement, reset_player, spawn_player},
+    player::systems::{handle_jump, reset_player, spawn_player},
 };
 
 #[derive(SystemSet, Debug, Hash, PartialEq, Eq, Clone)]
-pub(crate) struct PlayerMovement;
+pub(crate) struct PlayerJump;
 
 pub(crate) struct PlayerPlugin;
 
@@ -22,9 +22,7 @@ impl Plugin for PlayerPlugin {
         app.add_systems(Startup, spawn_player);
         app.add_systems(
             Update,
-            ctrl_player_movement
-                .in_set(PlayerMovement)
-                .run_if(in_state(GameState::Playing)),
+            handle_jump.in_set(PlayerJump).run_if(in_state(GameState::Playing)),
         );
         app.add_systems(OnExit(GameState::GameOver), reset_player);
     }

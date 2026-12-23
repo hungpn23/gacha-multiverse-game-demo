@@ -5,7 +5,7 @@ use bevy::prelude::*;
 
 use crate::{
     game::systems::{handle_game_cmd, handle_vehicle_collision, write_retry_cmd, write_start_cmd},
-    player::PlayerMovement,
+    player::PlayerJump,
     world::VehicleMovement,
 };
 
@@ -44,7 +44,7 @@ impl Plugin for GamePlugin {
                     .run_if(in_state(GameState::GameOver)),
                 handle_vehicle_collision
                     .in_set(GameCommandWriter)
-                    .after(PlayerMovement)
+                    .after(PlayerJump)
                     .after(VehicleMovement)
                     .run_if(in_state(GameState::Playing)),
                 handle_game_cmd.after(GameCommandWriter),
