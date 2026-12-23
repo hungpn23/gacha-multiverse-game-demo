@@ -34,9 +34,9 @@ pub(super) fn ctrl_camera(
 ) {
     let (player, player_transform) = player_components.into_inner();
 
-    if camera_rig.should_update_lowest_z(player.is_idle(), player_transform.translation.z) {
-        camera_rig.update_lowest_z(player_transform.translation.z);
-    }
+    camera_rig
+        .should_update_lowest_z(player.just_landed, player_transform.translation.z)
+        .then(|| camera_rig.update_lowest_z(player_transform.translation.z));
 
     let target_pos = camera_rig.calc_target_pos(player_transform.translation.x);
 

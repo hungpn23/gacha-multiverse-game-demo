@@ -29,6 +29,8 @@ pub(super) fn ctrl_player_movement(
 ) {
     let (mut player, mut transform) = player_components.into_inner();
 
+    player.just_landed = false;
+
     let mut movement_dir = get_movement_dir(&keyboard_input);
 
     if player.movement.is_none() {
@@ -44,10 +46,7 @@ pub(super) fn ctrl_player_movement(
     }
 
     if let Some(movement) = &mut player.movement {
-        let is_movement_finished = movement.update(&time, &mut transform);
-        if is_movement_finished {
-            player.movement = None;
-        }
+        movement.update(&time, &mut transform).then(|| player.finish_movement());
     }
 }
 

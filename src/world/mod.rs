@@ -8,15 +8,13 @@ use bevy::prelude::*;
 
 pub(crate) use {
     config::TILE_SIZE,
+    river::{components::Log, config::LOG_SIZE, system_sets::LogMovement},
     road::{components::Vehicle, system_sets::VehicleMovement},
 };
 
-use crate::world::{
-    river::system_sets::LogMovement,
-    systems::{
-        movement::{move_logs, move_vehicles},
-        setup::{spawn_floor, spawn_light, spawn_test_logs, spawn_test_vehicles},
-    },
+use crate::world::systems::{
+    movement::{move_logs, move_vehicles},
+    setup::{spawn_floor, spawn_light, spawn_test_logs, spawn_test_vehicles},
 };
 
 pub(crate) struct WorldPlugin;

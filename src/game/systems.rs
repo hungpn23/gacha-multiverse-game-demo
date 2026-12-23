@@ -6,15 +6,15 @@ use crate::{
 };
 
 pub(super) fn write_start_cmd(keyboard_input: Res<ButtonInput<KeyCode>>, mut msg_writer: MessageWriter<GameCommand>) {
-    if keyboard_input.just_pressed(KeyCode::Enter) {
-        msg_writer.write(GameCommand::Start);
-    }
+    keyboard_input
+        .just_pressed(KeyCode::Enter)
+        .then(|| msg_writer.write(GameCommand::Start));
 }
 
 pub(super) fn write_retry_cmd(keyboard_input: Res<ButtonInput<KeyCode>>, mut msg_writer: MessageWriter<GameCommand>) {
-    if keyboard_input.any_just_pressed([KeyCode::KeyR, KeyCode::Enter]) {
-        msg_writer.write(GameCommand::Retry);
-    }
+    keyboard_input
+        .any_just_pressed([KeyCode::KeyR, KeyCode::Enter])
+        .then(|| msg_writer.write(GameCommand::Retry));
 }
 
 pub(super) fn handle_game_cmd(

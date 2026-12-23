@@ -12,16 +12,19 @@ use crate::{
 pub(crate) struct Player {
     pub(super) movement: Option<Movement>,
     pub(crate) pending_movement_dir: Option<Vec3>,
+    pub(crate) riding_log: Option<Entity>,
+    pub(crate) just_landed: bool,
 }
 
 impl Player {
-    pub(crate) fn is_idle(&self) -> bool {
-        self.movement.is_none()
-    }
-
     pub(crate) fn flatten(transform: &mut Transform) {
         transform.translation.y = 0.0;
         transform.scale.y = 0.1;
+    }
+
+    pub(super) fn finish_movement(&mut self) {
+        self.just_landed = true;
+        self.movement = None;
     }
 
     pub(super) fn start_movement(&mut self, transform: &Transform, movement_dir: Vec3) {

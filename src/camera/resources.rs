@@ -11,8 +11,8 @@ pub(super) struct CameraRig {
 }
 
 impl CameraRig {
-    pub(super) fn should_update_lowest_z(&self, is_idle: bool, new_z: f32) -> bool {
-        is_idle && new_z < self.lowest_z
+    pub(super) fn should_update_lowest_z(&self, just_landed: bool, new_z: f32) -> bool {
+        just_landed && new_z < self.lowest_z
     }
 
     pub(super) fn update_lowest_z(&mut self, new_z: f32) {

@@ -17,7 +17,7 @@ pub(super) fn print_player_position(
 }
 
 pub(super) fn write_end_cmd(keyboard_input: Res<ButtonInput<KeyCode>>, mut msg_writer: MessageWriter<GameCommand>) {
-    if keyboard_input.just_pressed(KeyCode::KeyK) {
-        msg_writer.write(GameCommand::End);
-    }
+    keyboard_input
+        .just_pressed(KeyCode::KeyK)
+        .then(|| msg_writer.write(GameCommand::End));
 }
