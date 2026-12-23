@@ -1,8 +1,8 @@
 use bevy::{camera::primitives::Aabb, prelude::*};
 
 use crate::{
-    game::{GameCommand, GameState, types::VehicleFilter, utils::has_vehicle_collision},
-    player::Player,
+    game::{GameCommand, GameState, types::VehicleFilter},
+    player::{PLAYER_SIZE, Player},
 };
 
 pub(super) fn write_start_cmd(keyboard_input: Res<ButtonInput<KeyCode>>, mut msg_writer: MessageWriter<GameCommand>) {
@@ -47,16 +47,16 @@ pub(super) fn handle_vehicle_collision(
     vehicles: Query<(&Transform, &Aabb), VehicleFilter>,
     mut msg_writer: MessageWriter<GameCommand>,
 ) {
+    let player_x = player_transform.translation.x;
     let rounded_player_z = player_transform.translation.z.round();
+    let player_half_len = PLAYER_SIZE.x / 2.0;
 
-    for (vehicle_transform, aabb) in vehicles.iter() {
-        if vehicle_transform.translation.z.round() == rounded_player_z
-            && has_vehicle_collision(
-                player_transform.translation.x,
-                vehicle_transform.translation.x,
-                aabb.half_extents.x,
-            )
-        {
+    for (vehicle_transform, aabb) in vehicles {
+        let vehicle_x = vehicle_transform.translation.x;
+        let is_collide = (player_x - vehicle_x).abs() <= player_half_len + aabb.half_extents.x;
+        let is_same_z = rounded_player_z == vehicle_transform.translation.z;
+
+        if is_same_z && is_collide {
             Player::flatten(&mut player_transform);
             msg_writer.write(GameCommand::End);
         }

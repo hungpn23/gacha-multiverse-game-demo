@@ -1,6 +1,5 @@
 mod systems;
 mod types;
-mod utils;
 
 use bevy::prelude::*;
 
