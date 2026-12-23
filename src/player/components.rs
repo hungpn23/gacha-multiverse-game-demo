@@ -1,6 +1,7 @@
 use bevy::prelude::*;
 
 use crate::{
+    common::traits::EntityName,
     player::{
         config::{GROUNDED_CENTER_Y, JUMP_HEIGHT, MOVEMENT_DURATION_SECS},
         utils::{cubic_smoothstep, parabolic_jump_height},
@@ -8,12 +9,18 @@ use crate::{
     world::TILE_SIZE,
 };
 
-#[derive(Component, Default)]
+#[derive(Component, Default, Reflect)]
 pub(crate) struct Player {
     pub(super) movement: Option<Movement>,
     pub(crate) pending_movement_dir: Option<Vec3>,
     pub(crate) riding_log: Option<Entity>,
     pub(crate) just_landed: bool,
+}
+
+impl EntityName for Player {
+    fn entity_name() -> &'static str {
+        "Player"
+    }
 }
 
 impl Player {
@@ -44,6 +51,7 @@ impl Player {
     }
 }
 
+#[derive(Reflect)]
 pub(super) struct Movement {
     begin_translation: Vec3,
     end_translation: Vec3,

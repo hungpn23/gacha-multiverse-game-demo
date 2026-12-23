@@ -1,29 +1,32 @@
+mod config;
 mod systems;
 
 use bevy::{input::common_conditions::input_just_pressed, prelude::*};
-use bevy_inspector_egui::{bevy_egui::EguiPlugin, quick::WorldInspectorPlugin};
+use bevy_inspector_egui::{
+    DefaultInspectorConfigPlugin,
+    bevy_egui::{EguiPlugin, EguiPrimaryContextPass},
+};
 
 use crate::{
-    debug::systems::{print_player_position, write_end_cmd},
+    debug::systems::{print_player_position, show_world_inspector, write_end_cmd},
     game::{GameCommandWriter, GameState},
 };
 
 pub(crate) struct DebugPlugin;
 
-#[derive(Resource, Default)]
+#[derive(Resource)]
 struct InspectorVisibility {
     is_visible: bool,
 }
 
 impl Plugin for DebugPlugin {
     fn build(&self, app: &mut App) {
-        let inspector = WorldInspectorPlugin::new();
-
-        app.init_resource::<InspectorVisibility>();
-        app.add_plugins((
-            EguiPlugin::default(),
-            inspector.run_if(|visibility: Res<InspectorVisibility>| visibility.is_visible),
-        ));
+        app.insert_resource(InspectorVisibility { is_visible: true });
+        app.add_plugins((EguiPlugin::default(), DefaultInspectorConfigPlugin));
+        app.add_systems(
+            EguiPrimaryContextPass,
+            show_world_inspector.run_if(|visibility: Res<InspectorVisibility>| visibility.is_visible),
+        );
         app.add_systems(
             Update,
             toggle_inspector_visibility.run_if(input_just_pressed(KeyCode::Tab)),

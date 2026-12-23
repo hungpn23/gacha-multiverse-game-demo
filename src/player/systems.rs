@@ -1,6 +1,9 @@
 use bevy::prelude::*;
 
-use crate::player::{PLAYER_SIZE, Player};
+use crate::{
+    common::traits::EntityName,
+    player::{PLAYER_SIZE, Player},
+};
 
 pub(super) fn spawn_player(
     mut commands: Commands,
@@ -8,6 +11,7 @@ pub(super) fn spawn_player(
     mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
     commands.spawn((
+        Name::new(Player::entity_name()),
         Player::default(),
         Player::default_transform(),
         Mesh3d(meshes.add(Cuboid::from_size(PLAYER_SIZE))),

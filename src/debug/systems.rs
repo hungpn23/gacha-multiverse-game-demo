@@ -1,6 +1,30 @@
 use bevy::prelude::*;
+use bevy_inspector_egui::{
+    bevy_egui::{EguiContext, PrimaryEguiContext, egui},
+    bevy_inspector,
+};
 
-use crate::{game::GameCommand, player::Player};
+use crate::{debug::config::INSPECTOR_DEFAULT_SIZE_POINTS, game::GameCommand, player::Player};
+
+pub(super) fn show_world_inspector(world: &mut World) {
+    let egui_context = world
+        .query_filtered::<&EguiContext, With<PrimaryEguiContext>>()
+        .single(world)
+        .cloned();
+
+    let Ok(mut egui_context) = egui_context else {
+        return;
+    };
+
+    let window = egui::Window::new("World Inspector").default_size(INSPECTOR_DEFAULT_SIZE_POINTS);
+
+    window.show(egui_context.get_mut(), |ui| {
+        egui::ScrollArea::both().show(ui, |ui| {
+            bevy_inspector::ui_for_world(world, ui);
+            ui.allocate_space(ui.available_size());
+        });
+    });
+}
 
 pub(super) fn print_player_position(
     keyboard_input: Res<ButtonInput<KeyCode>>,

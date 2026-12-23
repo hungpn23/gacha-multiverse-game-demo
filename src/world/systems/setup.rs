@@ -1,14 +1,17 @@
 use bevy::prelude::*;
 
-use crate::world::{
-    TILE_SIZE, Vehicle,
-    config::TILE_THICKNESS,
-    river::{
-        components::Log,
-        config::{LOG_COLOR, LOG_SIZE, TEST_LOG_X, TEST_RIVER_ROW},
+use crate::{
+    common::traits::EntityName,
+    world::{
+        TILE_SIZE, Vehicle,
+        config::TILE_THICKNESS,
+        river::{
+            components::Log,
+            config::{LOG_COLOR, LOG_SIZE, TEST_LOG_X, TEST_RIVER_ROW},
+        },
+        road::config::{CAR_COLOR, CAR_SIZE, TEST_CAR_X, TEST_ROAD_ROW, TEST_TRUCK_X, TRUCK_COLOR, TRUCK_SIZE},
+        utils::floor_color,
     },
-    road::config::{CAR_COLOR, CAR_SIZE, TEST_CAR_X, TEST_ROAD_ROW, TEST_TRUCK_X, TRUCK_COLOR, TRUCK_SIZE},
-    utils::floor_color,
 };
 
 pub(in crate::world) fn spawn_floor(
@@ -45,6 +48,7 @@ pub(in crate::world) fn spawn_test_vehicles(
 
     for (x, size, color) in vehicles {
         commands.spawn((
+            Name::new(Vehicle::entity_name()),
             Vehicle,
             Mesh3d(meshes.add(Cuboid::from_size(size))),
             MeshMaterial3d(materials.add(StandardMaterial::from_color(color))),
@@ -61,6 +65,7 @@ pub(in crate::world) fn spawn_test_logs(
     let river_z = TEST_RIVER_ROW.val_num_f32() * TILE_SIZE;
 
     commands.spawn((
+        Name::new(Log::entity_name()),
         Log,
         Mesh3d(meshes.add(Cuboid::from_size(LOG_SIZE))),
         MeshMaterial3d(materials.add(StandardMaterial::from_color(LOG_COLOR))),
