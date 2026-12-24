@@ -33,7 +33,7 @@ pub(super) fn handle_jump(
 ) {
     let (mut player, mut transform) = player_components.into_inner();
 
-    player.just_landed = false;
+    player.before_handle_jump();
 
     let mut jump_dir = Jump::get_jump_dir(&keyboard_input);
 
@@ -50,6 +50,7 @@ pub(super) fn handle_jump(
     }
 
     if let Some(jump) = &mut player.jump {
-        jump.update(&time, &mut transform).then(|| player.on_jump_finished());
+        jump.update(&time, &mut transform)
+            .then(|| player.on_jump_finished(&mut transform));
     }
 }

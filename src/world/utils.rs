@@ -6,6 +6,10 @@ use crate::world::{
     road::config::{ROAD_COLOR, TEST_ROAD_ROW},
 };
 
+pub(crate) fn is_test_river_row(row: i32) -> bool {
+    row == TEST_RIVER_ROW || row == TEST_RIVER_ROW - 1
+}
+
 pub(super) fn floor_color(x: i32, z: i32) -> Color {
     let mut color = if (z + x) % 2 == 0 {
         GRASS_LIGHT_GREEN
@@ -17,7 +21,7 @@ pub(super) fn floor_color(x: i32, z: i32) -> Color {
         color = ROAD_COLOR;
     }
 
-    if z == TEST_RIVER_ROW {
+    if is_test_river_row(z) {
         color = RIVER_COLOR
     }
 

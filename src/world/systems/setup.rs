@@ -71,6 +71,28 @@ pub(in crate::world) fn spawn_test_logs(
         MeshMaterial3d(materials.add(StandardMaterial::from_color(LOG_COLOR))),
         Transform::from_xyz(TEST_LOG_X, LOG_SIZE.y / 2.0, river_z),
     ));
+    commands.spawn((
+        Name::new(Log::entity_name()),
+        Log,
+        Mesh3d(meshes.add(Cuboid::from_size(LOG_SIZE))),
+        MeshMaterial3d(materials.add(StandardMaterial::from_color(LOG_COLOR))),
+        Transform::from_xyz(TEST_LOG_X + 3.1, LOG_SIZE.y / 2.0, river_z),
+    ));
+
+    commands.spawn((
+        Name::new(Log::entity_name()),
+        Log,
+        Mesh3d(meshes.add(Cuboid::from_size(LOG_SIZE))),
+        MeshMaterial3d(materials.add(StandardMaterial::from_color(LOG_COLOR))),
+        Transform::from_xyz(TEST_LOG_X, LOG_SIZE.y / 2.0, river_z - 1.0),
+    ));
+    commands.spawn((
+        Name::new(Log::entity_name()),
+        Log,
+        Mesh3d(meshes.add(Cuboid::from_size(LOG_SIZE))),
+        MeshMaterial3d(materials.add(StandardMaterial::from_color(LOG_COLOR))),
+        Transform::from_xyz(TEST_LOG_X + 3.1, LOG_SIZE.y / 2.0, river_z - 1.0),
+    ));
 }
 
 pub(in crate::world) fn spawn_light(mut commands: Commands) {

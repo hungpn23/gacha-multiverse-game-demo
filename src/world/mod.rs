@@ -8,8 +8,13 @@ use bevy::prelude::*;
 
 pub(crate) use {
     config::TILE_SIZE,
-    river::{components::Log, config::LOG_SIZE, system_sets::LogMovement},
+    river::{
+        components::Log,
+        config::{LOG_SIZE, LOG_SPEED},
+        system_sets::LogMovement,
+    },
     road::{components::Vehicle, system_sets::VehicleMovement},
+    utils::is_test_river_row,
 };
 
 use crate::world::systems::{

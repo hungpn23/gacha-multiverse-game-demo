@@ -4,9 +4,11 @@ mod types;
 use bevy::prelude::*;
 
 use crate::{
-    game::systems::{handle_game_cmd, handle_vehicle_collision, write_retry_cmd, write_start_cmd},
+    game::systems::{
+        handle_game_cmd, handle_log_collision, handle_vehicle_collision, write_retry_cmd, write_start_cmd,
+    },
     player::PlayerJump,
-    world::VehicleMovement,
+    world::{LogMovement, VehicleMovement},
 };
 
 #[derive(States, Default, Clone, Copy, PartialEq, Eq, Hash, Debug)]
@@ -48,6 +50,11 @@ impl Plugin for GamePlugin {
                     .after(VehicleMovement)
                     .run_if(in_state(GameState::Playing)),
                 handle_game_cmd.after(GameCommandWriter),
+                handle_log_collision
+                    .in_set(GameCommandWriter)
+                    .after(PlayerJump)
+                    .after(LogMovement)
+                    .run_if(in_state(GameState::Playing)),
             ),
         );
     }

@@ -29,16 +29,25 @@ impl Player {
         transform.scale.y = 0.1;
     }
 
-    pub(super) fn on_jump_finished(&mut self) {
-        self.just_landed = true;
-        self.jump = None;
+    pub(crate) fn sink(transform: &mut Transform) {
+        transform.translation.y = 0.0;
+        transform.scale.y = 0.3;
+    }
+
+    pub(crate) fn default_transform() -> Transform {
+        Transform::from_xyz(0.0, GROUNDED_CENTER_Y, 0.0)
+    }
+
+    pub(super) fn before_handle_jump(&mut self) {
+        self.just_landed = false;
     }
 
     pub(super) fn start_jump(&mut self, transform: &Transform, dir: Vec3) {
         let distance = dir * TILE_SIZE;
         let begin_translation = transform.translation;
-        let end_translation = (begin_translation + distance).with_y(GROUNDED_CENTER_Y);
+        let end_translation = begin_translation + distance;
 
+        self.riding_log = None;
         self.jump = Some(Jump {
             begin_translation,
             end_translation,
@@ -46,8 +55,13 @@ impl Player {
         });
     }
 
-    pub(super) fn default_transform() -> Transform {
-        Transform::from_xyz(0.0, GROUNDED_CENTER_Y, 0.0)
+    pub(super) fn on_jump_finished(&mut self, transform: &mut Transform) {
+        self.just_landed = true;
+        self.jump = None;
+
+        self.riding_log
+            .is_none()
+            .then(|| transform.translation.y = GROUNDED_CENTER_Y);
     }
 }
 
