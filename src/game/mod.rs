@@ -29,6 +29,9 @@ pub(crate) enum GameCommand {
 #[derive(SystemSet, Debug, Hash, PartialEq, Eq, Clone)]
 pub(crate) struct GameCommandWriter;
 
+#[derive(SystemSet, Debug, Hash, PartialEq, Eq, Clone)]
+pub(crate) struct LogCollision;
+
 pub(crate) struct GamePlugin;
 
 impl Plugin for GamePlugin {
@@ -52,6 +55,7 @@ impl Plugin for GamePlugin {
                 handle_game_cmd.after(GameCommandWriter),
                 handle_log_collision
                     .in_set(GameCommandWriter)
+                    .in_set(LogCollision)
                     .after(PlayerJump)
                     .after(LogMovement)
                     .run_if(in_state(GameState::Playing)),

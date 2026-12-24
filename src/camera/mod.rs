@@ -10,8 +10,7 @@ use crate::{
         resources::CameraRig,
         systems::{ctrl_camera, reset_camera, spawn_camera},
     },
-    game::GameState,
-    player::PlayerJump,
+    game::{GameState, LogCollision},
 };
 
 pub(crate) struct CameraPlugin;
@@ -21,9 +20,10 @@ impl Plugin for CameraPlugin {
         app.init_resource::<CameraRig>();
         app.add_systems(Startup, spawn_camera);
         app.add_systems(OnExit(GameState::GameOver), reset_camera);
+
         app.add_systems(
             Update,
-            ctrl_camera.run_if(in_state(GameState::Playing)).after(PlayerJump),
+            ctrl_camera.after(LogCollision).run_if(in_state(GameState::Playing)),
         );
     }
 }
