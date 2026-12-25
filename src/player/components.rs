@@ -34,12 +34,12 @@ impl Player {
         transform.scale.y = 0.3;
     }
 
-    pub(crate) fn default_transform() -> Transform {
+    pub(crate) fn default_transf() -> Transform {
         Transform::from_xyz(0.0, GROUNDED_CENTER_Y, 0.0)
     }
 
-    pub(crate) fn is_blocked(next_translation: Vec3) -> bool {
-        let next_rounded_xz: Vec2 = next_translation.xz().round();
+    pub(crate) fn is_blocked(next_transl: Vec3) -> bool {
+        let next_rounded_xz: Vec2 = next_transl.xz().round();
 
         next_rounded_xz.x.abs() > PLAYABLE_HALF_WIDTH
             || next_rounded_xz == TEST_STONE_CELL
@@ -51,16 +51,16 @@ impl Player {
     }
 
     pub(super) fn start_jump(&mut self, transform: &Transform, dir: Vec3) {
-        let begin_translation = transform.translation;
-        let end_translation = begin_translation + dir;
-        if Self::is_blocked(end_translation) {
+        let begin_transl = transform.translation;
+        let end_transl = begin_transl + dir;
+        if Self::is_blocked(end_transl) {
             return;
         }
 
         self.riding_log = None;
         self.jump = Some(Jump {
-            begin_translation,
-            end_translation,
+            begin_transl,
+            end_transl,
             elapsed_secs: 0.0,
         });
     }
@@ -77,8 +77,8 @@ impl Player {
 
 #[derive(Reflect)]
 pub(super) struct Jump {
-    begin_translation: Vec3,
-    end_translation: Vec3,
+    begin_transl: Vec3,
+    end_transl: Vec3,
     elapsed_secs: f32,
 }
 
@@ -88,14 +88,13 @@ impl Jump {
 
         let is_finished = self.elapsed_secs >= JUMP_DURATION_SECS;
         if is_finished {
-            transform.translation = self.end_translation;
+            transform.translation = self.end_transl;
         } else {
             let progress = self.elapsed_secs / JUMP_DURATION_SECS;
             let smoothed_progress = cubic_smoothstep(progress);
             let height = parabolic_height(progress, JUMP_HEIGHT);
 
-            transform.translation =
-                self.begin_translation.lerp(self.end_translation, smoothed_progress) + Vec3::Y * height;
+            transform.translation = self.begin_transl.lerp(self.end_transl, smoothed_progress) + Vec3::Y * height;
         }
 
         is_finished

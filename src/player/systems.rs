@@ -13,7 +13,7 @@ pub(super) fn spawn_player(
     commands.spawn((
         Name::new(Player::entity_name()),
         Player::default(),
-        Player::default_transform(),
+        Player::default_transf(),
         Mesh3d(meshes.add(Cuboid::from_size(PLAYER_SIZE))),
         MeshMaterial3d(materials.add(StandardMaterial::default())),
     ));
@@ -23,7 +23,7 @@ pub(super) fn reset_player(player_components: Single<(&mut Player, &mut Transfor
     let (mut player, mut transform) = player_components.into_inner();
 
     *player = Player::default();
-    *transform = Player::default_transform();
+    *transform = Player::default_transf();
 }
 
 pub(super) fn handle_jump(

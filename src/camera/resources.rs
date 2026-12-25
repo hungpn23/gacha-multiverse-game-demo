@@ -2,7 +2,7 @@ use bevy::prelude::*;
 
 use crate::camera::{
     config::{CAMERA_LOOK_AHEAD_Z, CAMERA_MAX_X, CAMERA_MIN_X},
-    utils::calc_camera_translation,
+    utils::calc_camera_transl,
 };
 
 #[derive(Resource)]
@@ -19,7 +19,7 @@ impl CameraRig {
         self.lowest_z = new_z;
     }
 
-    pub(super) fn calc_target_pos(&self, player_x: f32) -> Vec3 {
+    pub(super) fn calc_target_transl(&self, player_x: f32) -> Vec3 {
         Vec3::new(
             player_x.clamp(CAMERA_MIN_X, CAMERA_MAX_X),
             0.0,
@@ -27,11 +27,11 @@ impl CameraRig {
         )
     }
 
-    pub(super) fn default_transform(&self) -> Transform {
-        let target_pos = self.calc_target_pos(0.0);
-        let mut transform = Transform::from_translation(calc_camera_translation(target_pos));
+    pub(super) fn default_transf(&self) -> Transform {
+        let target_transl = self.calc_target_transl(0.0);
+        let mut transform = Transform::from_translation(calc_camera_transl(target_transl));
 
-        transform.look_at(target_pos, Vec3::Y);
+        transform.look_at(target_transl, Vec3::Y);
 
         transform
     }
