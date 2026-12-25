@@ -20,7 +20,7 @@ pub(crate) struct DebugPlugin;
 
 impl Plugin for DebugPlugin {
     fn build(&self, app: &mut App) {
-        app.insert_resource(InspectorVisibility { is_visible: true });
+        app.insert_resource(InspectorVisibility { is_visible: false });
         app.add_plugins((EguiPlugin::default(), DefaultInspectorConfigPlugin));
         app.add_plugins(FpsOverlayPlugin::default());
         app.add_systems(

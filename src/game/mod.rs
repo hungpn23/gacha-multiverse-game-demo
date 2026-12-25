@@ -1,4 +1,5 @@
 mod messages;
+mod screen;
 mod states;
 mod system_sets;
 mod systems;
@@ -11,6 +12,8 @@ pub(crate) use {
     states::GameState,
     system_sets::{GameCommandWriter, LogCollision},
 };
+
+use self::screen::systems::{show_game_over, show_menu};
 
 use crate::{
     game::systems::{
@@ -26,6 +29,8 @@ impl Plugin for GamePlugin {
     fn build(&self, app: &mut App) {
         app.init_state::<GameState>();
         app.add_message::<GameCommand>();
+        app.add_systems(OnEnter(GameState::Menu), show_menu);
+        app.add_systems(OnEnter(GameState::GameOver), show_game_over);
         app.add_systems(
             Update,
             (
