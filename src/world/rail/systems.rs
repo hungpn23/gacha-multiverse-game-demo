@@ -2,10 +2,7 @@ use bevy::prelude::*;
 
 use crate::{
     common::traits::EntityName,
-    world::{
-        TILE_SIZE,
-        config::{FLOOR_HALF_LEN, TILE_THICKNESS},
-    },
+    world::config::{FLOOR_HALF_LEN, TILE_THICKNESS},
 };
 
 use super::{
@@ -22,15 +19,14 @@ pub(in crate::world) fn spawn_test_railway(
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
-    let rail_z = TEST_RAIL_ROW * TILE_SIZE;
-    let rail_len = (FLOOR_HALF_LEN * 2.0 + 1.0) * TILE_SIZE;
+    let rail_len = FLOOR_HALF_LEN * 2.0 + 1.0;
     let rail_material = materials.add(StandardMaterial::from_color(RAIL_COLOR));
 
     commands.spawn((
         Name::new("Railway"),
-        Mesh3d(meshes.add(Cuboid::new(rail_len, TILE_THICKNESS, TILE_SIZE))),
+        Mesh3d(meshes.add(Cuboid::new(rail_len, TILE_THICKNESS, 1.0))),
         MeshMaterial3d(rail_material.clone()),
-        Transform::from_xyz(0.0, -TILE_THICKNESS / 2.0, rail_z),
+        Transform::from_xyz(0.0, -TILE_THICKNESS / 2.0, TEST_RAIL_ROW),
     ));
 
     commands.spawn((
@@ -41,7 +37,7 @@ pub(in crate::world) fn spawn_test_railway(
         },
         Mesh3d(meshes.add(Cuboid::from_size(TRAIN_SIZE))),
         MeshMaterial3d(materials.add(StandardMaterial::from_color(TRAIN_COLOR))),
-        Transform::from_xyz(TRAIN_START_X, TRAIN_SIZE.y / 2.0, rail_z),
+        Transform::from_xyz(TRAIN_START_X, TRAIN_SIZE.y / 2.0, TEST_RAIL_ROW),
         Visibility::Hidden,
     ));
 }

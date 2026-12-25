@@ -8,7 +8,6 @@ mod utils;
 use bevy::prelude::*;
 
 pub(crate) use {
-    config::TILE_SIZE,
     rail::components::Train,
     river::{
         components::Log,

@@ -6,7 +6,6 @@ use crate::{
         config::{GROUNDED_CENTER_Y, JUMP_DURATION_SECS, JUMP_HEIGHT},
         utils::{cubic_smoothstep, parabolic_height},
     },
-    world::TILE_SIZE,
 };
 
 #[derive(Component, Default, Reflect)]
@@ -43,9 +42,8 @@ impl Player {
     }
 
     pub(super) fn start_jump(&mut self, transform: &Transform, dir: Vec3) {
-        let distance = dir * TILE_SIZE;
         let begin_translation = transform.translation;
-        let end_translation = begin_translation + distance;
+        let end_translation = begin_translation + dir;
 
         self.riding_log = None;
         self.jump = Some(Jump {

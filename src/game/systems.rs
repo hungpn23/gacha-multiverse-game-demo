@@ -3,7 +3,7 @@ use bevy::{camera::primitives::Aabb, prelude::*};
 use crate::{
     game::{GameCommand, GameState, types::VehicleFilter},
     player::{PLAYER_SIZE, Player},
-    world::{LOG_SIZE, LOG_SPEED, Log, TILE_SIZE, is_test_river_row},
+    world::{LOG_SIZE, LOG_SPEED, Log, is_test_river_row},
 };
 
 pub(super) fn write_start_cmd(keyboard_input: Res<ButtonInput<KeyCode>>, mut msg_writer: MessageWriter<GameCommand>) {
@@ -109,7 +109,7 @@ pub(super) fn handle_log_collision(
             }
         }
 
-        if is_test_river_row(player_z / TILE_SIZE) {
+        if is_test_river_row(player_z) {
             Player::sink(&mut player_transform);
             msg_writer.write(GameCommand::End);
         }
