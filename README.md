@@ -33,7 +33,7 @@ src/
 ├── world/
 │   ├── mod.rs               # WorldPlugin
 │   ├── generation.rs        # Sinh và dọn các hàng
-│   ├── traffic.rs           # Xe, tàu, đèn và va chạm
+│   ├── vehicle.rs           # Xe, tàu, đèn và va chạm
 │   ├── river.rs             # Gỗ trôi, nhân vật đứng trên gỗ và rơi nước
 │   ├── movement.rs          # Chuyển động quay vòng dùng chung cho xe và gỗ
 │   └── config.rs            # Seed, kích thước hàng, mật độ và thông số chướng ngại

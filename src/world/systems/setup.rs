@@ -3,8 +3,9 @@ use bevy::prelude::*;
 use crate::{
     common::traits::EntityName,
     world::{
-        TILE_SIZE, Vehicle,
-        config::TILE_THICKNESS,
+        Car, TILE_SIZE,
+        config::{FLOOR_HALF_LEN, TILE_THICKNESS},
+        rail::config::TEST_RAIL_ROW,
         river::{
             components::Log,
             config::{LOG_COLOR, LOG_SIZE, TEST_LOG_X, TEST_RIVER_ROW},
@@ -19,37 +20,45 @@ pub(in crate::world) fn spawn_floor(
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
-    for z in -20..=20 {
-        for x in -12..=12 {
+    let mut z = -20.0;
+
+    while z <= 20.0 {
+        if z == TEST_RAIL_ROW {
+            z += 1.0;
+            continue;
+        }
+
+        let mut x = -FLOOR_HALF_LEN;
+
+        while x <= FLOOR_HALF_LEN {
             commands.spawn((
                 Mesh3d(meshes.add(Cuboid::new(TILE_SIZE, TILE_THICKNESS, TILE_SIZE))),
                 MeshMaterial3d(materials.add(StandardMaterial::from_color(floor_color(x, z)))),
-                Transform::from_xyz(
-                    x.val_num_f32() * TILE_SIZE,
-                    -TILE_THICKNESS / 2.0,
-                    z.val_num_f32() * TILE_SIZE,
-                ),
+                Transform::from_xyz(x * TILE_SIZE, -TILE_THICKNESS / 2.0, z * TILE_SIZE),
             ));
+            x += 1.0;
         }
+
+        z += 1.0;
     }
 }
 
-pub(in crate::world) fn spawn_test_vehicles(
+pub(in crate::world) fn spawn_test_cars(
     mut commands: Commands,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
-    let road_z = TEST_ROAD_ROW.val_num_f32() * TILE_SIZE;
+    let road_z = TEST_ROAD_ROW * TILE_SIZE;
 
-    let vehicles = [
+    let cars = [
         (TEST_TRUCK_X, TRUCK_SIZE, TRUCK_COLOR),
         (TEST_CAR_X, CAR_SIZE, CAR_COLOR),
     ];
 
-    for (x, size, color) in vehicles {
+    for (x, size, color) in cars {
         commands.spawn((
-            Name::new(Vehicle::entity_name()),
-            Vehicle,
+            Name::new(Car::entity_name()),
+            Car,
             Mesh3d(meshes.add(Cuboid::from_size(size))),
             MeshMaterial3d(materials.add(StandardMaterial::from_color(color))),
             Transform::from_xyz(x, size.y / 2.0, road_z),
@@ -62,7 +71,7 @@ pub(in crate::world) fn spawn_test_logs(
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
-    let river_z = TEST_RIVER_ROW.val_num_f32() * TILE_SIZE;
+    let river_z = TEST_RIVER_ROW * TILE_SIZE;
 
     commands.spawn((
         Name::new(Log::entity_name()),
@@ -84,14 +93,14 @@ pub(in crate::world) fn spawn_test_logs(
         Log,
         Mesh3d(meshes.add(Cuboid::from_size(LOG_SIZE))),
         MeshMaterial3d(materials.add(StandardMaterial::from_color(LOG_COLOR))),
-        Transform::from_xyz(TEST_LOG_X, LOG_SIZE.y / 2.0, river_z - 1.0),
+        Transform::from_xyz(TEST_LOG_X, LOG_SIZE.y / 2.0, river_z - TILE_SIZE),
     ));
     commands.spawn((
         Name::new(Log::entity_name()),
         Log,
         Mesh3d(meshes.add(Cuboid::from_size(LOG_SIZE))),
         MeshMaterial3d(materials.add(StandardMaterial::from_color(LOG_COLOR))),
-        Transform::from_xyz(TEST_LOG_X + 3.1, LOG_SIZE.y / 2.0, river_z - 1.0),
+        Transform::from_xyz(TEST_LOG_X + 3.1, LOG_SIZE.y / 2.0, river_z - TILE_SIZE),
     ));
 }
 

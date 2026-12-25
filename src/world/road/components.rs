@@ -3,10 +3,10 @@ use bevy::prelude::*;
 use crate::common::traits::EntityName;
 
 #[derive(Component)]
-pub(crate) struct Vehicle;
+pub(crate) struct Car;
 
-impl EntityName for Vehicle {
+impl EntityName for Car {
     fn entity_name() -> &'static str {
-        "Vehicle"
+        "Car"
     }
 }

@@ -1,5 +1,8 @@
 use bevy::prelude::*;
 
-use crate::{player::Player, world::Vehicle};
+use crate::{
+    player::Player,
+    world::{Car, Train},
+};
 
-pub(super) type VehicleFilter = (With<Vehicle>, Without<Player>);
+pub(super) type VehicleFilter = (Or<(With<Car>, With<Train>)>, Without<Player>);

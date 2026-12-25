@@ -45,14 +45,18 @@ pub(super) fn handle_game_cmd(
 
 pub(super) fn handle_vehicle_collision(
     mut player_transform: Single<&mut Transform, With<Player>>,
-    vehicles: Query<(&Transform, &Aabb), VehicleFilter>,
+    vehicles: Query<(&Transform, &Aabb, &Visibility), VehicleFilter>,
     mut msg_writer: MessageWriter<GameCommand>,
 ) {
     let player_x = player_transform.translation.x;
     let rounded_player_z = player_transform.translation.z.round();
     let player_half_len = PLAYER_SIZE.x / 2.0;
 
-    for (vehicle_transform, aabb) in vehicles {
+    for (vehicle_transform, aabb, visibility) in vehicles {
+        if visibility == Visibility::Hidden {
+            continue;
+        }
+
         let vehicle_x = vehicle_transform.translation.x;
         let is_collide = (player_x - vehicle_x).abs() <= player_half_len + aabb.half_extents.x;
         let is_same_z = rounded_player_z == vehicle_transform.translation.z;
@@ -105,7 +109,7 @@ pub(super) fn handle_log_collision(
             }
         }
 
-        if is_test_river_row(player_z as i32) {
+        if is_test_river_row(player_z / TILE_SIZE) {
             Player::sink(&mut player_transform);
             msg_writer.write(GameCommand::End);
         }
