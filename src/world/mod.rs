@@ -8,6 +8,7 @@ mod utils;
 use bevy::prelude::*;
 
 pub(crate) use {
+    config::{PLAYABLE_HALF_WIDTH, TEST_STONE_CELL, TEST_TREE_CELL},
     rail::components::Train,
     river::{
         components::Log,
@@ -24,7 +25,7 @@ use crate::{
         rail::systems::{move_trains, reset_trains, spawn_test_railway},
         systems::{
             movement::{move_cars, move_logs},
-            setup::{spawn_floor, spawn_light, spawn_test_cars, spawn_test_logs},
+            setup::{spawn_floor, spawn_light, spawn_test_cars, spawn_test_logs, spawn_test_stones, spawn_test_tree},
         },
     },
 };
@@ -41,6 +42,8 @@ impl Plugin for WorldPlugin {
                 spawn_test_cars,
                 spawn_test_logs,
                 spawn_test_railway,
+                spawn_test_stones,
+                spawn_test_tree,
             ),
         );
         app.add_systems(OnExit(GameState::GameOver), reset_trains);

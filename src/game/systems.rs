@@ -1,9 +1,12 @@
 use bevy::{camera::primitives::Aabb, prelude::*};
 
 use crate::{
-    game::{GameCommand, GameState, types::VehicleFilter},
+    game::{
+        GameCommand, GameState,
+        types::{LogFilter, VehicleFilter},
+    },
     player::{PLAYER_SIZE, Player},
-    world::{LOG_SIZE, LOG_SPEED, Log, is_test_river_row},
+    world::{LOG_SIZE, LOG_SPEED, is_test_river_row},
 };
 
 pub(super) fn write_start_cmd(keyboard_input: Res<ButtonInput<KeyCode>>, mut msg_writer: MessageWriter<GameCommand>) {
@@ -71,47 +74,43 @@ pub(super) fn handle_vehicle_collision(
 pub(super) fn handle_log_collision(
     time: Res<Time>,
     player_components: Single<(&mut Player, &mut Transform)>,
-    logs: Query<(Entity, &Transform), (With<Log>, Without<Player>)>,
+    logs: Query<(Entity, &Transform), LogFilter>,
     mut msg_writer: MessageWriter<GameCommand>,
 ) {
     let (mut player, mut player_transform) = player_components.into_inner();
-    let player_x = player_transform.translation.x;
-    let player_z = player_transform.translation.z;
+    if !player.just_landed && player.riding_log.is_none() {
+        return;
+    }
 
-    if let Some(riding_log) = player.riding_log
-        && let Ok((_log_entity, log_transform)) = logs.get(riding_log)
-    {
-        let log_distance = time.delta_secs() * LOG_SPEED;
-        let log_x = log_transform.translation.x;
+    if player.riding_log.is_some() {
+        let next_translation = player_transform.translation + time.delta_secs() * LOG_SPEED;
 
-        let next_player_x = player_x + log_distance;
-        let is_collide = (next_player_x - log_x).abs() <= LOG_SIZE.x / 2.0;
+        if !Player::is_blocked(next_translation) {
+            player_transform.translation.x = next_translation.x;
+        }
+    }
 
-        if is_collide {
-            player_transform.translation.x = next_player_x;
+    let player_translation = player_transform.translation;
+    let log_half_len = LOG_SIZE.x / 2.0;
+
+    for (log_entity, log_transform) in logs {
+        let log_pos = log_transform.translation;
+        let is_same_row = player_translation.z == log_pos.z;
+        let is_on_log = (player_translation.x - log_pos.x).abs() <= log_half_len;
+        if is_same_row && is_on_log {
+            player.riding_log = Some(log_entity);
+            if player.just_landed {
+                player_transform.translation.y = (player_translation.y + LOG_SIZE.y).min(0.9);
+            }
+
             return;
         }
     }
 
     player.riding_log = None;
 
-    if player.just_landed {
-        for (log_entity, log_transform) in logs {
-            let log_x = log_transform.translation.x;
-            let log_half_len = LOG_SIZE.x / 2.0;
-
-            let is_same_z = player_z == log_transform.translation.z;
-            let is_collide = (player_x - log_x).abs() <= log_half_len;
-            if is_same_z && is_collide {
-                player.riding_log = Some(log_entity);
-                player_transform.translation.y = (player_transform.translation.y + LOG_SIZE.y).min(0.9);
-                return;
-            }
-        }
-
-        if is_test_river_row(player_z) {
-            Player::sink(&mut player_transform);
-            msg_writer.write(GameCommand::End);
-        }
+    if is_test_river_row(player_translation.z) {
+        Player::sink(&mut player_transform);
+        msg_writer.write(GameCommand::End);
     }
 }

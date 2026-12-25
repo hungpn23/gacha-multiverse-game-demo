@@ -11,7 +11,7 @@ Khôi phục tự cuộn theo cấu hình và kết thúc lượt khi lọt kh�
 
 ## Phạm vi
 
-Giữ cơ chế tăng tốc camera và mốc cuộn của bản cũ. Mặc định tốc độ và gia tốc đều bằng 0 theo cấu hình đang chạy. Dùng chung phép chiếu của thẻ 38 để kiểm tra mép dưới cho Player. Vượt mép dưới kết thúc lượt dù Player có đang đứng trên gỗ hay không.
+Giữ cơ chế tăng tốc camera và mốc cuộn của bản cũ. Mặc định tốc độ và gia tốc đều bằng 0 theo cấu hình đang chạy. Chiếu vị trí Player sau khi Bevy cập nhật camera và transform toàn cục. Vượt mép dưới kết thúc lượt dù Player có đang đứng trên gỗ hay không.
 
 ## Kiểm tra trong game
 
@@ -23,4 +23,4 @@ Chạy `cargo run`. Với cấu hình mặc định, đứng yên ở vị trí 
 
 ## Thứ tự
 
-Sau [[Board/38 - Báo thua khi gỗ chở qua mép ngang|thẻ 38]], [[Board/40 - Sinh và dọn bản đồ theo seed|thẻ 40]].
+Sau [[Board/40 - Sinh và dọn bản đồ theo seed|thẻ 40]].

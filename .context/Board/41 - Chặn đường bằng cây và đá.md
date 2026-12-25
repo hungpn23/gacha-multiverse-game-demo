@@ -1,5 +1,5 @@
 ---
-status: To Do
+status: In Progress
 milestone: 6
 phase: rewrite
 ---
@@ -11,11 +11,12 @@ Khôi phục lối đi 11 cột và các ô bị cây đá chặn.
 
 ## Phạm vi
 
-Đưa vào hai dải biên, cây đá trên cỏ và quy tắc chừa cột giữa. Giữ mật độ tăng theo độ khó và thứ tự RNG của bản cũ. World sở hữu dữ liệu ô chặn gắn với vòng đời hàng. Cú nhảy kiểm tra ô đích trước khi bắt đầu, và gỗ dùng cùng dữ liệu để chặn dịch ngang. Khi thêm lại các lượt RNG của cây đá, đối chiếu lại loại hàng sinh tiếp theo từ cùng seed.
+- Trên map thử, đặt đá ở cột `X = -6` và `X = 6`, một cây và một đá trên cỏ, chừa cột giữa. Cú nhảy kiểm tra ô đích trước khi bắt đầu. Khi gỗ chở Player tới biên, cùng quy tắc ô chặn giữ Player tại chỗ trong lúc gỗ vẫn trôi. Player rơi xuống nước khi dưới chân hết gỗ.
+- Sau thẻ 40, gắn dữ liệu ô chặn với vòng đời hàng, giữ mật độ cây đá tăng theo độ khó và thứ tự RNG của bản cũ. Đối chiếu lại loại hàng sinh tiếp theo từ cùng seed.
 
 ## Kiểm tra trong game
 
-Chạy `cargo run`. Thử nhảy vào cây, đá và vượt cột ±5, nhảy vào ô trống, đứng trên gỗ bị chặn ở biên. Chơi lại và so các ô bị chặn với bản cũ.
+Chạy `cargo run`. Thử nhảy vào cây, đá và vượt cột ±5, rồi thử nhảy vào ô trống. Đứng trên gỗ cho tới khi bị đá giữ lại và kiểm tra Player chỉ thua sau khi gỗ trôi khỏi chân. Sau thẻ 40, chơi lại và so các ô bị chặn với bản cũ từ cùng seed.
 
 ## Đối chiếu
 

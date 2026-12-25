@@ -14,7 +14,7 @@ Chuyển toàn bộ game từ [legacy-src](../legacy-src) sang [src](../src) đ�
 
 - Giữ camera trực giao với bề rộng 16 m, pitch 48°, yaw 20°, khoảng cách 40 m, đích trước người chơi 3.5 m và tốc độ nội suy 5/s. Giữ bề rộng nhìn thấy khi kích thước cửa sổ đổi. Dùng Y hướng lên và −Z hướng tiến.
 - `CameraRig` theo dõi hàng xa nhất đã đáp và mốc cuộn, bám X hiển thị trong giới hạn world. Đọc vị trí sau khi Player nhảy hoặc được gỗ chở. Giữ cơ chế tự cuộn với tốc độ và gia tốc mặc định đều bằng 0 như bản cũ.
-- Sau khi Bevy cập nhật phép chiếu và transform toàn cục, kiểm tra thua ở mép dưới và thua ở mép ngang khi đang được gỗ chở.
+- Sau khi Bevy cập nhật phép chiếu và transform toàn cục, kiểm tra thua ở mép dưới.
 
 ## 2. Ánh sáng và render
 
@@ -39,7 +39,7 @@ Chuyển toàn bộ game từ [legacy-src](../legacy-src) sang [src](../src) đ�
 
 - **Đường.** Xe con và xe tải chạy ngang, quay vòng theo giới hạn, với số lượng và tốc độ theo độ khó. Trong `Playing`, xe va chạm khi cùng hàng theo Z hiển thị đã làm tròn và các khoảng X chạm nhau. Player bị dẹt khi thua.
 - **Ray.** Tàu giữ tốc độ từ 40 đến dưới 44 m/s, pha chờ ban đầu theo seed, chu kỳ chờ 3 giây và đèn nháy 1 giây trước khi chạy. Tàu chỉ hiện và dùng được kiểm tra va chạm trong pha chạy.
-- **Sông.** Gỗ chạy ngang và quay vòng. Khi Player đã đáp đủ sâu trên gỗ, cập nhật vị trí, cột logic và cao độ theo mặt gỗ. Cây đá chặn dịch ngang. Nhảy khỏi gỗ, xuống nước, qua mép ngang hoặc chơi lại phải xử lý liên kết theo đúng vòng đời. Xuống nước hoặc được gỗ chở qua mép ngang kết thúc lượt với dáng rơi của bản cũ.
+- **Sông.** Gỗ chạy ngang và quay vòng. Khi Player đã đáp đủ sâu trên gỗ, cập nhật vị trí, cột logic và cao độ theo mặt gỗ. Cây đá ở biên giữ Player trong vùng chơi, gỗ tiếp tục trôi. Player rơi xuống nước và kết thúc lượt khi vị trí đứng không còn gỗ đỡ. Nhảy khỏi gỗ, xuống nước hoặc chơi lại phải xử lý liên kết theo đúng vòng đời.
 
 ## 6. Trạng thái game và UI
 
@@ -52,7 +52,7 @@ Chuyển toàn bộ game từ [legacy-src](../legacy-src) sang [src](../src) đ�
 
 - `main.rs` lắp plugin. Mỗi plugin đăng ký system và sở hữu dữ liệu của tính năng mình. Đặt const ở `config.rs` và chỉ mở những phần module khác cần đọc hoặc gọi.
 - `GamePlugin` chốt `RunRequest` và điều phối vòng đời. Player, world, camera, điểm và UI khởi tạo hoặc dọn phần mình sở hữu ở mốc chuyển trạng thái phù hợp.
-- Dùng thứ tự system có thể đọc và kiểm tra được khi có quan hệ ghi rồi đọc. Ví dụ, bước chở trên gỗ chạy sau cập nhật chuyển động, camera đọc sau bước chở, và hệ thống kết thúc lượt đọc yêu cầu sau bước kiểm tra mép.
+- Dùng thứ tự system có thể đọc và kiểm tra được khi có quan hệ ghi rồi đọc. Ví dụ, bước chở trên gỗ chạy sau cập nhật chuyển động, camera đọc sau bước chở, và hệ thống kết thúc lượt đọc yêu cầu sau các bước kiểm tra thua.
 - So tên và đơn vị, dòng trống, trách nhiệm hàm và module với [quy ước dự án](../AGENTS.md) và AGENTS.md chung.
 
 ## 8. Cách làm việc
