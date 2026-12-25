@@ -1,7 +1,7 @@
 use bevy::prelude::*;
 
 use crate::camera::config::{
-    CAMERA_DISTANCE, CAMERA_PITCH_DEGREES, CAMERA_SNAP_THRESHOLD, CAMERA_SPEED, CAMERA_YAW_DEGREES,
+    CAMERA_DISTANCE, CAMERA_FOLLOW_SPEED, CAMERA_PITCH_DEGREES, CAMERA_SNAP_THRESHOLD, CAMERA_YAW_DEGREES,
 };
 
 pub(super) fn calc_camera_transl(target_transl: Vec3) -> Vec3 {
@@ -12,11 +12,11 @@ pub(super) fn calc_camera_transl(target_transl: Vec3) -> Vec3 {
     camera_unit_vector * CAMERA_DISTANCE + target_transl
 }
 
-pub(super) fn calc_next_camera_transl(time: &Time, transform: &Transform, target_transl: Vec3) -> Vec3 {
+pub(super) fn calc_next_camera_transl(time: &Time, transf: &Transform, target_transl: Vec3) -> Vec3 {
     let delta_secs = time.delta_secs();
-    let lerp_factor = (CAMERA_SPEED * delta_secs).min(1.0);
+    let lerp_factor = (CAMERA_FOLLOW_SPEED * delta_secs).min(1.0);
     let desired = calc_camera_transl(target_transl);
-    let interpolated = transform.translation.lerp(desired, lerp_factor);
+    let interpolated = transf.translation.lerp(desired, lerp_factor);
 
     let remaining_distance = interpolated.distance(desired);
     if remaining_distance <= CAMERA_SNAP_THRESHOLD {

@@ -3,14 +3,14 @@ mod resources;
 mod systems;
 mod utils;
 
-use bevy::prelude::*;
+use bevy::{camera::CameraUpdateSystems, prelude::*};
 
 use crate::{
     camera::{
         resources::CameraRig,
-        systems::{ctrl_camera, reset_camera, spawn_camera},
+        systems::{check_player_below_viewport, ctrl_camera, reset_camera, spawn_camera},
     },
-    game::{GameState, LogCollision},
+    game::{GameCommandWriter, GameState, LogCollision},
 };
 
 pub(crate) struct CameraPlugin;
@@ -24,6 +24,15 @@ impl Plugin for CameraPlugin {
         app.add_systems(
             Update,
             ctrl_camera.after(LogCollision).run_if(in_state(GameState::Playing)),
+        );
+
+        app.add_systems(
+            PostUpdate,
+            check_player_below_viewport
+                .after(TransformSystems::Propagate)
+                .after(CameraUpdateSystems)
+                .in_set(GameCommandWriter)
+                .run_if(in_state(GameState::Playing)),
         );
     }
 }

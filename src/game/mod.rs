@@ -45,7 +45,6 @@ impl Plugin for GamePlugin {
                     .after(PlayerJump)
                     .after(VehicleMovement)
                     .run_if(in_state(GameState::Playing)),
-                handle_game_cmd.after(GameCommandWriter),
                 handle_log_collision
                     .in_set(GameCommandWriter)
                     .in_set(LogCollision)
@@ -54,5 +53,6 @@ impl Plugin for GamePlugin {
                     .run_if(in_state(GameState::Playing)),
             ),
         );
+        app.add_systems(PostUpdate, handle_game_cmd.after(GameCommandWriter));
     }
 }
