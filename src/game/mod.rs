@@ -1,4 +1,5 @@
 mod messages;
+mod score;
 mod screen;
 mod states;
 mod system_sets;
@@ -13,7 +14,10 @@ pub(crate) use {
     system_sets::{GameCommandWriter, LogCollision},
 };
 
-use self::screen::systems::{show_game_over, show_menu};
+use self::{
+    score::{Score, setup_score, update_score},
+    screen::systems::{show_game_over, show_menu},
+};
 
 use crate::{
     game::systems::{
@@ -28,12 +32,15 @@ pub(crate) struct GamePlugin;
 impl Plugin for GamePlugin {
     fn build(&self, app: &mut App) {
         app.init_state::<GameState>();
+        app.init_resource::<Score>();
         app.add_message::<GameCommand>();
         app.add_systems(OnEnter(GameState::Menu), show_menu);
         app.add_systems(OnEnter(GameState::GameOver), show_game_over);
+        app.add_systems(OnEnter(GameState::Playing), setup_score);
         app.add_systems(
             Update,
             (
+                update_score.after(PlayerJump).run_if(in_state(GameState::Playing)),
                 write_start_cmd
                     .in_set(GameCommandWriter)
                     .run_if(in_state(GameState::Menu)),

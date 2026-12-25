@@ -4,21 +4,32 @@ use bevy::{
 };
 
 use super::config::{
-    BUTTON_COLOR, BUTTON_FONT_SIZE_PX, BUTTON_HEIGHT_PX, BUTTON_WIDTH_PX, HINT_FONT_SIZE_PX, OVERLAY_COLOR, ROW_GAP_PX,
-    TITLE_FONT_SIZE_PX,
+    BUTTON_COLOR, BUTTON_FONT_SIZE_PX, BUTTON_HEIGHT_PX, BUTTON_WIDTH_PX, GAME_OVER_SCORE_FONT_SIZE_PX,
+    HINT_FONT_SIZE_PX, OVERLAY_COLOR, ROW_GAP_PX, TITLE_FONT_SIZE_PX,
 };
-use crate::game::{GameCommand, GameState};
+use crate::game::{GameCommand, GameState, score::Score};
 
 pub(in crate::game) fn show_menu(mut commands: Commands) {
     spawn_screen(&mut commands, GameState::Menu, "CROSSY RUN", "START GAME");
 }
 
-pub(in crate::game) fn show_game_over(mut commands: Commands) {
-    spawn_screen(&mut commands, GameState::GameOver, "GAME OVER", "PLAY AGAIN");
+pub(in crate::game) fn show_game_over(mut commands: Commands, score: Res<Score>) {
+    let screen = spawn_screen(&mut commands, GameState::GameOver, "GAME OVER", "PLAY AGAIN");
+    let score_label = commands
+        .spawn((
+            Text::new(format!("Score: {}", score.0)),
+            TextFont {
+                font_size: FontSize::Px(GAME_OVER_SCORE_FONT_SIZE_PX),
+                ..default()
+            },
+        ))
+        .id();
+
+    commands.entity(screen).insert_children(1, &[score_label]);
 }
 
-fn spawn_screen(commands: &mut Commands, state: GameState, title: &str, button_label: &str) {
-    commands.spawn((
+fn spawn_screen(commands: &mut Commands, state: GameState, title: &str, button_label: &str) -> Entity {
+    let screen = commands.spawn((
         DespawnOnExit(state),
         Node {
             width: percent(100),
@@ -74,4 +85,6 @@ fn spawn_screen(commands: &mut Commands, state: GameState, title: &str, button_l
             ),
         ],
     ));
+
+    screen.id()
 }

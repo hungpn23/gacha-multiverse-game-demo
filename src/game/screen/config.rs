@@ -8,3 +8,4 @@ pub(super) const BUTTON_WIDTH_PX: f32 = 240.0;
 pub(super) const BUTTON_HEIGHT_PX: f32 = 65.0;
 pub(super) const BUTTON_FONT_SIZE_PX: f32 = 28.0;
 pub(super) const HINT_FONT_SIZE_PX: f32 = 18.0;
+pub(super) const GAME_OVER_SCORE_FONT_SIZE_PX: f32 = 32.0;
