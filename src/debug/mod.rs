@@ -1,7 +1,7 @@
 mod config;
 mod systems;
 
-use bevy::{input::common_conditions::input_just_pressed, prelude::*};
+use bevy::{dev_tools::fps_overlay::FpsOverlayPlugin, input::common_conditions::input_just_pressed, prelude::*};
 use bevy_inspector_egui::{
     DefaultInspectorConfigPlugin,
     bevy_egui::{EguiPlugin, EguiPrimaryContextPass},
@@ -23,6 +23,7 @@ impl Plugin for DebugPlugin {
     fn build(&self, app: &mut App) {
         app.insert_resource(InspectorVisibility { is_visible: true });
         app.add_plugins((EguiPlugin::default(), DefaultInspectorConfigPlugin));
+        app.add_plugins(FpsOverlayPlugin::default());
         app.add_systems(
             EguiPrimaryContextPass,
             show_world_inspector.run_if(|visibility: Res<InspectorVisibility>| visibility.is_visible),
