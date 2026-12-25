@@ -6,6 +6,8 @@ use bevy_inspector_egui::{
 
 use crate::{debug::config::INSPECTOR_DEFAULT_SIZE_POINTS, game::GameCommand, player::Player};
 
+use super::resources::InspectorVisibility;
+
 pub(super) fn show_world_inspector(world: &mut World) {
     let egui_context = world
         .query_filtered::<&EguiContext, With<PrimaryEguiContext>>()
@@ -44,4 +46,8 @@ pub(super) fn write_end_cmd(keyboard_input: Res<ButtonInput<KeyCode>>, mut msg_w
     keyboard_input
         .just_pressed(KeyCode::KeyK)
         .then(|| msg_writer.write(GameCommand::End));
+}
+
+pub(super) fn toggle_inspector_visibility(mut visibility: ResMut<InspectorVisibility>) {
+    visibility.is_visible = !visibility.is_visible;
 }

@@ -1,19 +1,17 @@
 mod components;
 mod config;
+mod system_sets;
 mod systems;
 mod utils;
 
 use bevy::prelude::*;
 
-pub(crate) use {components::Player, config::PLAYER_SIZE};
+pub(crate) use {components::Player, config::PLAYER_SIZE, system_sets::PlayerJump};
 
 use crate::{
     game::GameState,
     player::systems::{handle_jump, reset_player, spawn_player},
 };
-
-#[derive(SystemSet, Debug, Hash, PartialEq, Eq, Clone)]
-pub(crate) struct PlayerJump;
 
 pub(crate) struct PlayerPlugin;
 

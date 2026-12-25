@@ -1,4 +1,5 @@
 mod config;
+mod obstacles;
 mod rail;
 mod river;
 mod road;
@@ -8,7 +9,8 @@ mod utils;
 use bevy::prelude::*;
 
 pub(crate) use {
-    config::{PLAYABLE_HALF_WIDTH, TEST_STONE_CELL, TEST_TREE_CELL},
+    config::PLAYABLE_HALF_WIDTH,
+    obstacles::config::{TEST_STONE_CELL, TEST_TREE_CELL},
     rail::components::Train,
     river::{
         components::Log,
@@ -22,11 +24,11 @@ pub(crate) use {
 use crate::{
     game::GameState,
     world::{
+        obstacles::systems::{spawn_test_stones, spawn_test_tree},
         rail::systems::{move_trains, reset_trains, spawn_test_railway},
-        systems::{
-            movement::{move_cars, move_logs},
-            setup::{spawn_floor, spawn_light, spawn_test_cars, spawn_test_logs, spawn_test_stones, spawn_test_tree},
-        },
+        river::systems::{move_logs, spawn_test_logs},
+        road::systems::{move_cars, spawn_test_cars},
+        systems::{spawn_floor, spawn_light},
     },
 };
 

@@ -1,7 +1,16 @@
+mod messages;
+mod states;
+mod system_sets;
 mod systems;
 mod types;
 
 use bevy::prelude::*;
+
+pub(crate) use {
+    messages::GameCommand,
+    states::GameState,
+    system_sets::{GameCommandWriter, LogCollision},
+};
 
 use crate::{
     game::systems::{
@@ -10,27 +19,6 @@ use crate::{
     player::PlayerJump,
     world::{LogMovement, VehicleMovement},
 };
-
-#[derive(States, Default, Clone, Copy, PartialEq, Eq, Hash, Debug)]
-pub(crate) enum GameState {
-    #[default]
-    Menu,
-    Playing,
-    GameOver,
-}
-
-#[derive(Message)]
-pub(crate) enum GameCommand {
-    Start,
-    End,
-    Retry,
-}
-
-#[derive(SystemSet, Debug, Hash, PartialEq, Eq, Clone)]
-pub(crate) struct GameCommandWriter;
-
-#[derive(SystemSet, Debug, Hash, PartialEq, Eq, Clone)]
-pub(crate) struct LogCollision;
 
 pub(crate) struct GamePlugin;
 

@@ -1,4 +1,5 @@
 mod config;
+mod resources;
 mod systems;
 
 use bevy::{dev_tools::fps_overlay::FpsOverlayPlugin, input::common_conditions::input_just_pressed, prelude::*};
@@ -8,16 +9,14 @@ use bevy_inspector_egui::{
 };
 
 use crate::{
-    debug::systems::{print_player_position, show_world_inspector, write_end_cmd},
+    debug::{
+        resources::InspectorVisibility,
+        systems::{print_player_position, show_world_inspector, toggle_inspector_visibility, write_end_cmd},
+    },
     game::{GameCommandWriter, GameState},
 };
 
 pub(crate) struct DebugPlugin;
-
-#[derive(Resource)]
-struct InspectorVisibility {
-    is_visible: bool,
-}
 
 impl Plugin for DebugPlugin {
     fn build(&self, app: &mut App) {
@@ -40,8 +39,4 @@ impl Plugin for DebugPlugin {
                 .run_if(in_state(GameState::Playing)),
         );
     }
-}
-
-fn toggle_inspector_visibility(mut visibility: ResMut<InspectorVisibility>) {
-    visibility.is_visible = !visibility.is_visible;
 }
