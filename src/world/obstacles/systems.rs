@@ -1,34 +1,18 @@
 use bevy::prelude::*;
 
-use crate::world::config::{FLOOR_HALF_DEPTH, PLAYABLE_HALF_WIDTH};
-
 use super::config::{
     STONE_COLOR, STONE_SIZE, TEST_STONE_CELL, TEST_TREE_CELL, TREE_FOLIAGE_COLOR, TREE_FOLIAGE_SIZE, TREE_TRUNK_COLOR,
     TREE_TRUNK_SIZE,
 };
 
-pub(in crate::world) fn spawn_test_stones(
+pub(in crate::world) fn spawn_test_stone(
     mut commands: Commands,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
     let mesh = meshes.add(Cuboid::from_size(STONE_SIZE));
     let material = materials.add(StandardMaterial::from_color(STONE_COLOR));
-    let edge_x = PLAYABLE_HALF_WIDTH + 1.0;
     let stone_y = STONE_SIZE.y / 2.0;
-    let mut row = -FLOOR_HALF_DEPTH;
-
-    while row <= FLOOR_HALF_DEPTH {
-        for x in [-edge_x, edge_x] {
-            commands.spawn((
-                Mesh3d(mesh.clone()),
-                MeshMaterial3d(material.clone()),
-                Transform::from_xyz(x, stone_y, row),
-            ));
-        }
-
-        row += 1.0;
-    }
 
     commands.spawn((
         Mesh3d(mesh),

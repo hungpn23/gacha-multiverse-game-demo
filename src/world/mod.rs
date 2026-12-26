@@ -27,7 +27,7 @@ use crate::{
     game::GameState,
     player::PlayerJump,
     world::{
-        obstacles::systems::{spawn_test_stones, spawn_test_tree},
+        obstacles::systems::{spawn_test_stone, spawn_test_tree},
         rail::systems::{move_trains, reset_trains, spawn_test_railway},
         river::systems::{move_logs, spawn_test_logs},
         road::systems::{move_cars, spawn_test_cars},
@@ -47,7 +47,7 @@ impl Plugin for WorldPlugin {
                 spawn_test_cars,
                 spawn_test_logs,
                 spawn_test_railway,
-                spawn_test_stones,
+                spawn_test_stone,
                 spawn_test_tree,
             ),
         );

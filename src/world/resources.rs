@@ -13,7 +13,7 @@ use super::{
 #[derive(Resource)]
 pub(super) struct WorldGenerator {
     pub(super) next_z: i32,
-    rng: ChaCha8Rng,
+    pub(super) rng: ChaCha8Rng,
     consecutive_hazards: u8,
     consecutive_rivers: u8,
 }
@@ -30,6 +30,12 @@ impl Default for WorldGenerator {
 }
 
 impl WorldGenerator {
+    pub(super) fn reset_state(&mut self) {
+        self.next_z = ROWS_MAX_Z;
+        self.consecutive_hazards = 0;
+        self.consecutive_rivers = 0;
+    }
+
     pub(super) fn choose_kind(&mut self) -> RowKind {
         let kind = if self.next_z <= BEGIN_RANDOM_Z && self.consecutive_hazards < MAX_CONSECUTIVE_HAZARDS {
             match self.rng.random_range(0..100) {
@@ -64,6 +70,9 @@ impl WorldGenerator {
 #[derive(Resource)]
 pub(super) struct RowAssets {
     pub(super) mesh: Handle<Mesh>,
+    pub(super) boundary_cube: Handle<Mesh>,
+    pub(super) stone: Handle<StandardMaterial>,
+    pub(super) tree: Handle<StandardMaterial>,
     pub(super) light_grass: Handle<StandardMaterial>,
     pub(super) dark_grass: Handle<StandardMaterial>,
     pub(super) road: Handle<StandardMaterial>,

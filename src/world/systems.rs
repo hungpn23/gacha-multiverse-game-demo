@@ -6,6 +6,10 @@ use super::{
         GRASS_DARK_GREEN, GRASS_LIGHT_GREEN, RIVER_COLOR, ROAD_COLOR, ROW_WIDTH, ROWS_AHEAD_Z, ROWS_MAX_Z,
         TILE_THICKNESS,
     },
+    obstacles::{
+        boundaries::spawn_boundaries,
+        config::{STONE_COLOR, TREE_FOLIAGE_COLOR},
+    },
     rail::config::RAIL_COLOR,
     resources::{RowAssets, WorldGenerator},
 };
@@ -19,6 +23,9 @@ pub(super) fn setup_rows(
     let mut generator = WorldGenerator::default();
     let assets = RowAssets {
         mesh: meshes.add(Cuboid::new(ROW_WIDTH, TILE_THICKNESS, 1.0)),
+        boundary_cube: meshes.add(Cuboid::from_size(Vec3::ONE)),
+        stone: materials.add(StandardMaterial::from_color(STONE_COLOR)),
+        tree: materials.add(StandardMaterial::from_color(TREE_FOLIAGE_COLOR)),
         light_grass: materials.add(StandardMaterial::from_color(GRASS_LIGHT_GREEN)),
         dark_grass: materials.add(StandardMaterial::from_color(GRASS_DARK_GREEN)),
         road: materials.add(StandardMaterial::from_color(ROAD_COLOR)),
@@ -71,7 +78,7 @@ pub(super) fn reset_rows(
         commands.entity(entity).despawn();
     }
 
-    *generator = WorldGenerator::default();
+    generator.reset_state();
     spawn_rows(&mut commands, &mut generator, &assets, -ROWS_AHEAD_Z);
 }
 
@@ -87,13 +94,17 @@ fn spawn_rows(commands: &mut Commands, generator: &mut WorldGenerator, assets: &
             RowKind::River => &assets.river,
         };
 
-        commands.spawn((
-            kind,
-            Name::new(format!("{kind:?} row {z}")),
-            Mesh3d(assets.mesh.clone()),
-            MeshMaterial3d(material.clone()),
-            Transform::from_xyz(0.0, -TILE_THICKNESS / 2.0, z as f32),
-        ));
+        let row = commands
+            .spawn((
+                kind,
+                Name::new(format!("{kind:?} row {z}")),
+                Mesh3d(assets.mesh.clone()),
+                MeshMaterial3d(material.clone()),
+                Transform::from_xyz(0.0, -TILE_THICKNESS / 2.0, z as f32),
+            ))
+            .id();
+
+        spawn_boundaries(commands, assets, &mut generator.rng, row, z);
         generator.next_z -= 1;
     }
 }
