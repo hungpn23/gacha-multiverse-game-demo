@@ -1,3 +1,5 @@
+#![cfg_attr(all(target_os = "windows", not(debug_assertions)), windows_subsystem = "windows")]
+
 mod audio;
 mod camera;
 mod common;
@@ -7,6 +9,8 @@ mod game;
 #[cfg(target_os = "macos")]
 mod macos;
 mod player;
+#[cfg(all(target_os = "windows", not(debug_assertions)))]
+mod windows;
 mod world;
 
 use bevy::prelude::*;
@@ -16,7 +20,9 @@ fn main() -> std::io::Result<()> {
 
     #[cfg(target_os = "macos")]
     app.add_plugins(DefaultPlugins.set(macos::asset_plugin()?));
-    #[cfg(not(target_os = "macos"))]
+    #[cfg(all(target_os = "windows", not(debug_assertions)))]
+    app.add_plugins(DefaultPlugins.set(windows::asset_plugin()?));
+    #[cfg(not(any(target_os = "macos", all(target_os = "windows", not(debug_assertions)))))]
     app.add_plugins(DefaultPlugins);
 
     app.add_plugins(audio::SfxPlugin);

@@ -1,0 +1,33 @@
+#!/bin/bash
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+repo_root="$PWD"
+target=x86_64-pc-windows-gnullvm
+
+if ! command -v x86_64-w64-mingw32-clang >/dev/null || ! command -v llvm-ar >/dev/null; then
+    printf '%s\n' 'Add the UCRT LLVM MinGW bin directory to PATH before running this script.' >&2
+    exit 1
+fi
+
+export CARGO_TARGET_X86_64_PC_WINDOWS_GNULLVM_LINKER=x86_64-w64-mingw32-clang
+export CC_x86_64_pc_windows_gnullvm=x86_64-w64-mingw32-clang
+export AR_x86_64_pc_windows_gnullvm=llvm-ar
+
+cargo build --release --locked --no-default-features --target "$target" --target-dir "$repo_root/target"
+package_id="$(cargo pkgid --locked)"
+version="${package_id##*#}"
+
+output_dir="$repo_root/tmp/itch-windows"
+mkdir -p "$output_dir"
+staging_dir="$(mktemp -d "$output_dir/.package.XXXXXX")"
+trap 'rm -rf -- "$staging_dir"' EXIT
+
+install -m 755 "$repo_root/target/$target/release/demo-game.exe" "$staging_dir/Crossy Run.exe"
+mkdir "$staging_dir/assets"
+rsync -a --exclude='.DS_Store' "$repo_root/assets/" "$staging_dir/assets/"
+
+archive_name="crossy-run-$version-windows-x64.zip"
+(cd "$staging_dir" && zip -qr "$archive_name" 'Crossy Run.exe' assets)
+mv -f "$staging_dir/$archive_name" "$output_dir/$archive_name"
+printf '%s\n' "$output_dir/$archive_name"
