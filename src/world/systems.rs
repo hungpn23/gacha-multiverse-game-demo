@@ -5,12 +5,12 @@ use bevy::{gltf::GltfAssetLabel, prelude::*};
 use super::{
     components::RowKind,
     config::{
-        BEGIN_RANDOM_Z, GRASS_DARK_GREEN, GRASS_LIGHT_GREEN, ROAD_COLOR, ROW_WIDTH, ROWS_AHEAD_Z, ROWS_MAX_Z,
-        TILE_THICKNESS,
+        AMBIENT_LIGHT_BRIGHTNESS, BEGIN_RANDOM_Z, GRASS_DARK_GREEN, GRASS_LIGHT_GREEN, ROAD_COLOR, ROW_WIDTH,
+        ROWS_AHEAD_Z, ROWS_MAX_Z, TILE_THICKNESS,
     },
     obstacles::{
         boundaries::spawn_boundaries,
-        config::{STONE_COLOR, TREE_COLOR},
+        config::{STONE_MODEL_PATH, TREE_MODEL_PATH},
         resources::BlockedCells,
         utils::spawn_grass_obstacles,
     },
@@ -39,8 +39,8 @@ pub(super) fn setup_rows(
         coin: CoinAssets::new(&asset_server),
         mesh: meshes.add(Cuboid::new(ROW_WIDTH, TILE_THICKNESS, 1.0)),
         boundary_cube: meshes.add(Cuboid::from_size(Vec3::ONE)),
-        stone: materials.add(StandardMaterial::from_color(STONE_COLOR)),
-        tree: materials.add(StandardMaterial::from_color(TREE_COLOR)),
+        stone_scene: asset_server.load(GltfAssetLabel::Scene(0).from_asset(STONE_MODEL_PATH)),
+        tree_scene: asset_server.load(GltfAssetLabel::Scene(0).from_asset(TREE_MODEL_PATH)),
         light_grass: materials.add(StandardMaterial::from_color(GRASS_LIGHT_GREEN)),
         dark_grass: materials.add(StandardMaterial::from_color(GRASS_DARK_GREEN)),
         road: materials.add(StandardMaterial::from_color(ROAD_COLOR)),
@@ -173,9 +173,10 @@ fn spawn_rows(
     }
 }
 
-pub(super) fn spawn_light(mut commands: Commands) {
+pub(super) fn spawn_light(mut commands: Commands, mut ambient_light: ResMut<GlobalAmbientLight>) {
     let mut transform = Transform::from_xyz(4.0, 8.0, 4.0);
 
+    ambient_light.brightness = AMBIENT_LIGHT_BRIGHTNESS;
     transform.look_at(Vec3::ZERO, Vec3::Y);
 
     commands.spawn((

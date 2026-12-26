@@ -18,3 +18,4 @@ pub(super) const MAX_CONSECUTIVE_HAZARDS: u8 = 3;
 pub(super) const MAX_CONSECUTIVE_RIVERS: u8 = 2;
 
 pub(super) const ROAD_COLOR: Color = Color::srgb(0.24, 0.29, 0.36);
+pub(super) const AMBIENT_LIGHT_BRIGHTNESS: f32 = 160.0;
