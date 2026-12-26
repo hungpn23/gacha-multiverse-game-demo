@@ -3,12 +3,14 @@ use bevy::prelude::*;
 use super::{
     components::RowKind,
     config::{
-        GRASS_DARK_GREEN, GRASS_LIGHT_GREEN, RIVER_COLOR, ROAD_COLOR, ROW_WIDTH, ROWS_AHEAD_Z, ROWS_MAX_Z,
-        TILE_THICKNESS,
+        BEGIN_RANDOM_Z, GRASS_DARK_GREEN, GRASS_LIGHT_GREEN, RIVER_COLOR, ROAD_COLOR, ROW_WIDTH, ROWS_AHEAD_Z,
+        ROWS_MAX_Z, TILE_THICKNESS,
     },
     obstacles::{
         boundaries::spawn_boundaries,
         config::{STONE_COLOR, TREE_COLOR},
+        resources::BlockedCells,
+        utils::spawn_grass_obstacles,
     },
     rail::config::RAIL_COLOR,
     resources::{RowAssets, WorldGenerator},
@@ -33,7 +35,16 @@ pub(super) fn setup_rows(
         river: materials.add(StandardMaterial::from_color(RIVER_COLOR)),
     };
 
-    spawn_rows(&mut commands, &mut generator, &assets, -ROWS_AHEAD_Z);
+    let mut blocked_cells = BlockedCells::default();
+
+    spawn_rows(
+        &mut commands,
+        &mut generator,
+        &assets,
+        &mut blocked_cells,
+        -ROWS_AHEAD_Z,
+    );
+    commands.insert_resource(blocked_cells);
     commands.insert_resource(generator);
     commands.insert_resource(assets);
 }
@@ -42,6 +53,7 @@ pub(super) fn extend_rows(
     mut commands: Commands,
     mut generator: ResMut<WorldGenerator>,
     assets: Res<RowAssets>,
+    mut blocked_cells: ResMut<BlockedCells>,
     player_components: Single<(&Player, &Transform)>,
 ) {
     let (player, player_transf) = player_components.into_inner();
@@ -50,19 +62,21 @@ pub(super) fn extend_rows(
         let player_z = player_transf.translation.z.round() as i32;
         let required_z = player_z - ROWS_AHEAD_Z;
 
-        spawn_rows(&mut commands, &mut generator, &assets, required_z);
+        spawn_rows(&mut commands, &mut generator, &assets, &mut blocked_cells, required_z);
     }
 }
 
 pub(super) fn despawn_rows_behind_camera(
     mut commands: Commands,
     camera_rig: Res<CameraRig>,
+    mut blocked_cells: ResMut<BlockedCells>,
     rows: Query<(Entity, &Transform), With<RowKind>>,
 ) {
     let max_z = camera_rig.anchor_z() + ROWS_MAX_Z as f32;
 
     for (entity, transf) in &rows {
         if transf.translation.z > max_z {
+            blocked_cells.remove_at_z(transf.translation.z as i32);
             commands.entity(entity).despawn();
         }
     }
@@ -72,6 +86,7 @@ pub(super) fn reset_rows(
     mut commands: Commands,
     mut generator: ResMut<WorldGenerator>,
     assets: Res<RowAssets>,
+    mut blocked_cells: ResMut<BlockedCells>,
     spawned_rows: Query<Entity, With<RowKind>>,
 ) {
     for entity in &spawned_rows {
@@ -79,10 +94,23 @@ pub(super) fn reset_rows(
     }
 
     generator.reset_state();
-    spawn_rows(&mut commands, &mut generator, &assets, -ROWS_AHEAD_Z);
+    *blocked_cells = BlockedCells::default();
+    spawn_rows(
+        &mut commands,
+        &mut generator,
+        &assets,
+        &mut blocked_cells,
+        -ROWS_AHEAD_Z,
+    );
 }
 
-fn spawn_rows(commands: &mut Commands, generator: &mut WorldGenerator, assets: &RowAssets, required_z: i32) {
+fn spawn_rows(
+    commands: &mut Commands,
+    generator: &mut WorldGenerator,
+    assets: &RowAssets,
+    blocked_cells: &mut BlockedCells,
+    required_z: i32,
+) {
     while generator.next_z >= required_z {
         let z = generator.next_z;
         let kind = generator.choose_kind();
@@ -105,6 +133,11 @@ fn spawn_rows(commands: &mut Commands, generator: &mut WorldGenerator, assets: &
             .id();
 
         spawn_boundaries(commands, assets, &mut generator.rng, row, z);
+
+        if kind == RowKind::Grass && z <= BEGIN_RANDOM_Z {
+            spawn_grass_obstacles(commands, assets, &mut generator.rng, blocked_cells, row, z);
+        }
+
         generator.next_z -= 1;
     }
 }

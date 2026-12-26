@@ -6,7 +6,7 @@ use crate::{
         config::{GROUNDED_CENTER_Y, JUMP_DURATION_SECS, JUMP_HEIGHT},
         utils::{cubic_smoothstep, parabolic_height},
     },
-    world::PLAYABLE_HALF_WIDTH,
+    world::BlockedCells,
 };
 
 #[derive(Component, Default, Reflect)]
@@ -33,18 +33,14 @@ impl Player {
         Transform::from_xyz(0.0, GROUNDED_CENTER_Y, 0.0)
     }
 
-    pub(crate) fn is_blocked(next_transl: Vec3) -> bool {
-        next_transl.x.round().abs() > PLAYABLE_HALF_WIDTH
-    }
-
     pub(super) fn before_handle_jump(&mut self) {
         self.just_landed = false;
     }
 
-    pub(super) fn start_jump(&mut self, transform: &Transform, dir: Vec3) {
+    pub(super) fn start_jump(&mut self, transform: &Transform, dir: Vec3, blocked_cells: &BlockedCells) {
         let begin_transl = transform.translation;
         let end_transl = begin_transl + dir;
-        if Self::is_blocked(end_transl) {
+        if blocked_cells.blocked_at(end_transl.xz().round().as_ivec2()) {
             return;
         }
 

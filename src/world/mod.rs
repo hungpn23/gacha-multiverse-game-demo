@@ -10,7 +10,7 @@ mod systems;
 use bevy::prelude::*;
 
 pub(crate) use {
-    config::PLAYABLE_HALF_WIDTH,
+    obstacles::resources::BlockedCells,
     rail::components::Train,
     river::{
         components::Log,

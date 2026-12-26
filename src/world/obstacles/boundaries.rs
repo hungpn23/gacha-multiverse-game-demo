@@ -1,8 +1,7 @@
 use bevy::prelude::*;
 use chacha20::ChaCha8Rng;
-use rand::RngExt;
 
-use super::config::{BOUNDARY_BLOCK_CENTER_Y, BOUNDARY_WIDTH};
+use super::{config::BOUNDARY_WIDTH, utils::spawn_obstacle};
 use crate::world::{
     config::{PLAYABLE_HALF_WIDTH, ROW_WIDTH, TILE_THICKNESS},
     resources::RowAssets,
@@ -38,17 +37,6 @@ pub(in crate::world) fn spawn_boundaries(
     let columns = (-outer_x..=-inner_x).chain(inner_x..=outer_x);
 
     for x in columns {
-        let material = if rng.random_bool(0.5) {
-            &assets.tree
-        } else {
-            &assets.stone
-        };
-
-        commands.spawn((
-            ChildOf(row),
-            Mesh3d(assets.boundary_cube.clone()),
-            MeshMaterial3d(material.clone()),
-            Transform::from_xyz(x as f32, BOUNDARY_BLOCK_CENTER_Y, 0.0),
-        ));
+        spawn_obstacle(commands, assets, rng, row, x);
     }
 }

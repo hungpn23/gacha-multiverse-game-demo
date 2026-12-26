@@ -6,7 +6,7 @@ use crate::{
         types::{LogFilter, VehicleFilter},
     },
     player::{PLAYER_SIZE, Player},
-    world::{LOG_SIZE, LOG_SPEED},
+    world::{BlockedCells, LOG_SIZE, LOG_SPEED},
 };
 
 pub(super) fn write_start_cmd(keyboard_input: Res<ButtonInput<KeyCode>>, mut msg_writer: MessageWriter<GameCommand>) {
@@ -73,6 +73,7 @@ pub(super) fn handle_vehicle_collision(
 
 pub(super) fn handle_log_collision(
     time: Res<Time>,
+    blocked_cells: Res<BlockedCells>,
     player_components: Single<(&mut Player, &mut Transform)>,
     logs: Query<(Entity, &Transform), LogFilter>,
 ) {
@@ -84,7 +85,7 @@ pub(super) fn handle_log_collision(
     if player.riding_log.is_some() {
         let next_transl = player_transf.translation + time.delta_secs() * LOG_SPEED;
 
-        if !Player::is_blocked(next_transl) {
+        if !blocked_cells.blocked_at(next_transl.xz().round().as_ivec2()) {
             player_transf.translation.x = next_transl.x;
         }
     }
