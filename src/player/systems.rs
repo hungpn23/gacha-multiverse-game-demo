@@ -1,24 +1,29 @@
-use bevy::prelude::*;
+use bevy::{gltf::GltfAssetLabel, prelude::*};
 
 use crate::{
     audio::Sfx,
     common::traits::EntityName,
-    player::{PLAYER_SIZE, Player, components::Jump},
+    player::{
+        Player,
+        components::Jump,
+        config::{CHICKEN_MODEL_CENTER, CHICKEN_MODEL_PATH, CHICKEN_MODEL_SCALE},
+    },
     world::BlockedCells,
 };
 
-pub(super) fn spawn_player(
-    mut commands: Commands,
-    mut meshes: ResMut<Assets<Mesh>>,
-    mut materials: ResMut<Assets<StandardMaterial>>,
-) {
-    commands.spawn((
-        Name::new(Player::entity_name()),
-        Player::default(),
-        Player::default_transf(),
-        Mesh3d(meshes.add(Cuboid::from_size(PLAYER_SIZE))),
-        MeshMaterial3d(materials.add(StandardMaterial::default())),
-    ));
+pub(super) fn spawn_player(mut commands: Commands, asset_server: Res<AssetServer>) {
+    let chicken_scene = asset_server.load(GltfAssetLabel::Scene(0).from_asset(CHICKEN_MODEL_PATH));
+    let chicken_transf = Transform::from_translation(-CHICKEN_MODEL_CENTER * CHICKEN_MODEL_SCALE)
+        .with_scale(Vec3::splat(CHICKEN_MODEL_SCALE));
+
+    commands
+        .spawn((
+            Name::new(Player::entity_name()),
+            Player::default(),
+            Player::default_transf(),
+            Visibility::default(),
+        ))
+        .with_child((WorldAssetRoot(chicken_scene), chicken_transf));
 }
 
 pub(super) fn reset_player(player_components: Single<(&mut Player, &mut Transform)>) {
