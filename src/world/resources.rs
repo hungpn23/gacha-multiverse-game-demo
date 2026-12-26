@@ -83,6 +83,6 @@ pub(super) struct RowAssets {
     pub(super) road: Handle<StandardMaterial>,
     pub(super) road_assets: RoadAssets,
     pub(super) rail: RailAssets,
-    pub(super) river: Handle<StandardMaterial>,
-    pub(super) log: Handle<StandardMaterial>,
+    pub(super) river_scene: Handle<WorldAsset>,
+    pub(super) log_scene: Handle<WorldAsset>,
 }

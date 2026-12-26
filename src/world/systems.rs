@@ -1,10 +1,12 @@
-use bevy::prelude::*;
+use std::f32::consts::PI;
+
+use bevy::{gltf::GltfAssetLabel, prelude::*};
 
 use super::{
     components::RowKind,
     config::{
-        BEGIN_RANDOM_Z, GRASS_DARK_GREEN, GRASS_LIGHT_GREEN, RIVER_COLOR, ROAD_COLOR, ROW_WIDTH, ROWS_AHEAD_Z,
-        ROWS_MAX_Z, TILE_THICKNESS,
+        BEGIN_RANDOM_Z, GRASS_DARK_GREEN, GRASS_LIGHT_GREEN, ROAD_COLOR, ROW_WIDTH, ROWS_AHEAD_Z, ROWS_MAX_Z,
+        TILE_THICKNESS,
     },
     obstacles::{
         boundaries::spawn_boundaries,
@@ -14,7 +16,10 @@ use super::{
     },
     rail::{types::RailAssets, utils::spawn_rail},
     resources::{RowAssets, WorldGenerator},
-    river::{config::LOG_COLOR, utils::spawn_logs},
+    river::{
+        config::{LOG_MODEL_PATH, RIVER_MODEL_PATH},
+        utils::spawn_logs,
+    },
     road::{types::RoadAssets, utils::spawn_road},
 };
 use crate::{
@@ -41,8 +46,8 @@ pub(super) fn setup_rows(
         road: materials.add(StandardMaterial::from_color(ROAD_COLOR)),
         road_assets: RoadAssets::new(&asset_server, &mut meshes, &mut materials),
         rail: RailAssets::new(&asset_server, &mut materials),
-        river: materials.add(StandardMaterial::from_color(RIVER_COLOR)),
-        log: materials.add(StandardMaterial::from_color(LOG_COLOR)),
+        river_scene: asset_server.load(GltfAssetLabel::Scene(0).from_asset(RIVER_MODEL_PATH)),
+        log_scene: asset_server.load(GltfAssetLabel::Scene(0).from_asset(LOG_MODEL_PATH)),
     };
 
     let mut blocked_cells = BlockedCells::default();
@@ -125,22 +130,31 @@ fn spawn_rows(
         let z = generator.next_z;
         let kind = generator.choose_kind();
         let material = match kind {
-            RowKind::Grass if z % 2 == 0 => &assets.dark_grass,
-            RowKind::Grass => &assets.light_grass,
-            RowKind::Road => &assets.road,
-            RowKind::Rail => &assets.rail.ground,
-            RowKind::River => &assets.river,
+            RowKind::Grass if z % 2 == 0 => Some(&assets.dark_grass),
+            RowKind::Grass => Some(&assets.light_grass),
+            RowKind::Road => Some(&assets.road),
+            RowKind::Rail => Some(&assets.rail.ground),
+            RowKind::River => None,
         };
+        let mut row_commands = commands.spawn((
+            kind,
+            Name::new(format!("{kind:?} row {z}")),
+            Transform::from_xyz(0.0, -TILE_THICKNESS / 2.0, z as f32),
+            Visibility::default(),
+        ));
 
-        let row = commands
-            .spawn((
-                kind,
-                Name::new(format!("{kind:?} row {z}")),
-                Mesh3d(assets.mesh.clone()),
-                MeshMaterial3d(material.clone()),
-                Transform::from_xyz(0.0, -TILE_THICKNESS / 2.0, z as f32),
-            ))
-            .id();
+        if let Some(material) = material {
+            row_commands.insert((Mesh3d(assets.mesh.clone()), MeshMaterial3d(material.clone())));
+        } else {
+            let river_yaw = if z % 2 == 0 { 0.0 } else { PI };
+
+            row_commands.with_child((
+                WorldAssetRoot(assets.river_scene.clone()),
+                Transform::from_rotation(Quat::from_rotation_y(river_yaw)),
+            ));
+        }
+
+        let row = row_commands.id();
 
         spawn_boundaries(commands, assets, &mut generator.rng, row, z);
 
