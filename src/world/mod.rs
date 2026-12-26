@@ -10,6 +10,7 @@ mod systems;
 use bevy::prelude::*;
 
 pub(crate) use {
+    config::{PLAYABLE_HALF_WIDTH, TILE_THICKNESS},
     obstacles::resources::BlockedCells,
     rail::components::Train,
     river::{

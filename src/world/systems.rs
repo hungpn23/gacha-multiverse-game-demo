@@ -15,7 +15,11 @@ use super::{
     rail::config::RAIL_COLOR,
     resources::{RowAssets, WorldGenerator},
 };
-use crate::{camera::CameraRig, player::Player};
+use crate::{
+    camera::CameraRig,
+    game::{CoinAssets, spawn_grass_coins},
+    player::Player,
+};
 
 pub(super) fn setup_rows(
     mut commands: Commands,
@@ -24,6 +28,7 @@ pub(super) fn setup_rows(
 ) {
     let mut generator = WorldGenerator::default();
     let assets = RowAssets {
+        coin: CoinAssets::new(&mut meshes, &mut materials),
         mesh: meshes.add(Cuboid::new(ROW_WIDTH, TILE_THICKNESS, 1.0)),
         boundary_cube: meshes.add(Cuboid::from_size(Vec3::ONE)),
         stone: materials.add(StandardMaterial::from_color(STONE_COLOR)),
@@ -136,6 +141,7 @@ fn spawn_rows(
 
         if kind == RowKind::Grass && z <= BEGIN_RANDOM_Z {
             spawn_grass_obstacles(commands, assets, &mut generator.rng, blocked_cells, row, z);
+            spawn_grass_coins(commands, &assets.coin, &mut generator.rng, blocked_cells, row, z);
         }
 
         generator.next_z -= 1;

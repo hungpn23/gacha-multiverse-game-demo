@@ -1,6 +1,6 @@
 use bevy::prelude::*;
 
-pub(super) const TILE_THICKNESS: f32 = 0.1;
+pub(crate) const TILE_THICKNESS: f32 = 0.1;
 pub(super) const ROW_WIDTH: f32 = 25.0;
 pub(super) const ROWS_MAX_Z: i32 = 10;
 pub(super) const ROWS_AHEAD_Z: i32 = 20;

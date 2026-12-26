@@ -2,6 +2,8 @@ use bevy::prelude::*;
 use chacha20::ChaCha8Rng;
 use rand::{RngExt, SeedableRng};
 
+use crate::game::CoinAssets;
+
 use super::{
     components::RowKind,
     config::{
@@ -69,6 +71,7 @@ impl WorldGenerator {
 
 #[derive(Resource)]
 pub(super) struct RowAssets {
+    pub(super) coin: CoinAssets,
     pub(super) mesh: Handle<Mesh>,
     pub(super) boundary_cube: Handle<Mesh>,
     pub(super) stone: Handle<StandardMaterial>,
