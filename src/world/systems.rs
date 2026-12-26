@@ -14,6 +14,7 @@ use super::{
     },
     rail::config::RAIL_COLOR,
     resources::{RowAssets, WorldGenerator},
+    road::{types::RoadAssets, utils::spawn_road},
 };
 use crate::{
     camera::CameraRig,
@@ -36,6 +37,7 @@ pub(super) fn setup_rows(
         light_grass: materials.add(StandardMaterial::from_color(GRASS_LIGHT_GREEN)),
         dark_grass: materials.add(StandardMaterial::from_color(GRASS_DARK_GREEN)),
         road: materials.add(StandardMaterial::from_color(ROAD_COLOR)),
+        road_assets: RoadAssets::new(&mut meshes, &mut materials),
         rail: materials.add(StandardMaterial::from_color(RAIL_COLOR)),
         river: materials.add(StandardMaterial::from_color(RIVER_COLOR)),
     };
@@ -142,6 +144,8 @@ fn spawn_rows(
         if kind == RowKind::Grass && z <= BEGIN_RANDOM_Z {
             spawn_grass_obstacles(commands, assets, &mut generator.rng, blocked_cells, row, z);
             spawn_grass_coins(commands, &assets.coin, &mut generator.rng, blocked_cells, row, z);
+        } else if kind == RowKind::Road {
+            spawn_road(commands, &assets.road_assets, &mut generator.rng, row, z);
         }
 
         generator.next_z -= 1;

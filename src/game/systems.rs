@@ -48,7 +48,7 @@ pub(super) fn handle_game_cmd(
 
 pub(super) fn handle_vehicle_collision(
     mut player_transf: Single<&mut Transform, With<Player>>,
-    vehicles: Query<(&Transform, &Aabb, &Visibility), VehicleFilter>,
+    vehicles: Query<(&GlobalTransform, &Aabb, &Visibility), VehicleFilter>,
     mut msg_writer: MessageWriter<GameCommand>,
 ) {
     let player_x = player_transf.translation.x;
@@ -60,9 +60,9 @@ pub(super) fn handle_vehicle_collision(
             continue;
         }
 
-        let vehicle_x = vehicle_transf.translation.x;
-        let is_collide = (player_x - vehicle_x).abs() <= player_half_len + aabb.half_extents.x;
-        let is_same_z = rounded_player_z == vehicle_transf.translation.z;
+        let vehicle_transl = vehicle_transf.translation();
+        let is_collide = (player_x - vehicle_transl.x).abs() <= player_half_len + aabb.half_extents.x;
+        let is_same_z = rounded_player_z == vehicle_transl.z;
 
         if is_same_z && is_collide {
             Player::flatten(&mut player_transf);

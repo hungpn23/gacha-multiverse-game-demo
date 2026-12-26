@@ -10,6 +10,7 @@ use super::{
         BEGIN_RANDOM_Z, MAX_CONSECUTIVE_HAZARDS, MAX_CONSECUTIVE_RIVERS, RAIL_RANGE, RIVER_RANGE, RNG_SEED, ROAD_RANGE,
         ROWS_MAX_Z,
     },
+    road::types::RoadAssets,
 };
 
 #[derive(Resource)]
@@ -79,6 +80,7 @@ pub(super) struct RowAssets {
     pub(super) light_grass: Handle<StandardMaterial>,
     pub(super) dark_grass: Handle<StandardMaterial>,
     pub(super) road: Handle<StandardMaterial>,
+    pub(super) road_assets: RoadAssets,
     pub(super) rail: Handle<StandardMaterial>,
     pub(super) river: Handle<StandardMaterial>,
 }

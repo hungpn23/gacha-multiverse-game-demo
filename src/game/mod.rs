@@ -30,7 +30,7 @@ use crate::{
         handle_game_cmd, handle_log_collision, handle_vehicle_collision, write_retry_cmd, write_start_cmd,
     },
     player::PlayerJump,
-    world::{LogMovement, VehicleMovement},
+    world::LogMovement,
 };
 
 pub(crate) struct GamePlugin;
@@ -56,11 +56,6 @@ impl Plugin for GamePlugin {
                 write_retry_cmd
                     .in_set(GameCommandWriter)
                     .run_if(in_state(GameState::GameOver)),
-                handle_vehicle_collision
-                    .in_set(GameCommandWriter)
-                    .after(PlayerJump)
-                    .after(VehicleMovement)
-                    .run_if(in_state(GameState::Playing)),
                 handle_log_collision
                     .in_set(GameCommandWriter)
                     .in_set(LogCollision)
@@ -69,6 +64,15 @@ impl Plugin for GamePlugin {
                     .run_if(in_state(GameState::Playing)),
             ),
         );
-        app.add_systems(PostUpdate, handle_game_cmd.after(GameCommandWriter));
+        app.add_systems(
+            PostUpdate,
+            (
+                handle_vehicle_collision
+                    .after(TransformSystems::Propagate)
+                    .in_set(GameCommandWriter)
+                    .run_if(in_state(GameState::Playing)),
+                handle_game_cmd.after(GameCommandWriter),
+            ),
+        );
     }
 }
