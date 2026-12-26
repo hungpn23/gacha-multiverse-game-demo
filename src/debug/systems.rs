@@ -1,4 +1,4 @@
-use bevy::prelude::*;
+use bevy::{dev_tools::fps_overlay::FpsOverlayConfig, prelude::*};
 use bevy_inspector_egui::{
     bevy_egui::{EguiContext, PrimaryEguiContext, egui},
     bevy_inspector,
@@ -52,6 +52,8 @@ pub(super) fn write_end_cmd(keyboard_input: Res<ButtonInput<KeyCode>>, mut msg_w
         .then(|| msg_writer.write(GameCommand::End(EndReason::Debug)));
 }
 
-pub(super) fn toggle_inspector_visibility(mut visibility: ResMut<InspectorVisibility>) {
-    visibility.is_visible = !visibility.is_visible;
+pub(super) fn toggle_debug_overlays(mut inspector: ResMut<InspectorVisibility>, mut fps: ResMut<FpsOverlayConfig>) {
+    inspector.is_visible = !inspector.is_visible;
+    fps.enabled = inspector.is_visible;
+    fps.frame_time_graph_config.enabled = inspector.is_visible;
 }
