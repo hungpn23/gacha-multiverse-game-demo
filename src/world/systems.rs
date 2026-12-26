@@ -1,36 +1,28 @@
 use bevy::prelude::*;
 
-use super::{
-    config::{FLOOR_HALF_DEPTH, FLOOR_HALF_LEN, TILE_THICKNESS},
-    rail::config::TEST_RAIL_ROW,
-    utils::floor_color,
+use super::config::{
+    FIRST_GRASS_ROW_Z, FLOOR_HALF_LEN, GRASS_DARK_GREEN, GRASS_LIGHT_GREEN, LAST_GRASS_ROW_Z, TILE_THICKNESS,
 };
 
-pub(super) fn spawn_floor(
+pub(super) fn spawn_grass_rows(
     mut commands: Commands,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
-    let mut z = -FLOOR_HALF_DEPTH;
+    let row_width = FLOOR_HALF_LEN * 2.0 + 1.0;
+    let mesh = meshes.add(Cuboid::new(row_width, TILE_THICKNESS, 1.0));
+    let light_grass = materials.add(StandardMaterial::from_color(GRASS_LIGHT_GREEN));
+    let dark_grass = materials.add(StandardMaterial::from_color(GRASS_DARK_GREEN));
 
-    while z <= FLOOR_HALF_DEPTH {
-        if z == TEST_RAIL_ROW {
-            z += 1.0;
-            continue;
-        }
+    for row_z in (LAST_GRASS_ROW_Z..=FIRST_GRASS_ROW_Z).rev() {
+        let material = if row_z % 2 == 0 { &light_grass } else { &dark_grass };
 
-        let mut x = -FLOOR_HALF_LEN;
-
-        while x <= FLOOR_HALF_LEN {
-            commands.spawn((
-                Mesh3d(meshes.add(Cuboid::new(1.0, TILE_THICKNESS, 1.0))),
-                MeshMaterial3d(materials.add(StandardMaterial::from_color(floor_color(x, z)))),
-                Transform::from_xyz(x, -TILE_THICKNESS / 2.0, z),
-            ));
-            x += 1.0;
-        }
-
-        z += 1.0;
+        commands.spawn((
+            Name::new(format!("Grass row {row_z}")),
+            Mesh3d(mesh.clone()),
+            MeshMaterial3d(material.clone()),
+            Transform::from_xyz(0.0, -TILE_THICKNESS / 2.0, row_z as f32),
+        ));
     }
 }
 

@@ -1,6 +1,5 @@
 use bevy::prelude::*;
 
-pub(in crate::world) const RIVER_COLOR: Color = Color::srgb(0.15, 0.49, 0.72);
 pub(in crate::world) const TEST_RIVER_ROW: f32 = -2.0;
 
 pub(in crate::world) const TEST_LOG_X: f32 = -12.0;

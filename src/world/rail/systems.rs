@@ -8,8 +8,8 @@ use crate::{
 use super::{
     components::Train,
     config::{
-        RAIL_COLOR, TEST_RAIL_ROW, TRAIN_COLOR, TRAIN_SIZE, TRAIN_SPEED, TRAIN_START_X, TRAIN_WAIT_SECS,
-        TRAIN_WARNING_SECS,
+        RAIL_COLOR, TEST_RAIL_ROW, TEST_RAIL_SURFACE_Y, TRAIN_COLOR, TRAIN_SIZE, TRAIN_SPEED, TRAIN_START_X,
+        TRAIN_WAIT_SECS, TRAIN_WARNING_SECS,
     },
     utils::{update_rail_warning, update_train_motion},
 };
@@ -26,7 +26,7 @@ pub(in crate::world) fn spawn_test_railway(
         Name::new("Railway"),
         Mesh3d(meshes.add(Cuboid::new(rail_len, TILE_THICKNESS, 1.0))),
         MeshMaterial3d(rail_material.clone()),
-        Transform::from_xyz(0.0, -TILE_THICKNESS / 2.0, TEST_RAIL_ROW),
+        Transform::from_xyz(0.0, TEST_RAIL_SURFACE_Y - TILE_THICKNESS / 2.0, TEST_RAIL_ROW),
     ));
 
     commands.spawn((

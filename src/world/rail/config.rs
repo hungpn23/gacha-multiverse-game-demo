@@ -1,6 +1,7 @@
 use bevy::prelude::*;
 
 pub(in crate::world) const TEST_RAIL_ROW: f32 = -5.0;
+pub(super) const TEST_RAIL_SURFACE_Y: f32 = 0.01;
 pub(super) const RAIL_COLOR: Color = Color::srgb(0.46, 0.40, 0.35);
 pub(super) const RAIL_WARNING_COLOR: Color = Color::srgb(1.0, 0.03, 0.04);
 pub(super) const RAIL_BLINK_SECS: f32 = 0.2;

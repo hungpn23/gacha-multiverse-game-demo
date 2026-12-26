@@ -1,6 +1,5 @@
 use bevy::prelude::*;
 
-pub(in crate::world) const ROAD_COLOR: Color = Color::srgb(0.24, 0.29, 0.36);
 pub(in crate::world) const ROAD_STRIPE_COLOR: Color = Color::srgb(0.79, 0.83, 0.80);
 pub(in crate::world) const TEST_ROAD_ROW: f32 = -1.0;
 

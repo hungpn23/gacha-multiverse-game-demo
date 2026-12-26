@@ -28,7 +28,7 @@ use crate::{
         rail::systems::{move_trains, reset_trains, spawn_test_railway},
         river::systems::{move_logs, spawn_test_logs},
         road::systems::{move_cars, spawn_test_cars},
-        systems::{spawn_floor, spawn_light},
+        systems::{spawn_grass_rows, spawn_light},
     },
 };
 
@@ -39,7 +39,7 @@ impl Plugin for WorldPlugin {
         app.add_systems(
             Startup,
             (
-                spawn_floor,
+                spawn_grass_rows,
                 spawn_light,
                 spawn_test_cars,
                 spawn_test_logs,
