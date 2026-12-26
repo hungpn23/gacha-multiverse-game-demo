@@ -14,6 +14,7 @@ use super::{
     },
     rail::{types::RailAssets, utils::spawn_train},
     resources::{RowAssets, WorldGenerator},
+    river::{config::LOG_COLOR, utils::spawn_logs},
     road::{types::RoadAssets, utils::spawn_road},
 };
 use crate::{
@@ -40,6 +41,7 @@ pub(super) fn setup_rows(
         road_assets: RoadAssets::new(&mut meshes, &mut materials),
         rail: RailAssets::new(&mut meshes, &mut materials),
         river: materials.add(StandardMaterial::from_color(RIVER_COLOR)),
+        log: materials.add(StandardMaterial::from_color(LOG_COLOR)),
     };
 
     let mut blocked_cells = BlockedCells::default();
@@ -148,6 +150,8 @@ fn spawn_rows(
             spawn_road(commands, &assets.road_assets, &mut generator.rng, row, z);
         } else if kind == RowKind::Rail {
             spawn_train(commands, &assets.rail, &mut generator.rng, row);
+        } else if kind == RowKind::River {
+            spawn_logs(commands, assets, &mut generator.rng, row);
         }
 
         generator.next_z -= 1;

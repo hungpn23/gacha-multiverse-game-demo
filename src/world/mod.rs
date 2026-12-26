@@ -10,14 +10,11 @@ mod systems;
 use bevy::prelude::*;
 
 pub(crate) use {
+    components::RowKind,
     config::{PLAYABLE_HALF_WIDTH, TILE_THICKNESS},
     obstacles::resources::BlockedCells,
     rail::components::Train,
-    river::{
-        components::Log,
-        config::{LOG_SIZE, LOG_SPEED},
-        system_sets::LogMovement,
-    },
+    river::{components::Log, system_sets::LogMovement},
     road::{components::Car, system_sets::VehicleMovement},
 };
 

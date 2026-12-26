@@ -1,4 +1,5 @@
 mod coin;
+mod config;
 mod messages;
 mod score;
 mod screen;

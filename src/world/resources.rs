@@ -84,4 +84,5 @@ pub(super) struct RowAssets {
     pub(super) road_assets: RoadAssets,
     pub(super) rail: RailAssets,
     pub(super) river: Handle<StandardMaterial>,
+    pub(super) log: Handle<StandardMaterial>,
 }

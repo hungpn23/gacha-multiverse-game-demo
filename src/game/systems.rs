@@ -3,10 +3,11 @@ use bevy::{camera::primitives::Aabb, prelude::*};
 use crate::{
     game::{
         GameCommand, GameState,
+        config::DROWN_CENTER_Y,
         types::{LogFilter, VehicleFilter},
     },
     player::{PLAYER_SIZE, Player},
-    world::{BlockedCells, LOG_SIZE, LOG_SPEED},
+    world::{BlockedCells, Log, PLAYABLE_HALF_WIDTH, RowKind},
 };
 
 pub(super) fn write_start_cmd(keyboard_input: Res<ButtonInput<KeyCode>>, mut msg_writer: MessageWriter<GameCommand>) {
@@ -74,38 +75,52 @@ pub(super) fn handle_vehicle_collision(
 pub(super) fn handle_log_collision(
     time: Res<Time>,
     blocked_cells: Res<BlockedCells>,
+    mut msg_writer: MessageWriter<GameCommand>,
     player_components: Single<(&mut Player, &mut Transform)>,
-    logs: Query<(Entity, &Transform), LogFilter>,
+    rows: Query<(Entity, &RowKind, &Transform), Without<Player>>,
+    logs: Query<(Entity, &Log, &Transform, &ChildOf), LogFilter>,
 ) {
     let (mut player, mut player_transf) = player_components.into_inner();
     if !player.just_landed && player.riding_log.is_none() {
         return;
     }
 
-    if player.riding_log.is_some() {
-        let next_transl = player_transf.translation + time.delta_secs() * LOG_SPEED;
+    let rounded_player_z = player_transf.translation.z.round();
+    let river = rows
+        .iter()
+        .find(|(_, kind, transf)| **kind == RowKind::River && transf.translation.z == rounded_player_z);
 
-        if !blocked_cells.blocked_at(next_transl.xz().round().as_ivec2()) {
-            player_transf.translation.x = next_transl.x;
+    let Some((river, _, river_transf)) = river else {
+        player.riding_log = None;
+        return;
+    };
+
+    if let Some(riding_log) = player.riding_log
+        && let Ok((_, log, _, child_of)) = logs.get(riding_log)
+        && child_of.parent() == river
+    {
+        let next_x = (player_transf.translation.x + log.speed * time.delta_secs())
+            .clamp(-PLAYABLE_HALF_WIDTH, PLAYABLE_HALF_WIDTH);
+        let next_cell = IVec2::new(next_x.round() as i32, rounded_player_z as i32);
+
+        if !blocked_cells.blocked_at(next_cell) {
+            player_transf.translation.x = next_x;
         }
     }
 
-    let player_transl = player_transf.translation;
-    let log_half_len = LOG_SIZE.x / 2.0;
+    for (log_entity, _, log_transf, child_of) in &logs {
+        let log_transl = river_transf.transform_point(log_transf.translation);
+        let log_half_len = log_transf.scale.x / 2.0;
+        let is_on_log = (player_transf.translation.x - log_transl.x).abs() <= log_half_len;
 
-    for (log_entity, log_transf) in logs {
-        let log_transl = log_transf.translation;
-        let is_same_row = player_transl.z == log_transl.z;
-        let is_on_log = (player_transl.x - log_transl.x).abs() <= log_half_len;
-        if is_same_row && is_on_log {
+        if child_of.parent() == river && is_on_log {
             player.riding_log = Some(log_entity);
-            if player.just_landed {
-                player_transf.translation.y = (player_transl.y + LOG_SIZE.y).min(0.9);
-            }
-
+            player_transf.translation.y = log_transl.y + (log_transf.scale.y + PLAYER_SIZE.y) / 2.0;
             return;
         }
     }
 
     player.riding_log = None;
+    player_transf.translation.y = DROWN_CENTER_Y;
+    msg_writer.write(GameCommand::End);
 }
