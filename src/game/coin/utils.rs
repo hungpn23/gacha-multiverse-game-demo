@@ -31,8 +31,7 @@ fn spawn_coin(commands: &mut Commands, assets: &CoinAssets, row: Entity, cell: I
     commands.spawn((
         Coin(cell),
         ChildOf(row),
-        Mesh3d(assets.mesh.clone()),
-        MeshMaterial3d(assets.material.clone()),
+        WorldAssetRoot(assets.scene.clone()),
         Transform::from_xyz(cell.x as f32, COIN_CENTER_Y + TILE_THICKNESS / 2.0, 0.0),
     ));
 }

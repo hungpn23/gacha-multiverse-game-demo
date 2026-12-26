@@ -36,7 +36,7 @@ pub(super) fn setup_rows(
 ) {
     let mut generator = WorldGenerator::default();
     let assets = RowAssets {
-        coin: CoinAssets::new(&mut meshes, &mut materials),
+        coin: CoinAssets::new(&asset_server),
         mesh: meshes.add(Cuboid::new(ROW_WIDTH, TILE_THICKNESS, 1.0)),
         boundary_cube: meshes.add(Cuboid::from_size(Vec3::ONE)),
         stone: materials.add(StandardMaterial::from_color(STONE_COLOR)),

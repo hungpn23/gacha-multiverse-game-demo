@@ -1,17 +1,15 @@
-use bevy::prelude::*;
+use bevy::{gltf::GltfAssetLabel, prelude::*};
 
-use super::config::{COIN_COLOR, COIN_SIZE};
+use super::config::COIN_MODEL_PATH;
 
 pub(crate) struct CoinAssets {
-    pub(super) mesh: Handle<Mesh>,
-    pub(super) material: Handle<StandardMaterial>,
+    pub(super) scene: Handle<WorldAsset>,
 }
 
 impl CoinAssets {
-    pub(crate) fn new(meshes: &mut Assets<Mesh>, materials: &mut Assets<StandardMaterial>) -> Self {
+    pub(crate) fn new(asset_server: &AssetServer) -> Self {
         Self {
-            mesh: meshes.add(Cuboid::from_size(COIN_SIZE)),
-            material: materials.add(StandardMaterial::from_color(COIN_COLOR)),
+            scene: asset_server.load(GltfAssetLabel::Scene(0).from_asset(COIN_MODEL_PATH)),
         }
     }
 }
