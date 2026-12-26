@@ -55,6 +55,8 @@ impl Player {
         self.jump = Some(Jump {
             begin_transl,
             end_transl,
+            begin_rotation: transform.rotation,
+            end_rotation: Transform::IDENTITY.looking_to(dir, Vec3::Y).rotation,
             elapsed_secs: 0.0,
         });
         sfx_writer.write(Sfx::Jump);
@@ -74,6 +76,8 @@ impl Player {
 pub(super) struct Jump {
     begin_transl: Vec3,
     end_transl: Vec3,
+    begin_rotation: Quat,
+    end_rotation: Quat,
     elapsed_secs: f32,
 }
 
@@ -84,12 +88,14 @@ impl Jump {
         let is_finished = self.elapsed_secs >= JUMP_DURATION_SECS;
         if is_finished {
             transform.translation = self.end_transl;
+            transform.rotation = self.end_rotation;
         } else {
             let progress = self.elapsed_secs / JUMP_DURATION_SECS;
             let smoothed_progress = cubic_smoothstep(progress);
             let height = parabolic_height(progress, JUMP_HEIGHT);
 
             transform.translation = self.begin_transl.lerp(self.end_transl, smoothed_progress) + Vec3::Y * height;
+            transform.rotation = self.begin_rotation.slerp(self.end_rotation, smoothed_progress);
         }
 
         is_finished

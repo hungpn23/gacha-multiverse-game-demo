@@ -3,18 +3,12 @@ use bevy::{gltf::GltfAssetLabel, prelude::*};
 use crate::{
     audio::Sfx,
     common::traits::EntityName,
-    player::{
-        Player,
-        components::Jump,
-        config::{CHICKEN_MODEL_CENTER, CHICKEN_MODEL_PATH, CHICKEN_MODEL_SCALE},
-    },
+    player::{Player, components::Jump, config::CHICKEN_MODEL_PATH},
     world::BlockedCells,
 };
 
 pub(super) fn spawn_player(mut commands: Commands, asset_server: Res<AssetServer>) {
     let chicken_scene = asset_server.load(GltfAssetLabel::Scene(0).from_asset(CHICKEN_MODEL_PATH));
-    let chicken_transf = Transform::from_translation(-CHICKEN_MODEL_CENTER * CHICKEN_MODEL_SCALE)
-        .with_scale(Vec3::splat(CHICKEN_MODEL_SCALE));
 
     commands
         .spawn((
@@ -23,7 +17,7 @@ pub(super) fn spawn_player(mut commands: Commands, asset_server: Res<AssetServer
             Player::default_transf(),
             Visibility::default(),
         ))
-        .with_child((WorldAssetRoot(chicken_scene), chicken_transf));
+        .with_child(WorldAssetRoot(chicken_scene));
 }
 
 pub(super) fn reset_player(player_components: Single<(&mut Player, &mut Transform)>) {
