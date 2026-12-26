@@ -25,6 +25,7 @@ use crate::{
 
 pub(super) fn setup_rows(
     mut commands: Commands,
+    asset_server: Res<AssetServer>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
@@ -38,7 +39,7 @@ pub(super) fn setup_rows(
         light_grass: materials.add(StandardMaterial::from_color(GRASS_LIGHT_GREEN)),
         dark_grass: materials.add(StandardMaterial::from_color(GRASS_DARK_GREEN)),
         road: materials.add(StandardMaterial::from_color(ROAD_COLOR)),
-        road_assets: RoadAssets::new(&mut meshes, &mut materials),
+        road_assets: RoadAssets::new(&asset_server, &mut meshes, &mut materials),
         rail: RailAssets::new(&mut meshes, &mut materials),
         river: materials.add(StandardMaterial::from_color(RIVER_COLOR)),
         log: materials.add(StandardMaterial::from_color(LOG_COLOR)),
