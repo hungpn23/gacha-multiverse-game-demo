@@ -1,6 +1,7 @@
-use bevy::prelude::*;
+use bevy::{prelude::*, world_serialization::WorldInstanceReady};
 
 use super::{components::Log, config::LOG_WRAP_X};
+use crate::world::resources::RowAssets;
 
 pub(in crate::world) fn move_logs(time: Res<Time>, mut logs: Query<(&Log, &mut Transform)>) {
     let delta_secs = time.delta_secs();
@@ -10,5 +11,22 @@ pub(in crate::world) fn move_logs(time: Res<Time>, mut logs: Query<(&Log, &mut T
         let next_x = transf.translation.x + log.speed * delta_secs;
 
         transf.translation.x = (next_x + LOG_WRAP_X).rem_euclid(wrap_width) - LOG_WRAP_X;
+    }
+}
+
+pub(in crate::world) fn play_river_foam(
+    scene_ready: On<WorldInstanceReady>,
+    mut commands: Commands,
+    assets: Res<RowAssets>,
+    children: Query<&Children>,
+    mut players: Query<&mut AnimationPlayer>,
+) {
+    let (graph, node) = &assets.river_foam_animation;
+
+    for entity in children.iter_descendants(scene_ready.entity) {
+        if let Ok(mut player) = players.get_mut(entity) {
+            player.play(*node).repeat();
+            commands.entity(entity).insert(AnimationGraphHandle(graph.clone()));
+        }
     }
 }

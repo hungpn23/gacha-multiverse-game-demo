@@ -19,6 +19,7 @@ use super::{
     resources::{RowAssets, WorldGenerator},
     river::{
         config::{LOG_MODEL_PATH, RIVER_MODEL_PATH},
+        systems::play_river_foam,
         utils::spawn_logs,
     },
     road::{types::RoadAssets, utils::spawn_road},
@@ -30,8 +31,11 @@ pub(super) fn setup_rows(
     asset_server: Res<AssetServer>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
+    mut animation_graphs: ResMut<Assets<AnimationGraph>>,
 ) {
     let mut generator = WorldGenerator::default();
+    let river_foam_clip = asset_server.load(GltfAssetLabel::Animation(0).from_asset(RIVER_MODEL_PATH));
+    let (river_foam_graph, river_foam_node) = AnimationGraph::from_clip(river_foam_clip);
     let assets = RowAssets {
         coin: CoinAssets::new(&asset_server),
         mesh: meshes.add(Cuboid::new(ROW_WIDTH, TILE_THICKNESS, 1.0)),
@@ -44,6 +48,7 @@ pub(super) fn setup_rows(
         road_assets: RoadAssets::new(&asset_server, &mut meshes, &mut materials),
         rail: RailAssets::new(&asset_server, &mut materials),
         river_scene: asset_server.load(GltfAssetLabel::Scene(0).from_asset(RIVER_MODEL_PATH)),
+        river_foam_animation: (animation_graphs.add(river_foam_graph), river_foam_node),
         log_scene: asset_server.load(GltfAssetLabel::Scene(0).from_asset(LOG_MODEL_PATH)),
     };
 
@@ -145,10 +150,14 @@ fn spawn_rows(
         } else {
             let river_yaw = if z % 2 == 0 { 0.0 } else { PI };
 
-            row_commands.with_child((
-                WorldAssetRoot(assets.river_scene.clone()),
-                Transform::from_rotation(Quat::from_rotation_y(river_yaw)),
-            ));
+            row_commands.with_children(|parent| {
+                parent
+                    .spawn((
+                        WorldAssetRoot(assets.river_scene.clone()),
+                        Transform::from_rotation(Quat::from_rotation_y(river_yaw)),
+                    ))
+                    .observe(play_river_foam);
+            });
         }
 
         let row = row_commands.id();

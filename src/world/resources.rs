@@ -83,5 +83,6 @@ pub(super) struct RowAssets {
     pub(super) road_assets: RoadAssets,
     pub(super) rail: RailAssets,
     pub(super) river_scene: Handle<WorldAsset>,
+    pub(super) river_foam_animation: (Handle<AnimationGraph>, AnimationNodeIndex),
     pub(super) log_scene: Handle<WorldAsset>,
 }
