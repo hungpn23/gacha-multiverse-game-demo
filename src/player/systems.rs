@@ -1,6 +1,7 @@
 use bevy::prelude::*;
 
 use crate::{
+    audio::Sfx,
     common::traits::EntityName,
     player::{PLAYER_SIZE, Player, components::Jump},
     world::BlockedCells,
@@ -31,6 +32,7 @@ pub(super) fn handle_jump(
     keyboard_input: Res<ButtonInput<KeyCode>>,
     time: Res<Time>,
     blocked_cells: Res<BlockedCells>,
+    mut sfx_writer: MessageWriter<Sfx>,
     player_components: Single<(&mut Player, &mut Transform)>,
 ) {
     let (mut player, mut transform) = player_components.into_inner();
@@ -41,9 +43,9 @@ pub(super) fn handle_jump(
 
     if player.jump.is_none() {
         if let Some(pending_jump_dir) = player.pending_jump_dir.take() {
-            player.start_jump(&transform, pending_jump_dir, &blocked_cells);
+            player.start_jump(&transform, &blocked_cells, &mut sfx_writer, pending_jump_dir);
         } else if let Some(jump_dir) = jump_dir.take() {
-            player.start_jump(&transform, jump_dir, &blocked_cells);
+            player.start_jump(&transform, &blocked_cells, &mut sfx_writer, jump_dir);
         }
     }
 

@@ -4,7 +4,11 @@ use bevy_inspector_egui::{
     bevy_inspector,
 };
 
-use crate::{debug::config::INSPECTOR_DEFAULT_SIZE_POINTS, game::GameCommand, player::Player};
+use crate::{
+    debug::config::INSPECTOR_DEFAULT_SIZE_POINTS,
+    game::{EndReason, GameCommand},
+    player::Player,
+};
 
 use super::resources::InspectorVisibility;
 
@@ -45,7 +49,7 @@ pub(super) fn print_player_position(
 pub(super) fn write_end_cmd(keyboard_input: Res<ButtonInput<KeyCode>>, mut msg_writer: MessageWriter<GameCommand>) {
     keyboard_input
         .just_pressed(KeyCode::KeyK)
-        .then(|| msg_writer.write(GameCommand::End));
+        .then(|| msg_writer.write(GameCommand::End(EndReason::Debug)));
 }
 
 pub(super) fn toggle_inspector_visibility(mut visibility: ResMut<InspectorVisibility>) {

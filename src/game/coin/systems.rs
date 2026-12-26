@@ -5,7 +5,7 @@ use super::{
     config::{COIN_HUD_FONT_SIZE_PX, COIN_HUD_RIGHT_PX, COIN_HUD_TOP_PX},
     resources::CoinCount,
 };
-use crate::{game::GameState, player::Player};
+use crate::{audio::Sfx, game::GameState, player::Player};
 
 pub(in crate::game) fn setup_coin_hud(mut commands: Commands, mut count: ResMut<CoinCount>) {
     *count = CoinCount::default();
@@ -30,6 +30,7 @@ pub(in crate::game) fn setup_coin_hud(mut commands: Commands, mut count: ResMut<
 pub(in crate::game) fn collect_coins(
     mut commands: Commands,
     mut count: ResMut<CoinCount>,
+    mut sfx_writer: MessageWriter<Sfx>,
     player_components: Single<(&Player, &Transform)>,
     coins: Query<(Entity, &Coin)>,
     mut label: Single<&mut Text, With<CoinLabel>>,
@@ -44,6 +45,7 @@ pub(in crate::game) fn collect_coins(
                 commands.entity(entity).despawn();
                 count.0 += 1;
                 label.0 = format!("Coin: {}", count.0);
+                sfx_writer.write(Sfx::Coin);
             }
         }
     }

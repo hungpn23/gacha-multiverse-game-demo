@@ -49,7 +49,10 @@ pub(in crate::world) fn spawn_road(
         commands.spawn((
             Name::new(name),
             ChildOf(row),
-            Car { speed },
+            Car {
+                speed,
+                horn_played: false,
+            },
             Mesh3d(mesh.clone()),
             MeshMaterial3d(material.clone()),
             Aabb::from_min_max(-size / 2.0, size / 2.0),

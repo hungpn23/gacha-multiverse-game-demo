@@ -1,3 +1,4 @@
+mod audio;
 mod camera;
 mod common;
 mod debug;
@@ -11,6 +12,7 @@ fn main() {
     let mut app = App::new();
 
     app.add_plugins(DefaultPlugins);
+    app.add_plugins(audio::SfxPlugin);
     app.add_plugins(game::GamePlugin);
     app.add_plugins(camera::CameraPlugin);
     app.add_plugins(debug::DebugPlugin);

@@ -2,7 +2,7 @@ use bevy::{camera::ScalingMode, prelude::*};
 
 use crate::{
     camera::{CameraRig, config::CAMERA_ZOOM_WIDTH, utils::calc_next_camera_transl},
-    game::GameCommand,
+    game::{EndReason, GameCommand},
     player::Player,
 };
 
@@ -60,6 +60,6 @@ pub(super) fn check_player_below_viewport(
         && let Ok(player_pos) = camera.world_to_viewport(camera_global_transf, player_global_transf.translation())
         && player_pos.y > viewport.max.y
     {
-        msg_writer.write(GameCommand::End);
+        msg_writer.write(GameCommand::End(EndReason::Camera));
     }
 }

@@ -1,13 +1,14 @@
 use bevy::{camera::primitives::Aabb, prelude::*};
 
 use crate::{
+    audio::Sfx,
     game::{
-        GameCommand, GameState,
+        EndReason, GameCommand, GameState,
         config::DROWN_CENTER_Y,
         types::{LogFilter, VehicleFilter},
     },
     player::{PLAYER_SIZE, Player},
-    world::{BlockedCells, Log, PLAYABLE_HALF_WIDTH, RowKind},
+    world::{BlockedCells, Car, Log, PLAYABLE_HALF_WIDTH, RowKind},
 };
 
 pub(super) fn write_start_cmd(keyboard_input: Res<ButtonInput<KeyCode>>, mut msg_writer: MessageWriter<GameCommand>) {
@@ -23,51 +24,54 @@ pub(super) fn write_retry_cmd(keyboard_input: Res<ButtonInput<KeyCode>>, mut msg
 }
 
 pub(super) fn handle_game_cmd(
-    mut msg_reader: MessageReader<GameCommand>,
+    mut game_cmd_reader: MessageReader<GameCommand>,
     game_state: Res<State<GameState>>,
     mut next_game_state: ResMut<NextState<GameState>>,
+    mut sfx_writer: MessageWriter<Sfx>,
 ) {
-    let mut target_game_state = None;
-
-    for cmd in msg_reader.read() {
-        if target_game_state.is_some() {
-            continue;
+    let transition = game_cmd_reader.read().find_map(|cmd| match (game_state.get(), cmd) {
+        (GameState::Menu, GameCommand::Start) | (GameState::GameOver, GameCommand::Retry) => {
+            Some((GameState::Playing, Some(Sfx::Click)))
         }
+        (GameState::Playing, GameCommand::End(reason)) => Some((GameState::GameOver, reason.sfx())),
+        _ => None,
+    });
 
-        target_game_state = match (game_state.get(), cmd) {
-            (GameState::Menu, GameCommand::Start) => Some(GameState::Playing),
-            (GameState::Playing, GameCommand::End) => Some(GameState::GameOver),
-            (GameState::GameOver, GameCommand::Retry) => Some(GameState::Playing),
-            _ => None,
-        };
-    }
+    game_cmd_reader.clear();
 
-    if let Some(target_game_state) = target_game_state {
+    if let Some((target_game_state, sound)) = transition {
         next_game_state.set(target_game_state);
+
+        if let Some(sound) = sound {
+            sfx_writer.write(sound);
+        }
     }
 }
 
 pub(super) fn handle_vehicle_collision(
-    mut player_transf: Single<&mut Transform, With<Player>>,
-    vehicles: Query<(&GlobalTransform, &Aabb, &Visibility), VehicleFilter>,
     mut msg_writer: MessageWriter<GameCommand>,
+    mut sfx_writer: MessageWriter<Sfx>,
+    mut player_transf: Single<&mut Transform, With<Player>>,
+    mut vehicles: Query<(&GlobalTransform, &Aabb, &Visibility, Option<&mut Car>), VehicleFilter>,
 ) {
     let player_x = player_transf.translation.x;
     let rounded_player_z = player_transf.translation.z.round();
     let player_half_len = PLAYER_SIZE.x / 2.0;
 
-    for (vehicle_transf, aabb, visibility) in vehicles {
-        if visibility == Visibility::Hidden {
-            continue;
-        }
-
+    for (vehicle_transf, aabb, visibility, car) in &mut vehicles {
         let vehicle_transl = vehicle_transf.translation();
-        let is_collide = (player_x - vehicle_transl.x).abs() <= player_half_len + aabb.half_extents.x;
-        let is_same_z = rounded_player_z == vehicle_transl.z;
+        let horn_distance = player_x - vehicle_transl.x;
+        let collision_distance = player_half_len + aabb.half_extents.x;
 
-        if is_same_z && is_collide {
-            Player::flatten(&mut player_transf);
-            msg_writer.write(GameCommand::End);
+        if *visibility != Visibility::Hidden && rounded_player_z == vehicle_transl.z {
+            if horn_distance.abs() <= collision_distance {
+                Player::flatten(&mut player_transf);
+                msg_writer.write(GameCommand::End(EndReason::Vehicle));
+            } else if let Some(mut car) = car
+                && car.try_horn(horn_distance)
+            {
+                sfx_writer.write(Sfx::Horn);
+            }
         }
     }
 }
@@ -130,5 +134,5 @@ pub(super) fn handle_log_collision(
 
     player.riding_log = None;
     player_transf.translation.y = DROWN_CENTER_Y;
-    msg_writer.write(GameCommand::End);
+    msg_writer.write(GameCommand::End(EndReason::Water));
 }

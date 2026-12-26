@@ -12,7 +12,7 @@ use bevy::prelude::*;
 
 pub(crate) use {
     coin::{CoinAssets, spawn_grass_coins},
-    messages::GameCommand,
+    messages::{EndReason, GameCommand},
     states::GameState,
     system_sets::{GameCommandWriter, LogCollision},
 };

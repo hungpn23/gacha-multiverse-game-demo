@@ -13,3 +13,4 @@ pub(super) const CAR_COLOR: Color = Color::srgb(0.20, 0.55, 0.80);
 pub(super) const TRUCK_COLOR: Color = Color::srgb(0.80, 0.22, 0.20);
 pub(super) const ROAD_STRIPE_COLOR: Color = Color::srgb(0.79, 0.83, 0.80);
 pub(super) const ROAD_STRIPE_SIZE: Vec3 = Vec3::new(0.9, 0.02, 0.06);
+pub(super) const HORN_DISTANCE: f32 = 4.0;

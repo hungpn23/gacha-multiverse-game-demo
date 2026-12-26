@@ -1,6 +1,7 @@
 use bevy::prelude::*;
 
 use crate::{
+    audio::Sfx,
     common::traits::EntityName,
     player::{
         config::{GROUNDED_CENTER_Y, JUMP_DURATION_SECS, JUMP_HEIGHT},
@@ -37,7 +38,13 @@ impl Player {
         self.just_landed = false;
     }
 
-    pub(super) fn start_jump(&mut self, transform: &Transform, dir: Vec3, blocked_cells: &BlockedCells) {
+    pub(super) fn start_jump(
+        &mut self,
+        transform: &Transform,
+        blocked_cells: &BlockedCells,
+        sfx_writer: &mut MessageWriter<Sfx>,
+        dir: Vec3,
+    ) {
         let begin_transl = transform.translation;
         let end_transl = begin_transl + dir;
         if blocked_cells.blocked_at(end_transl.xz().round().as_ivec2()) {
@@ -50,6 +57,7 @@ impl Player {
             end_transl,
             elapsed_secs: 0.0,
         });
+        sfx_writer.write(Sfx::Jump);
     }
 
     pub(super) fn on_jump_finished(&mut self, transform: &mut Transform) {
