@@ -2,7 +2,10 @@ use bevy::prelude::*;
 
 use super::{
     components::CoinLabel,
-    config::{COIN_HUD_FONT_SIZE_PX, COIN_HUD_RIGHT_PX, COIN_HUD_TOP_PX},
+    config::{
+        COIN_HUD_FONT_SIZE_PX, COIN_HUD_PULSE_DURATION_SECS, COIN_HUD_PULSE_SCALE_INCREASE, COIN_HUD_RIGHT_PX,
+        COIN_HUD_TOP_PX,
+    },
     resources::CoinCount,
 };
 use crate::{
@@ -19,7 +22,7 @@ pub(in crate::game) fn setup_coin_hud(mut commands: Commands, mut count: ResMut<
     *count = CoinCount::default();
 
     commands.spawn((
-        CoinLabel,
+        CoinLabel::default(),
         DespawnOnExit(GameState::Playing),
         Text::new("Coin: 0"),
         TextColor(HUD_TEXT_COLOR),
@@ -43,9 +46,10 @@ pub(in crate::game) fn collect_coins(
     mut sfx_writer: MessageWriter<Sfx>,
     player_components: Single<(&Player, &Transform)>,
     coins: Query<(Entity, &Coin)>,
-    mut label: Single<&mut Text, With<CoinLabel>>,
+    label: Single<(&mut Text, &mut CoinLabel)>,
 ) {
     let (player, player_transf) = player_components.into_inner();
+    let (mut text, mut label) = label.into_inner();
 
     if player.just_landed {
         let landed_cell = player_transf.translation.xz().round().as_ivec2();
@@ -54,9 +58,22 @@ pub(in crate::game) fn collect_coins(
             if coin.cell == landed_cell {
                 commands.entity(entity).despawn();
                 count.0 += 1;
-                label.0 = format!("Coin: {}", count.0);
+                text.0 = format!("Coin: {}", count.0);
+                label.pulse_remaining_secs = COIN_HUD_PULSE_DURATION_SECS;
                 sfx_writer.write(Sfx::Coin);
             }
         }
+    }
+}
+
+pub(in crate::game) fn animate_coin_hud(time: Res<Time>, label: Single<(&mut CoinLabel, &mut UiTransform)>) {
+    let (mut label, mut transf) = label.into_inner();
+    if label.pulse_remaining_secs > 0.0 {
+        label.pulse_remaining_secs = (label.pulse_remaining_secs - time.delta_secs()).max(0.0);
+
+        let remaining = label.pulse_remaining_secs / COIN_HUD_PULSE_DURATION_SECS;
+        let pulse = 4.0 * remaining * (1.0 - remaining);
+
+        transf.scale = Vec2::splat(1.0 + COIN_HUD_PULSE_SCALE_INCREASE * pulse);
     }
 }
