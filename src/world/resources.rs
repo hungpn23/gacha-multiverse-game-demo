@@ -2,9 +2,8 @@ use bevy::prelude::*;
 use chacha20::ChaCha8Rng;
 use rand::{RngExt, SeedableRng};
 
-use crate::game::CoinAssets;
-
 use super::{
+    coin::types::CoinAssets,
     components::RowKind,
     config::{
         BEGIN_RANDOM_Z, MAX_CONSECUTIVE_HAZARDS, MAX_CONSECUTIVE_RIVERS, RAIL_RANGE, RIVER_RANGE, RNG_SEED, ROAD_RANGE,

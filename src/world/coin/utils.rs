@@ -7,9 +7,12 @@ use super::{
     config::{COIN_CENTER_Y, COIN_CHANCE},
     types::CoinAssets,
 };
-use crate::world::{BlockedCells, PLAYABLE_HALF_WIDTH, TILE_THICKNESS};
+use crate::world::{
+    config::{PLAYABLE_HALF_WIDTH, TILE_THICKNESS},
+    obstacles::resources::BlockedCells,
+};
 
-pub(crate) fn spawn_grass_coins(
+pub(in crate::world) fn spawn_grass_coins(
     commands: &mut Commands,
     assets: &CoinAssets,
     rng: &mut ChaCha8Rng,
@@ -29,7 +32,7 @@ pub(crate) fn spawn_grass_coins(
 
 fn spawn_coin(commands: &mut Commands, assets: &CoinAssets, row: Entity, cell: IVec2) {
     commands.spawn((
-        Coin(cell),
+        Coin { cell },
         ChildOf(row),
         WorldAssetRoot(assets.scene.clone()),
         Transform::from_xyz(cell.x as f32, COIN_CENTER_Y + TILE_THICKNESS / 2.0, 0.0),

@@ -1,3 +1,4 @@
+mod coin;
 mod components;
 mod config;
 mod obstacles;
@@ -10,8 +11,9 @@ mod systems;
 use bevy::prelude::*;
 
 pub(crate) use {
+    coin::components::Coin,
     components::RowKind,
-    config::{PLAYABLE_HALF_WIDTH, TILE_THICKNESS},
+    config::PLAYABLE_HALF_WIDTH,
     obstacles::resources::BlockedCells,
     rail::components::Train,
     river::{components::Log, system_sets::LogMovement},
@@ -22,6 +24,7 @@ use crate::{
     game::GameState,
     player::PlayerJump,
     world::{
+        coin::systems::rotate_coins,
         rail::systems::move_trains,
         river::systems::move_logs,
         road::systems::move_cars,
@@ -46,6 +49,7 @@ impl Plugin for WorldPlugin {
             (
                 (move_cars, move_trains).in_set(VehicleMovement),
                 move_logs.in_set(LogMovement),
+                rotate_coins,
                 extend_rows.after(PlayerJump).run_if(in_state(GameState::Playing)),
             ),
         );

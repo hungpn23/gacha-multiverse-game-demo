@@ -3,6 +3,7 @@ use std::f32::consts::PI;
 use bevy::{gltf::GltfAssetLabel, prelude::*};
 
 use super::{
+    coin::{types::CoinAssets, utils::spawn_grass_coins},
     components::RowKind,
     config::{
         AMBIENT_LIGHT_BRIGHTNESS, BEGIN_RANDOM_Z, GRASS_DARK_GREEN, GRASS_LIGHT_GREEN, ROAD_COLOR, ROW_WIDTH,
@@ -22,11 +23,7 @@ use super::{
     },
     road::{types::RoadAssets, utils::spawn_road},
 };
-use crate::{
-    camera::CameraRig,
-    game::{CoinAssets, spawn_grass_coins},
-    player::Player,
-};
+use crate::{camera::CameraRig, player::Player};
 
 pub(super) fn setup_rows(
     mut commands: Commands,
