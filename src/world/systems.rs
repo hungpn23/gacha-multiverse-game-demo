@@ -12,7 +12,7 @@ use super::{
         resources::BlockedCells,
         utils::spawn_grass_obstacles,
     },
-    rail::config::RAIL_COLOR,
+    rail::{types::RailAssets, utils::spawn_train},
     resources::{RowAssets, WorldGenerator},
     road::{types::RoadAssets, utils::spawn_road},
 };
@@ -38,7 +38,7 @@ pub(super) fn setup_rows(
         dark_grass: materials.add(StandardMaterial::from_color(GRASS_DARK_GREEN)),
         road: materials.add(StandardMaterial::from_color(ROAD_COLOR)),
         road_assets: RoadAssets::new(&mut meshes, &mut materials),
-        rail: materials.add(StandardMaterial::from_color(RAIL_COLOR)),
+        rail: RailAssets::new(&mut meshes, &mut materials),
         river: materials.add(StandardMaterial::from_color(RIVER_COLOR)),
     };
 
@@ -125,7 +125,7 @@ fn spawn_rows(
             RowKind::Grass if z % 2 == 0 => &assets.dark_grass,
             RowKind::Grass => &assets.light_grass,
             RowKind::Road => &assets.road,
-            RowKind::Rail => &assets.rail,
+            RowKind::Rail => &assets.rail.ground,
             RowKind::River => &assets.river,
         };
 
@@ -146,6 +146,8 @@ fn spawn_rows(
             spawn_grass_coins(commands, &assets.coin, &mut generator.rng, blocked_cells, row, z);
         } else if kind == RowKind::Road {
             spawn_road(commands, &assets.road_assets, &mut generator.rng, row, z);
+        } else if kind == RowKind::Rail {
+            spawn_train(commands, &assets.rail, &mut generator.rng, row);
         }
 
         generator.next_z -= 1;

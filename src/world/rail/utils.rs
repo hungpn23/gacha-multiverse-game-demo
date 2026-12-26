@@ -1,33 +1,64 @@
-use bevy::prelude::*;
+use bevy::{camera::primitives::Aabb, prelude::*};
+use chacha20::ChaCha8Rng;
+use rand::RngExt;
 
 use super::{
     components::Train,
-    config::{RAIL_BLINK_SECS, RAIL_COLOR, RAIL_WARNING_COLOR, TRAIN_SPEED, TRAIN_START_X, TRAIN_WAIT_SECS},
+    config::{MAX_TRAIN_SPEED, MIN_TRAIN_SPEED, RAIL_BLINK_SECS, TRAIN_SIZE, TRAIN_TRAVEL_LIMIT_X, TRAIN_WAIT_SECS},
+    types::RailAssets,
 };
+use crate::{common::traits::EntityName, world::config::TILE_THICKNESS};
 
-pub(super) fn update_rail_warning(materials: &mut Assets<StandardMaterial>, train: &Train, wait_warning_secs: f32) {
-    let is_warning = (TRAIN_WAIT_SECS..wait_warning_secs).contains(&train.cycle_elapsed_secs);
-    let blink_secs = (train.cycle_elapsed_secs - TRAIN_WAIT_SECS).rem_euclid(2.0 * RAIL_BLINK_SECS);
-    let rail_color = if is_warning && blink_secs < RAIL_BLINK_SECS {
-        RAIL_WARNING_COLOR
+pub(in crate::world) fn spawn_train(commands: &mut Commands, assets: &RailAssets, rng: &mut ChaCha8Rng, row: Entity) {
+    let direction = if rng.random_bool(0.5) { -1.0 } else { 1.0 };
+    let speed = direction * rng.random_range(MIN_TRAIN_SPEED..MAX_TRAIN_SPEED);
+    let start_x = -direction * TRAIN_TRAVEL_LIMIT_X;
+    let cycle_elapsed_secs = rng.random_range(0.0..TRAIN_WAIT_SECS);
+    let y = (TRAIN_SIZE.y + TILE_THICKNESS) / 2.0;
+
+    commands.spawn((
+        Name::new(Train::entity_name()),
+        ChildOf(row),
+        Train {
+            cycle_elapsed_secs,
+            speed,
+            start_x,
+        },
+        Mesh3d(assets.train_mesh.clone()),
+        MeshMaterial3d(assets.train_material.clone()),
+        Aabb::from_min_max(-TRAIN_SIZE / 2.0, TRAIN_SIZE / 2.0),
+        Transform::from_xyz(start_x, y, 0.0),
+        Visibility::Hidden,
+    ));
+}
+
+pub(super) fn update_rail_warning(
+    rail_material: &mut MeshMaterial3d<StandardMaterial>,
+    assets: &RailAssets,
+    cycle_elapsed_secs: f32,
+    wait_warning_secs: f32,
+) {
+    let is_warning = (TRAIN_WAIT_SECS..wait_warning_secs).contains(&cycle_elapsed_secs);
+    let blink_secs = (cycle_elapsed_secs - TRAIN_WAIT_SECS).rem_euclid(2.0 * RAIL_BLINK_SECS);
+    let material = if is_warning && blink_secs < RAIL_BLINK_SECS {
+        &assets.warning
     } else {
-        RAIL_COLOR
+        &assets.ground
     };
 
-    if let Some(mut material) = materials.get_mut(&train.rail_material)
-        && material.base_color != rail_color
-    {
-        material.base_color = rail_color;
+    if rail_material.0 != *material {
+        rail_material.0 = material.clone();
     }
 }
 
 pub(super) fn update_train_motion(
-    mut transform: Mut<Transform>,
+    mut transf: Mut<Transform>,
     mut visibility: Mut<Visibility>,
-    cycle_elapsed_secs: f32,
+    train: &Train,
     wait_warning_secs: f32,
 ) {
-    let is_moving = cycle_elapsed_secs >= wait_warning_secs;
+    let is_moving = train.cycle_elapsed_secs >= wait_warning_secs;
+    let next_x = train.start_x + train.speed * (train.cycle_elapsed_secs - wait_warning_secs).max(0.0);
 
     visibility.set_if_neq(if is_moving {
         Visibility::Inherited
@@ -35,8 +66,7 @@ pub(super) fn update_train_motion(
         Visibility::Hidden
     });
 
-    let next_x = TRAIN_START_X + TRAIN_SPEED * (cycle_elapsed_secs - wait_warning_secs).max(0.0);
-    if transform.translation.x != next_x {
-        transform.translation.x = next_x;
+    if transf.translation.x != next_x {
+        transf.translation.x = next_x;
     }
 }
