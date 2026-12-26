@@ -1,3 +1,4 @@
+mod components;
 mod config;
 mod obstacles;
 mod rail;
@@ -30,7 +31,7 @@ use crate::{
         rail::systems::{move_trains, reset_trains, spawn_test_railway},
         river::systems::{move_logs, spawn_test_logs},
         road::systems::{move_cars, spawn_test_cars},
-        systems::{extend_grass_rows, setup_grass_rows, spawn_light},
+        systems::{despawn_rows_behind_camera, extend_rows, reset_rows, setup_rows, spawn_light},
     },
 };
 
@@ -41,7 +42,7 @@ impl Plugin for WorldPlugin {
         app.add_systems(
             Startup,
             (
-                setup_grass_rows,
+                setup_rows,
                 spawn_light,
                 spawn_test_cars,
                 spawn_test_logs,
@@ -50,14 +51,19 @@ impl Plugin for WorldPlugin {
                 spawn_test_tree,
             ),
         );
-        app.add_systems(OnExit(GameState::GameOver), reset_trains);
+        app.add_systems(OnExit(GameState::GameOver), (reset_trains, reset_rows));
+
+        app.add_systems(
+            PostUpdate,
+            despawn_rows_behind_camera.run_if(in_state(GameState::Playing)),
+        );
 
         app.add_systems(
             Update,
             (
                 (move_cars, move_trains).in_set(VehicleMovement),
                 move_logs.in_set(LogMovement),
-                extend_grass_rows.after(PlayerJump).run_if(in_state(GameState::Playing)),
+                extend_rows.after(PlayerJump).run_if(in_state(GameState::Playing)),
             ),
         );
     }

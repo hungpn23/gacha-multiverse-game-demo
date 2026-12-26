@@ -6,12 +6,16 @@ use crate::camera::{
 };
 
 #[derive(Resource)]
-pub(super) struct CameraRig {
+pub(crate) struct CameraRig {
     pub(super) anchor_z: f32,
     scroll_speed: f32,
 }
 
 impl CameraRig {
+    pub(crate) fn anchor_z(&self) -> f32 {
+        self.anchor_z
+    }
+
     pub(super) fn auto_scroll(&mut self, delta_secs: f32) {
         self.anchor_z -= self.scroll_speed * delta_secs;
     }

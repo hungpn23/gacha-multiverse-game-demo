@@ -3,13 +3,12 @@ mod resources;
 mod systems;
 mod utils;
 
+pub(crate) use resources::CameraRig;
+
 use bevy::{camera::CameraUpdateSystems, prelude::*};
 
 use crate::{
-    camera::{
-        resources::CameraRig,
-        systems::{check_player_below_viewport, ctrl_camera, reset_camera, spawn_camera},
-    },
+    camera::systems::{check_player_below_viewport, ctrl_camera, reset_camera, spawn_camera},
     game::{GameCommandWriter, GameState, LogCollision},
 };
 
