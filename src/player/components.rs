@@ -18,6 +18,11 @@ pub(crate) struct Player {
     pub(crate) just_landed: bool,
 }
 
+#[derive(Component, Default)]
+pub(super) struct ChickenModel {
+    pub(super) landing_remaining_secs: f32,
+}
+
 impl EntityName for Player {
     fn entity_name() -> &'static str {
         "Player"

@@ -3,7 +3,14 @@ use bevy::{gltf::GltfAssetLabel, prelude::*};
 use crate::{
     audio::Sfx,
     common::traits::EntityName,
-    player::{Player, components::Jump, config::CHICKEN_MODEL_PATH},
+    player::{
+        Player,
+        components::{ChickenModel, Jump},
+        config::{
+            CHICKEN_MODEL_PATH, GROUNDED_CENTER_Y, LANDING_RECOVERY_SECS, LANDING_SCALE_XZ_INCREASE,
+            LANDING_SCALE_Y_REDUCTION,
+        },
+    },
     world::BlockedCells,
 };
 
@@ -17,7 +24,7 @@ pub(super) fn spawn_player(mut commands: Commands, asset_server: Res<AssetServer
             Player::default_transf(),
             Visibility::default(),
         ))
-        .with_child(WorldAssetRoot(chicken_scene));
+        .with_child((ChickenModel::default(), WorldAssetRoot(chicken_scene)));
 }
 
 pub(super) fn reset_player(player_components: Single<(&mut Player, &mut Transform)>) {
@@ -56,4 +63,38 @@ pub(super) fn handle_jump(
         jump.update(&time, &mut transform)
             .then(|| player.on_jump_finished(&mut transform));
     }
+}
+
+pub(super) fn animate_landing(
+    time: Res<Time>,
+    player_components: Single<(&Player, &Transform)>,
+    model_components: Single<(&mut ChickenModel, &mut Transform), Without<Player>>,
+) {
+    let (player, player_transf) = player_components.into_inner();
+    let (mut model, mut model_transf) = model_components.into_inner();
+
+    if player.just_landed {
+        let on_ground = player.riding_log.is_none() && player_transf.translation.y == GROUNDED_CENTER_Y;
+
+        model.landing_remaining_secs = if on_ground { LANDING_RECOVERY_SECS } else { 0.0 };
+    } else if model.landing_remaining_secs > 0.0 {
+        model.landing_remaining_secs = (model.landing_remaining_secs - time.delta_secs()).max(0.0);
+    }
+
+    let remaining = model.landing_remaining_secs / LANDING_RECOVERY_SECS;
+    let squash = remaining * remaining;
+    let height_scale = 1.0 - LANDING_SCALE_Y_REDUCTION * squash;
+    let width_scale = 1.0 + LANDING_SCALE_XZ_INCREASE * squash;
+    let scale = Vec3::new(width_scale, height_scale, width_scale);
+    if model_transf.scale != scale {
+        model_transf.scale = scale;
+        model_transf.translation.y = (height_scale - 1.0) * GROUNDED_CENTER_Y;
+    }
+}
+
+pub(super) fn reset_landing_pose(model_components: Single<(&mut ChickenModel, &mut Transform)>) {
+    let (mut model, mut transf) = model_components.into_inner();
+
+    model.landing_remaining_secs = 0.0;
+    *transf = Transform::IDENTITY;
 }
