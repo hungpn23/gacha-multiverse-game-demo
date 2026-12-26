@@ -15,7 +15,7 @@ use crate::{
         config::{HUD_TEXT_COLOR, HUD_TEXT_SHADOW},
     },
     player::Player,
-    world::Coin,
+    world::{Coin, CoinPickup},
 };
 
 pub(in crate::game) fn setup_coin_hud(mut commands: Commands, mut count: ResMut<CoinCount>) {
@@ -56,7 +56,7 @@ pub(in crate::game) fn collect_coins(
 
         for (entity, coin) in &coins {
             if coin.cell == landed_cell {
-                commands.entity(entity).despawn();
+                commands.entity(entity).remove::<Coin>().insert(CoinPickup::default());
                 count.0 += 1;
                 text.0 = format!("Coin: {}", count.0);
                 label.pulse_remaining_secs = COIN_HUD_PULSE_DURATION_SECS;

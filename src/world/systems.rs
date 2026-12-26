@@ -37,7 +37,7 @@ pub(super) fn setup_rows(
     let river_foam_clip = asset_server.load(GltfAssetLabel::Animation(0).from_asset(RIVER_MODEL_PATH));
     let (river_foam_graph, river_foam_node) = AnimationGraph::from_clip(river_foam_clip);
     let assets = RowAssets {
-        coin: CoinAssets::new(&asset_server),
+        coin: CoinAssets::new(&asset_server, &mut animation_graphs),
         mesh: meshes.add(Cuboid::new(ROW_WIDTH, TILE_THICKNESS, 1.0)),
         boundary_cube: meshes.add(Cuboid::from_size(Vec3::ONE)),
         stone_scene: asset_server.load(GltfAssetLabel::Scene(0).from_asset(STONE_MODEL_PATH)),

@@ -8,10 +8,10 @@ mod river;
 mod road;
 mod systems;
 
-use bevy::prelude::*;
+use bevy::{app::AnimationSystems, prelude::*};
 
 pub(crate) use {
-    coin::components::Coin,
+    coin::components::{Coin, CoinPickup},
     components::RowKind,
     config::PLAYABLE_HALF_WIDTH,
     obstacles::resources::BlockedCells,
@@ -24,7 +24,7 @@ use crate::{
     game::GameState,
     player::PlayerJump,
     world::{
-        coin::systems::rotate_coins,
+        coin::systems::{animate_coin_pickups, rotate_coins},
         rail::systems::move_trains,
         river::systems::move_logs,
         road::systems::move_cars,
@@ -41,7 +41,10 @@ impl Plugin for WorldPlugin {
 
         app.add_systems(
             PostUpdate,
-            despawn_rows_behind_camera.run_if(in_state(GameState::Playing)),
+            (
+                despawn_rows_behind_camera.run_if(in_state(GameState::Playing)),
+                animate_coin_pickups.before(AnimationSystems),
+            ),
         );
 
         app.add_systems(
