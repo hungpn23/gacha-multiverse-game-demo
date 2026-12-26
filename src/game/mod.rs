@@ -1,3 +1,4 @@
+mod coin;
 mod messages;
 mod score;
 mod screen;
@@ -15,6 +16,10 @@ pub(crate) use {
 };
 
 use self::{
+    coin::{
+        CoinCount,
+        systems::{collect_coins, setup_coin},
+    },
     score::{Score, setup_score, update_score},
     screen::systems::{show_game_over, show_menu},
 };
@@ -33,14 +38,17 @@ impl Plugin for GamePlugin {
     fn build(&self, app: &mut App) {
         app.init_state::<GameState>();
         app.init_resource::<Score>();
+        app.init_resource::<CoinCount>();
         app.add_message::<GameCommand>();
         app.add_systems(OnEnter(GameState::Menu), show_menu);
         app.add_systems(OnEnter(GameState::GameOver), show_game_over);
-        app.add_systems(OnEnter(GameState::Playing), setup_score);
+        app.add_systems(OnEnter(GameState::Playing), (setup_score, setup_coin));
         app.add_systems(
             Update,
             (
-                update_score.after(PlayerJump).run_if(in_state(GameState::Playing)),
+                (update_score, collect_coins)
+                    .after(PlayerJump)
+                    .run_if(in_state(GameState::Playing)),
                 write_start_cmd
                     .in_set(GameCommandWriter)
                     .run_if(in_state(GameState::Menu)),
