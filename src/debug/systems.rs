@@ -4,13 +4,9 @@ use bevy_inspector_egui::{
     bevy_inspector,
 };
 
-use crate::{
-    debug::config::INSPECTOR_DEFAULT_SIZE_POINTS,
-    game::{EndReason, GameCommand},
-    player::Player,
-};
+use crate::player::Player;
 
-use super::resources::InspectorVisibility;
+use super::{config::INSPECTOR_DEFAULT_SIZE_POINTS, resources::InspectorVisibility};
 
 pub(super) fn show_world_inspector(world: &mut World) {
     let egui_context = world
@@ -44,12 +40,6 @@ pub(super) fn print_player_position(
             transform.translation.x, transform.translation.y, transform.translation.z, player.pending_jump_dir
         );
     }
-}
-
-pub(super) fn write_end_cmd(keyboard_input: Res<ButtonInput<KeyCode>>, mut msg_writer: MessageWriter<GameCommand>) {
-    keyboard_input
-        .just_pressed(KeyCode::KeyK)
-        .then(|| msg_writer.write(GameCommand::End(EndReason::Debug)));
 }
 
 pub(super) fn toggle_debug_overlays(mut inspector: ResMut<InspectorVisibility>, mut fps: ResMut<FpsOverlayConfig>) {

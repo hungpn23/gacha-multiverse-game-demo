@@ -12,12 +12,9 @@ use bevy_inspector_egui::{
     bevy_egui::{EguiPlugin, EguiPrimaryContextPass},
 };
 
-use crate::{
-    debug::{
-        resources::InspectorVisibility,
-        systems::{print_player_position, show_world_inspector, toggle_debug_overlays, write_end_cmd},
-    },
-    game::{GameCommandWriter, GameState},
+use self::{
+    resources::InspectorVisibility,
+    systems::{print_player_position, show_world_inspector, toggle_debug_overlays},
 };
 
 pub(crate) struct DebugPlugin;
@@ -47,11 +44,5 @@ impl Plugin for DebugPlugin {
                 .run_if(input_just_pressed(KeyCode::Tab)),
         );
         app.add_systems(Update, print_player_position);
-        app.add_systems(
-            Update,
-            write_end_cmd
-                .in_set(GameCommandWriter)
-                .run_if(in_state(GameState::Playing)),
-        );
     }
 }

@@ -3,8 +3,6 @@ bevy
 .DS_Store
 /.context/.obsidian/workspace.json
 /tmp/
-/highscore.txt
-/highscore.tmp
-/coins.txt
-/coins.tmp
+/progress.json
+/progress.tmp
 /progress.lock

@@ -14,16 +14,14 @@ pub(crate) enum EndReason {
     Vehicle,
     Water,
     Camera,
-    Debug,
 }
 
 impl EndReason {
-    pub(super) fn sfx(&self) -> Option<Sfx> {
+    pub(super) fn sfx(&self) -> Sfx {
         match self {
-            EndReason::Vehicle => Some(Sfx::Crash),
-            EndReason::Water => Some(Sfx::Bubble),
-            EndReason::Camera => Some(Sfx::BehindCamera),
-            EndReason::Debug => None,
+            EndReason::Vehicle => Sfx::Crash,
+            EndReason::Water => Sfx::Bubble,
+            EndReason::Camera => Sfx::BehindCamera,
         }
     }
 }

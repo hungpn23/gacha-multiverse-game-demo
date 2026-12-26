@@ -45,7 +45,7 @@ Chuyển toàn bộ game từ [legacy-src](../legacy-src) sang [src](../src) đ�
 
 - Giữ vòng lặp Menu → Playing → GameOver → Playing. Menu có nút START GAME và Enter. Màn GAME OVER có PLAY AGAIN, R và Enter. Gameplay của lượt chạy trong `Playing`. Xe con và xe tải tiếp tục di chuyển trong cả `Menu` và `GameOver`.
 - Điểm là hàng xa nhất đã đáp. Coin xuất hiện ở ô cỏ hợp lệ, có coin cố định ở hàng −1, chỉ nhặt khi đã đáp. HUD điểm và coin hiện trong lúc chơi. Màn thua hiện Score và Best.
-- Kỷ lục đọc từ `highscore.txt`, cập nhật khi vượt điểm cũ và lưu qua file tạm `highscore.tmp`. Giữ hành vi khi chưa có file, khi dữ liệu hỏng hoặc không thể lưu.
+- Kỷ lục và tổng coin đọc từ `progress.json`. Khi kết thúc lượt, cập nhật kỷ lục nếu vượt điểm cũ và cộng coin của lượt vào tổng. Lưu cả hai qua `progress.tmp` rồi đổi tên sang `progress.json`. Khi chưa có file, cả hai giá trị bắt đầu từ 0.
 - `DebugPlugin` hỗ trợ kiểm tra bằng P để in vị trí và K để chốt lượt thử ở mốc tương ứng. Kiểm tra vòng chơi hoàn chỉnh với debug tắt.
 
 ## 7. Cấu trúc dự án đề xuất

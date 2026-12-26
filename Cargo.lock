@@ -2596,6 +2596,8 @@ dependencies = [
  "bevy-inspector-egui",
  "chacha20",
  "rand",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

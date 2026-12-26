@@ -5,14 +5,15 @@ use std::{
 };
 
 use bevy::prelude::*;
+use serde::{Deserialize, Serialize};
 
-use super::config::{COINS_FILE, COINS_TEMP_FILE, HIGH_SCORE_FILE, HIGH_SCORE_TEMP_FILE, PROGRESS_LOCK_FILE};
+use super::config::{PROGRESS_FILE, PROGRESS_LOCK_FILE, PROGRESS_TEMP_FILE};
 
 #[derive(Resource)]
 pub(in crate::game) struct Progress {
     pub(in crate::game) best_score: SavedCounter,
     pub(in crate::game) total_coins: SavedCounter,
-    pending_coins: u32,
+    pending: ProgressData,
 }
 
 pub(in crate::game) enum SavedCounter {
@@ -31,19 +32,32 @@ impl fmt::Display for SavedCounter {
     }
 }
 
+#[derive(Clone, Copy, Default, Deserialize, PartialEq, Eq, Serialize)]
+struct ProgressData {
+    best_score: u32,
+    total_coins: u32,
+}
+
 impl Progress {
     pub(in crate::game) fn load() -> Self {
+        let saved = read_progress();
+
         Self {
-            best_score: read_counter(HIGH_SCORE_FILE).map_or(SavedCounter::Unavailable, SavedCounter::Available),
-            total_coins: read_counter(COINS_FILE).map_or(SavedCounter::Unavailable, SavedCounter::Available),
-            pending_coins: 0,
+            best_score: saved.map_or(SavedCounter::Unavailable, |data| {
+                SavedCounter::Available(data.best_score)
+            }),
+            total_coins: saved.map_or(SavedCounter::Unavailable, |data| {
+                SavedCounter::Available(data.total_coins)
+            }),
+            pending: ProgressData::default(),
         }
     }
 
     pub(super) fn save_run(&mut self, score: i32, coins: u32) {
-        self.pending_coins = self.pending_coins.saturating_add(coins);
+        self.pending.best_score = self.pending.best_score.max(score.max(0) as u32);
+        self.pending.total_coins = self.pending.total_coins.saturating_add(coins);
 
-        // Keep the lock across both read/modify/write operations, including the temp file renames.
+        // Keep the lock across reading, updating and replacing the save.
         let lock = OpenOptions::new()
             .write(true)
             .create(true)
@@ -54,62 +68,56 @@ impl Progress {
                 Ok(lock)
             });
 
-        if let Err(error) = &lock {
-            error!("Cannot lock {PROGRESS_LOCK_FILE}: {error}");
-        }
+        let Some(saved) = read_progress() else {
+            self.best_score = SavedCounter::Unavailable;
+            self.total_coins = SavedCounter::Unavailable;
+            return;
+        };
 
-        let score = score.max(0) as u32;
-        let pending_coins = self.pending_coins;
+        let updated = ProgressData {
+            best_score: saved.best_score.max(self.pending.best_score),
+            total_coins: saved.total_coins.saturating_add(self.pending.total_coins),
+        };
 
-        self.best_score = save_counter(HIGH_SCORE_FILE, HIGH_SCORE_TEMP_FILE, lock.is_ok(), |best| {
-            best.max(score)
-        });
-        self.total_coins = save_counter(COINS_FILE, COINS_TEMP_FILE, lock.is_ok(), |total| {
-            total.saturating_add(pending_coins)
-        });
+        let result = if saved == updated {
+            Ok(())
+        } else {
+            lock.and_then(|_lock| write_progress(updated))
+        };
 
-        if matches!(self.total_coins, SavedCounter::Available(_)) {
-            self.pending_coins = 0;
+        match result {
+            Ok(()) => {
+                self.best_score = SavedCounter::Available(updated.best_score);
+                self.total_coins = SavedCounter::Available(updated.total_coins);
+                self.pending = ProgressData::default();
+            }
+            Err(error) => {
+                error!("Cannot save {PROGRESS_FILE}: {error}");
+                self.best_score = SavedCounter::NotSaved(updated.best_score);
+                self.total_coins = SavedCounter::NotSaved(updated.total_coins);
+            }
         }
     }
 }
 
-fn read_counter(path: &str) -> Option<u32> {
-    let value = fs::read_to_string(path).and_then(|contents| {
-        contents
-            .trim()
-            .parse::<u32>()
-            .map_err(|error| io::Error::new(ErrorKind::InvalidData, error))
+fn read_progress() -> Option<ProgressData> {
+    let data = fs::read(PROGRESS_FILE).and_then(|bytes| {
+        serde_json::from_slice(&bytes).map_err(|error| io::Error::new(ErrorKind::InvalidData, error))
     });
 
-    match value {
-        Ok(value) => Some(value),
-        Err(error) if error.kind() == ErrorKind::NotFound => Some(0),
+    match data {
+        Ok(data) => Some(data),
+        Err(error) if error.kind() == ErrorKind::NotFound => Some(ProgressData::default()),
         Err(error) => {
-            error!("Cannot read {path}: {error}");
+            error!("Cannot read {PROGRESS_FILE}: {error}");
             None
         }
     }
 }
 
-fn save_counter(path: &str, temp_path: &str, can_write: bool, update: impl FnOnce(u32) -> u32) -> SavedCounter {
-    let Some(current) = read_counter(path) else {
-        return SavedCounter::Unavailable;
-    };
+fn write_progress(progress: ProgressData) -> io::Result<()> {
+    let json = serde_json::to_vec_pretty(&progress)?;
 
-    let next = update(current);
-
-    if next == current {
-        SavedCounter::Available(current)
-    } else if can_write {
-        match fs::write(temp_path, next.to_string()).and_then(|()| fs::rename(temp_path, path)) {
-            Ok(()) => SavedCounter::Available(next),
-            Err(error) => {
-                error!("Cannot save {path}: {error}");
-                SavedCounter::NotSaved(next)
-            }
-        }
-    } else {
-        SavedCounter::NotSaved(next)
-    }
+    fs::write(PROGRESS_TEMP_FILE, json)?;
+    fs::rename(PROGRESS_TEMP_FILE, PROGRESS_FILE)
 }

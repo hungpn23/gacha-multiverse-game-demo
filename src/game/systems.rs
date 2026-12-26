@@ -31,7 +31,7 @@ pub(super) fn handle_game_cmd(
 ) {
     let transition = game_cmd_reader.read().find_map(|cmd| match (game_state.get(), cmd) {
         (GameState::Menu, GameCommand::Start) | (GameState::GameOver, GameCommand::Retry) => {
-            Some((GameState::Playing, Some(Sfx::Click)))
+            Some((GameState::Playing, Sfx::Click))
         }
         (GameState::Playing, GameCommand::End(reason)) => Some((GameState::GameOver, reason.sfx())),
         _ => None,
@@ -41,10 +41,7 @@ pub(super) fn handle_game_cmd(
 
     if let Some((target_game_state, sound)) = transition {
         next_game_state.set(target_game_state);
-
-        if let Some(sound) = sound {
-            sfx_writer.write(sound);
-        }
+        sfx_writer.write(sound);
     }
 }
 
