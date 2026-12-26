@@ -1,11 +1,21 @@
+use std::f32::consts::TAU;
+
 use bevy::prelude::*;
 
 use super::{
     components::{Coin, CoinLabel},
-    config::{COIN_HUD_FONT_SIZE_PX, COIN_HUD_RIGHT_PX, COIN_HUD_TOP_PX},
+    config::{COIN_HUD_FONT_SIZE_PX, COIN_HUD_RIGHT_PX, COIN_HUD_TOP_PX, COIN_ROTATION_PERIOD},
     resources::CoinCount,
 };
 use crate::{audio::Sfx, game::GameState, player::Player};
+
+pub(in crate::game) fn rotate_coins(time: Res<Time>, mut coins: Query<&mut Transform, With<Coin>>) {
+    let rotation_radians = TAU * time.delta_secs() / COIN_ROTATION_PERIOD;
+
+    for mut transform in &mut coins {
+        transform.rotate_local_y(rotation_radians);
+    }
+}
 
 pub(in crate::game) fn setup_coin_hud(mut commands: Commands, mut count: ResMut<CoinCount>) {
     *count = CoinCount::default();

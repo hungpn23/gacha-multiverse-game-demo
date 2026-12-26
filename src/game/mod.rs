@@ -20,7 +20,7 @@ pub(crate) use {
 use self::{
     coin::{
         CoinCount,
-        systems::{collect_coins, setup_coin_hud},
+        systems::{collect_coins, rotate_coins, setup_coin_hud},
     },
     score::{Score, setup_score, update_score},
     screen::systems::{show_game_over, show_menu},
@@ -48,6 +48,7 @@ impl Plugin for GamePlugin {
         app.add_systems(
             Update,
             (
+                rotate_coins,
                 (update_score, collect_coins)
                     .after(PlayerJump)
                     .run_if(in_state(GameState::Playing)),
