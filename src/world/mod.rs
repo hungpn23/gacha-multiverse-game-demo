@@ -1,6 +1,7 @@
 mod config;
 mod obstacles;
 mod rail;
+mod resources;
 mod river;
 mod road;
 mod systems;
@@ -23,12 +24,13 @@ pub(crate) use {
 
 use crate::{
     game::GameState,
+    player::PlayerJump,
     world::{
         obstacles::systems::{spawn_test_stones, spawn_test_tree},
         rail::systems::{move_trains, reset_trains, spawn_test_railway},
         river::systems::{move_logs, spawn_test_logs},
         road::systems::{move_cars, spawn_test_cars},
-        systems::{spawn_grass_rows, spawn_light},
+        systems::{extend_grass_rows, setup_grass_rows, spawn_light},
     },
 };
 
@@ -39,7 +41,7 @@ impl Plugin for WorldPlugin {
         app.add_systems(
             Startup,
             (
-                spawn_grass_rows,
+                setup_grass_rows,
                 spawn_light,
                 spawn_test_cars,
                 spawn_test_logs,
@@ -55,6 +57,7 @@ impl Plugin for WorldPlugin {
             (
                 (move_cars, move_trains).in_set(VehicleMovement),
                 move_logs.in_set(LogMovement),
+                extend_grass_rows.after(PlayerJump).run_if(in_state(GameState::Playing)),
             ),
         );
     }
