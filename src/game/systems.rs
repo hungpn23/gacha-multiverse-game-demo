@@ -6,7 +6,7 @@ use crate::{
         types::{LogFilter, VehicleFilter},
     },
     player::{PLAYER_SIZE, Player},
-    world::{LOG_SIZE, LOG_SPEED, is_test_river_row},
+    world::{LOG_SIZE, LOG_SPEED},
 };
 
 pub(super) fn write_start_cmd(keyboard_input: Res<ButtonInput<KeyCode>>, mut msg_writer: MessageWriter<GameCommand>) {
@@ -75,7 +75,6 @@ pub(super) fn handle_log_collision(
     time: Res<Time>,
     player_components: Single<(&mut Player, &mut Transform)>,
     logs: Query<(Entity, &Transform), LogFilter>,
-    mut msg_writer: MessageWriter<GameCommand>,
 ) {
     let (mut player, mut player_transf) = player_components.into_inner();
     if !player.just_landed && player.riding_log.is_none() {
@@ -108,9 +107,4 @@ pub(super) fn handle_log_collision(
     }
 
     player.riding_log = None;
-
-    if is_test_river_row(player_transl.z) {
-        Player::sink(&mut player_transf);
-        msg_writer.write(GameCommand::End);
-    }
 }

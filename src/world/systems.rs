@@ -8,7 +8,7 @@ use super::{
     },
     obstacles::{
         boundaries::spawn_boundaries,
-        config::{STONE_COLOR, TREE_FOLIAGE_COLOR},
+        config::{STONE_COLOR, TREE_COLOR},
     },
     rail::config::RAIL_COLOR,
     resources::{RowAssets, WorldGenerator},
@@ -25,7 +25,7 @@ pub(super) fn setup_rows(
         mesh: meshes.add(Cuboid::new(ROW_WIDTH, TILE_THICKNESS, 1.0)),
         boundary_cube: meshes.add(Cuboid::from_size(Vec3::ONE)),
         stone: materials.add(StandardMaterial::from_color(STONE_COLOR)),
-        tree: materials.add(StandardMaterial::from_color(TREE_FOLIAGE_COLOR)),
+        tree: materials.add(StandardMaterial::from_color(TREE_COLOR)),
         light_grass: materials.add(StandardMaterial::from_color(GRASS_LIGHT_GREEN)),
         dark_grass: materials.add(StandardMaterial::from_color(GRASS_DARK_GREEN)),
         road: materials.add(StandardMaterial::from_color(ROAD_COLOR)),

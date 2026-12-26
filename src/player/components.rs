@@ -6,7 +6,7 @@ use crate::{
         config::{GROUNDED_CENTER_Y, JUMP_DURATION_SECS, JUMP_HEIGHT},
         utils::{cubic_smoothstep, parabolic_height},
     },
-    world::{PLAYABLE_HALF_WIDTH, TEST_STONE_CELL, TEST_TREE_CELL},
+    world::PLAYABLE_HALF_WIDTH,
 };
 
 #[derive(Component, Default, Reflect)]
@@ -29,21 +29,12 @@ impl Player {
         transform.scale.y = 0.1;
     }
 
-    pub(crate) fn sink(transform: &mut Transform) {
-        transform.translation.y = 0.0;
-        transform.scale.y = 0.3;
-    }
-
     pub(crate) fn default_transf() -> Transform {
         Transform::from_xyz(0.0, GROUNDED_CENTER_Y, 0.0)
     }
 
     pub(crate) fn is_blocked(next_transl: Vec3) -> bool {
-        let next_rounded_xz: Vec2 = next_transl.xz().round();
-
-        next_rounded_xz.x.abs() > PLAYABLE_HALF_WIDTH
-            || next_rounded_xz == TEST_STONE_CELL
-            || next_rounded_xz == TEST_TREE_CELL
+        next_transl.x.round().abs() > PLAYABLE_HALF_WIDTH
     }
 
     pub(super) fn before_handle_jump(&mut self) {

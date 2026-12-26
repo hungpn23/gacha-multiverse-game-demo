@@ -1,45 +1,10 @@
 use bevy::prelude::*;
 
-use crate::{
-    common::traits::EntityName,
-    world::config::{ROW_WIDTH, TILE_THICKNESS},
-};
-
 use super::{
     components::Train,
-    config::{
-        RAIL_COLOR, TEST_RAIL_ROW, TEST_RAIL_SURFACE_Y, TRAIN_COLOR, TRAIN_SIZE, TRAIN_SPEED, TRAIN_START_X,
-        TRAIN_WAIT_SECS, TRAIN_WARNING_SECS,
-    },
+    config::{TRAIN_SPEED, TRAIN_START_X, TRAIN_WAIT_SECS, TRAIN_WARNING_SECS},
     utils::{update_rail_warning, update_train_motion},
 };
-
-pub(in crate::world) fn spawn_test_railway(
-    mut commands: Commands,
-    mut meshes: ResMut<Assets<Mesh>>,
-    mut materials: ResMut<Assets<StandardMaterial>>,
-) {
-    let rail_material = materials.add(StandardMaterial::from_color(RAIL_COLOR));
-
-    commands.spawn((
-        Name::new("Railway"),
-        Mesh3d(meshes.add(Cuboid::new(ROW_WIDTH, TILE_THICKNESS, 1.0))),
-        MeshMaterial3d(rail_material.clone()),
-        Transform::from_xyz(0.0, TEST_RAIL_SURFACE_Y - TILE_THICKNESS / 2.0, TEST_RAIL_ROW),
-    ));
-
-    commands.spawn((
-        Name::new(Train::entity_name()),
-        Train {
-            cycle_elapsed_secs: 0.0,
-            rail_material,
-        },
-        Mesh3d(meshes.add(Cuboid::from_size(TRAIN_SIZE))),
-        MeshMaterial3d(materials.add(StandardMaterial::from_color(TRAIN_COLOR))),
-        Transform::from_xyz(TRAIN_START_X, TRAIN_SIZE.y / 2.0, TEST_RAIL_ROW),
-        Visibility::Hidden,
-    ));
-}
 
 pub(in crate::world) fn move_trains(
     time: Res<Time>,
@@ -56,11 +21,5 @@ pub(in crate::world) fn move_trains(
 
         update_rail_warning(&mut materials, &train, wait_warning_secs);
         update_train_motion(transform, visibility, train.cycle_elapsed_secs, wait_warning_secs);
-    }
-}
-
-pub(in crate::world) fn reset_trains(mut trains: Query<&mut Train>) {
-    for mut train in &mut trains {
-        train.cycle_elapsed_secs = 0.0;
     }
 }
