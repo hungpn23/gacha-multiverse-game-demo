@@ -1,9 +1,13 @@
 use bevy::prelude::*;
 
 use super::{
-    components::GrassRow,
-    config::{FLOOR_HALF_LEN, GRASS_DARK_GREEN, GRASS_LIGHT_GREEN, ROWS_AHEAD_Z, ROWS_MAX_Z, TILE_THICKNESS},
-    resources::GrassRows,
+    components::RowKind,
+    config::{
+        GRASS_DARK_GREEN, GRASS_LIGHT_GREEN, RIVER_COLOR, ROAD_COLOR, ROW_WIDTH, ROWS_AHEAD_Z, ROWS_MAX_Z,
+        TILE_THICKNESS,
+    },
+    rail::config::RAIL_COLOR,
+    resources::{RowAssets, WorldGenerator},
 };
 use crate::{camera::CameraRig, player::Player};
 
@@ -12,21 +16,25 @@ pub(super) fn setup_rows(
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
-    let row_width = FLOOR_HALF_LEN * 2.0 + 1.0;
-    let mut rows = GrassRows {
-        next_z: ROWS_MAX_Z,
-        mesh: meshes.add(Cuboid::new(row_width, TILE_THICKNESS, 1.0)),
+    let mut generator = WorldGenerator::default();
+    let assets = RowAssets {
+        mesh: meshes.add(Cuboid::new(ROW_WIDTH, TILE_THICKNESS, 1.0)),
         light_grass: materials.add(StandardMaterial::from_color(GRASS_LIGHT_GREEN)),
         dark_grass: materials.add(StandardMaterial::from_color(GRASS_DARK_GREEN)),
+        road: materials.add(StandardMaterial::from_color(ROAD_COLOR)),
+        rail: materials.add(StandardMaterial::from_color(RAIL_COLOR)),
+        river: materials.add(StandardMaterial::from_color(RIVER_COLOR)),
     };
 
-    spawn_rows(&mut commands, &mut rows, -ROWS_AHEAD_Z);
-    commands.insert_resource(rows);
+    spawn_rows(&mut commands, &mut generator, &assets, -ROWS_AHEAD_Z);
+    commands.insert_resource(generator);
+    commands.insert_resource(assets);
 }
 
 pub(super) fn extend_rows(
     mut commands: Commands,
-    mut rows: ResMut<GrassRows>,
+    mut generator: ResMut<WorldGenerator>,
+    assets: Res<RowAssets>,
     player_components: Single<(&Player, &Transform)>,
 ) {
     let (player, player_transf) = player_components.into_inner();
@@ -35,14 +43,14 @@ pub(super) fn extend_rows(
         let player_z = player_transf.translation.z.round() as i32;
         let required_z = player_z - ROWS_AHEAD_Z;
 
-        spawn_rows(&mut commands, &mut rows, required_z);
+        spawn_rows(&mut commands, &mut generator, &assets, required_z);
     }
 }
 
 pub(super) fn despawn_rows_behind_camera(
     mut commands: Commands,
     camera_rig: Res<CameraRig>,
-    rows: Query<(Entity, &Transform), With<GrassRow>>,
+    rows: Query<(Entity, &Transform), With<RowKind>>,
 ) {
     let max_z = camera_rig.anchor_z() + ROWS_MAX_Z as f32;
 
@@ -55,34 +63,38 @@ pub(super) fn despawn_rows_behind_camera(
 
 pub(super) fn reset_rows(
     mut commands: Commands,
-    mut rows: ResMut<GrassRows>,
-    spawned_rows: Query<Entity, With<GrassRow>>,
+    mut generator: ResMut<WorldGenerator>,
+    assets: Res<RowAssets>,
+    spawned_rows: Query<Entity, With<RowKind>>,
 ) {
     for entity in &spawned_rows {
         commands.entity(entity).despawn();
     }
 
-    rows.next_z = ROWS_MAX_Z;
-    spawn_rows(&mut commands, &mut rows, -ROWS_AHEAD_Z);
+    *generator = WorldGenerator::default();
+    spawn_rows(&mut commands, &mut generator, &assets, -ROWS_AHEAD_Z);
 }
 
-fn spawn_rows(commands: &mut Commands, rows: &mut GrassRows, required_z: i32) {
-    while rows.next_z >= required_z {
-        let z = rows.next_z;
-        let material = if z % 2 == 0 {
-            &rows.light_grass
-        } else {
-            &rows.dark_grass
+fn spawn_rows(commands: &mut Commands, generator: &mut WorldGenerator, assets: &RowAssets, required_z: i32) {
+    while generator.next_z >= required_z {
+        let z = generator.next_z;
+        let kind = generator.choose_kind();
+        let material = match kind {
+            RowKind::Grass if z % 2 == 0 => &assets.dark_grass,
+            RowKind::Grass => &assets.light_grass,
+            RowKind::Road => &assets.road,
+            RowKind::Rail => &assets.rail,
+            RowKind::River => &assets.river,
         };
 
         commands.spawn((
-            GrassRow,
-            Name::new(format!("Grass row {z}")),
-            Mesh3d(rows.mesh.clone()),
+            kind,
+            Name::new(format!("{kind:?} row {z}")),
+            Mesh3d(assets.mesh.clone()),
             MeshMaterial3d(material.clone()),
             Transform::from_xyz(0.0, -TILE_THICKNESS / 2.0, z as f32),
         ));
-        rows.next_z -= 1;
+        generator.next_z -= 1;
     }
 }
 
