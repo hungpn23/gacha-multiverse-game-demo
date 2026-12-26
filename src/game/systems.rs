@@ -56,19 +56,17 @@ pub(super) fn handle_vehicle_collision(
 ) {
     let player_x = player_transf.translation.x;
     let rounded_player_z = player_transf.translation.z.round();
-    let player_half_len = PLAYER_SIZE.x / 2.0;
 
     for (vehicle_transf, aabb, visibility, car) in &mut vehicles {
         let vehicle_transl = vehicle_transf.translation();
-        let horn_distance = player_x - vehicle_transl.x;
-        let collision_distance = player_half_len + aabb.half_extents.x;
+        let distance_x = player_x - vehicle_transl.x;
 
         if *visibility != Visibility::Hidden && rounded_player_z == vehicle_transl.z {
-            if horn_distance.abs() <= collision_distance {
+            if distance_x.abs() <= aabb.half_extents.x {
                 Player::flatten(&mut player_transf);
                 msg_writer.write(GameCommand::End(EndReason::Vehicle));
             } else if let Some(mut car) = car {
-                car.try_horn(&mut sfx_writer, horn_distance);
+                car.try_horn(&mut sfx_writer, distance_x);
             }
         }
     }
