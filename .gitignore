@@ -5,3 +5,6 @@ bevy
 /tmp/
 /highscore.txt
 /highscore.tmp
+/coins.txt
+/coins.tmp
+/progress.lock

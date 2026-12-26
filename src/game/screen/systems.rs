@@ -4,32 +4,33 @@ use bevy::{
 };
 
 use super::config::{
-    BUTTON_COLOR, BUTTON_FONT_SIZE_PX, BUTTON_HEIGHT_PX, BUTTON_TEXT_COLOR, BUTTON_WIDTH_PX,
-    GAME_OVER_SCORE_FONT_SIZE_PX, HINT_FONT_SIZE_PX, OVERLAY_COLOR, ROW_GAP_PX, TITLE_FONT_SIZE_PX,
+    BUTTON_COLOR, BUTTON_FONT_SIZE_PX, BUTTON_HEIGHT_PX, BUTTON_TEXT_COLOR, BUTTON_WIDTH_PX, DETAILS_FONT_SIZE_PX,
+    HINT_FONT_SIZE_PX, OVERLAY_COLOR, ROW_GAP_PX, TITLE_FONT_SIZE_PX,
 };
-use crate::game::{GameCommand, GameState, score::Score};
+use crate::game::{GameCommand, GameState, coin::CoinCount, progress::Progress, score::Score};
 
-pub(in crate::game) fn show_menu(mut commands: Commands) {
-    spawn_screen(&mut commands, GameState::Menu, "CROSSY RUN", "START GAME");
+pub(in crate::game) fn show_menu(mut commands: Commands, progress: Res<Progress>) {
+    let details = format!("Best: {}\nTotal Coins: {}", progress.best_score, progress.total_coins);
+
+    spawn_screen(&mut commands, GameState::Menu, "CROSSY RUN", "START GAME", details);
 }
 
-pub(in crate::game) fn show_game_over(mut commands: Commands, score: Res<Score>) {
-    let screen = spawn_screen(&mut commands, GameState::GameOver, "GAME OVER", "PLAY AGAIN");
-    let score_label = commands
-        .spawn((
-            Text::new(format!("Score: {}", score.0)),
-            TextFont {
-                font_size: FontSize::Px(GAME_OVER_SCORE_FONT_SIZE_PX),
-                ..default()
-            },
-        ))
-        .id();
+pub(in crate::game) fn show_game_over(
+    mut commands: Commands,
+    score: Res<Score>,
+    coins: Res<CoinCount>,
+    progress: Res<Progress>,
+) {
+    let details = format!(
+        "Score: {}\nBest: {}\nCoins: +{}\nTotal Coins: {}",
+        score.0, progress.best_score, coins.0, progress.total_coins,
+    );
 
-    commands.entity(screen).insert_children(1, &[score_label]);
+    spawn_screen(&mut commands, GameState::GameOver, "GAME OVER", "PLAY AGAIN", details);
 }
 
-fn spawn_screen(commands: &mut Commands, state: GameState, title: &str, button_label: &str) -> Entity {
-    let screen = commands.spawn((
+fn spawn_screen(commands: &mut Commands, state: GameState, title: &str, button_label: &str, details: String) {
+    commands.spawn((
         DespawnOnExit(state),
         Node {
             width: percent(100),
@@ -46,6 +47,14 @@ fn spawn_screen(commands: &mut Commands, state: GameState, title: &str, button_l
                 Text::new(title),
                 TextFont {
                     font_size: FontSize::Px(TITLE_FONT_SIZE_PX),
+                    ..default()
+                },
+            ),
+            (
+                Text::new(details),
+                TextLayout::justify(Justify::Center),
+                TextFont {
+                    font_size: FontSize::Px(DETAILS_FONT_SIZE_PX),
                     ..default()
                 },
             ),
@@ -86,6 +95,4 @@ fn spawn_screen(commands: &mut Commands, state: GameState, title: &str, button_l
             ),
         ],
     ));
-
-    screen.id()
 }
