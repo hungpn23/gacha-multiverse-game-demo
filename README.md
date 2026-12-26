@@ -1,47 +1,124 @@
-# Game project
+# Crossy Road
 
-Crossy Run là game đi theo từng ô qua đường, đường ray và sông để tiến xa nhất có thể. Bản trong `legacy-src/` là mốc hành vi cho việc viết lại toàn bộ game trong `src/`. Mục tiêu là giữ nguyên lối chơi và tổ chức code dễ đọc, dễ sửa, dễ mở rộng.
+Crossy Road is a single-player voxel arcade game built with [Rust](https://www.rust-lang.org/) and [Bevy 0.20.1](https://bevy.org/). Help a chicken cross busy roads, railway tracks, and rivers. Dodge traffic, watch for flashing rail warnings, and ride floating logs to reach the next bank.
 
-Chạy `cargo run` từ thư mục gốc để mở bản `src/`. Bản này đang trong quá trình chuyển đổi. Board và Requirements ghi phạm vi và các bước kiểm tra với bản cũ.
+Your score is the farthest row you reach in a run. Coins collected during a run are added to your lifetime total when the run ends. The game saves your best score and total coins locally.
 
-## Tài liệu dự án
+## Download and play
 
-- [Yêu cầu chi tiết](.context/Requirements.md)
-- [Board công việc](.context/Board/Board.base)
+Get the ZIP for **Windows x64** or **macOS Apple Silicon** from the [itch.io game page](https://hungpn23.itch.io/crossy-road). The current builds run as desktop apps. A browser build is planned.
 
-## Cây thư mục đích
+### Windows x64
 
-`src/` là bản viết lại. Các file dưới đây được bổ sung theo mốc cần dùng. `legacy-src/` giữ mã bản cũ để đối chiếu hành vi.
+1. Extract the entire ZIP.
+2. Open `Crossy Run.exe` in the extracted folder. Keep `assets/` beside the executable.
+
+### macOS Apple Silicon
+
+1. Extract the ZIP and open `Crossy Run.app`.
+2. If macOS blocks the app because it cannot verify the developer, open **System Settings → Privacy & Security** after attempting to launch it.
+3. Find the notice for the app, click **Open Anyway**, and confirm when prompted.
+
+The macOS package produced by this repository uses ad-hoc signing. [Apple's instructions for opening an app from an unidentified developer](https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unidentified-developer-mh40616/mac)
+
+## Controls
+
+| Input | Action |
+| --- | --- |
+| **Enter** or **Start Game** | Start a run |
+| **WASD** or **arrow keys** | Hop one tile in the chosen direction |
+| **R**, **Enter**, or **Play Again** | Start a new run from the Game Over screen |
+
+## Run from source
+
+Install [Rust and Cargo with rustup](https://rustup.rs/) and the native build tools for your platform. On macOS, install the Xcode Command Line Tools. For a native Windows MSVC build, install the Visual Studio Build Tools with the **Desktop development with C++** workload. The build has been checked with Rust 1.100.0.
+
+From the repository root, run:
+
+```sh
+cargo run --locked
+```
+
+The default `dev-tools` feature enables Bevy dynamic linking and the debug tools. **Tab** toggles FPS and the World Inspector. **P** logs the player's position.
+
+To compile a release build with the packaging feature set:
+
+```sh
+cargo build --release --locked --no-default-features
+```
+
+On Windows, copy `assets/` beside `target/release/demo-game.exe` before launching it, or use the Windows ZIP below.
+
+## Build release ZIPs
+
+Run the scripts from the repository root. Both build with `--release --locked --no-default-features` and include the game's models, sound effects, and asset credits.
+
+### macOS Apple Silicon
+
+Use an Apple Silicon Mac with the `aarch64-apple-darwin` Rust toolchain and Xcode Command Line Tools.
+
+```sh
+./scripts/package-macos.sh
+```
+
+The script bundles and signs `Crossy Run.app` and writes `tmp/itch-macos/crossy-run-<version>-macos-arm64.zip`.
+
+### Windows x64 from macOS
+
+Download [LLVM MinGW's UCRT macOS toolchain](https://github.com/mstorsjo/llvm-mingw/releases), extract it, and add its `bin/` directory to `PATH`. The script uses `x86_64-w64-mingw32-clang`, `llvm-ar`, `rsync`, and `zip`.
+
+```sh
+rustup target add x86_64-pc-windows-gnullvm
+export PATH="/path/to/llvm-mingw/bin:$PATH"
+./scripts/package-windows.sh
+```
+
+The script writes `tmp/itch-windows/crossy-run-<version>-windows-x64.zip`, with `Crossy Run.exe` and `assets/` at the archive root.
+
+## Save data
+
+The game writes `progress.json` with `best_score` and `total_coins` at the end of a run.
+
+| Launch method | Save file |
+| --- | --- |
+| Packaged Windows release | `%LOCALAPPDATA%\Crossy Run\progress.json` |
+| Packaged macOS app | `~/Library/Application Support/Crossy Run/progress.json` |
+| Development with `cargo run` from the repo root | `progress.json` in the repo root |
+
+## Project layout
 
 ```text
+assets/
+├── models/         GLB models and model animations
+├── sfx/            WAV sound effects
+└── CREDITS.txt     Asset attribution
+scripts/
+├── package-macos.sh
+└── package-windows.sh
 src/
-├── main.rs                  # Đăng ký các plugin của ứng dụng
-├── game/
-│   ├── mod.rs               # GamePlugin
-│   ├── state.rs             # GameState
-│   ├── schedule.rs          # PlaySet và các ràng buộc thứ tự
-│   └── flow.rs              # RunRequest và system chuyển trạng thái
-├── camera/
-│   ├── mod.rs               # CameraPlugin và CameraRig
-│   ├── systems.rs           # Tạo camera và bám theo nhân vật
-│   └── config.rs            # Góc nhìn, tầm nhìn, tốc độ bám và tự cuộn
-├── player/
-│   ├── mod.rs               # PlayerPlugin
-│   ├── components.rs        # Player (jump, pending_jump_dir), Jump, RidingLog
-│   ├── systems.rs           # Tạo nhân vật, xử lý nhảy và reset
-│   └── config.rs            # Thời lượng và độ cao cú nhảy
-├── world/
-│   ├── mod.rs               # WorldPlugin
-│   ├── generation.rs        # Sinh và dọn các hàng
-│   ├── vehicle.rs           # Xe, tàu, đèn và va chạm
-│   ├── river.rs             # Gỗ trôi, nhân vật đứng trên gỗ và rơi nước
-│   ├── movement.rs          # Chuyển động quay vòng dùng chung cho xe và gỗ
-│   └── config.rs            # Seed, kích thước hàng, mật độ và thông số chướng ngại
-├── ui/
-│   ├── mod.rs               # UiPlugin
-│   ├── screens.rs           # Menu và màn kết thúc
-│   └── hud.rs               # Hiển thị điểm và coin
-└── debug/
-    ├── mod.rs               # DebugPlugin
-    └── systems.rs           # In vị trí để quan sát chuyển động
+├── main.rs         App entry point and plugin registration
+├── macos.rs        macOS bundle asset and save paths
+├── windows.rs      Windows release asset and save paths
+├── audio/          Sound loading and playback
+├── camera/         Camera setup and follow movement
+├── common/         Shared traits
+├── debug/          Development-only FPS, inspector, and position tools
+├── game/           Run state, collision rules, screens, HUD, and save data
+├── player/         Input, hopping, and character animation
+└── world/          Row generation, obstacles, vehicles, rivers, and coin entities
+.context/          Project requirements and development board
 ```
+
+See the [project requirements](.context/Requirements.md) and [development board](.context/Board/Board.base) for background on the rewrite.
+
+## Checks
+
+```sh
+cargo fmt --check
+cargo clippy --locked --all-targets -- -D warnings
+cargo test --locked
+```
+
+## Credits
+
+The chicken model is by Spagheti and is licensed under CC BY 4.0. It was resized, reoriented, and recolored for the game. [Asset credits](assets/CREDITS.txt)
