@@ -78,7 +78,7 @@ pub(super) fn handle_log_collision(
     mut msg_writer: MessageWriter<GameCommand>,
     player_components: Single<(&mut Player, &mut Transform)>,
     rows: Query<(Entity, &RowKind, &Transform), Without<Player>>,
-    logs: Query<(Entity, &Log, &Transform, &ChildOf), LogFilter>,
+    mut logs: Query<(Entity, &mut Log, &Transform, &ChildOf), LogFilter>,
 ) {
     let (mut player, mut player_transf) = player_components.into_inner();
     if !player.just_landed && player.riding_log.is_none() {
@@ -116,12 +116,16 @@ pub(super) fn handle_log_collision(
         }
     }
 
-    for (log_entity, _, log_transf, child_of) in &logs {
+    for (log_entity, mut log, log_transf, child_of) in &mut logs {
         let log_transl = river_transf.transform_point(log_transf.translation);
         let log_half_len = log_transf.scale.x / 2.0;
         let is_on_log = (player_transf.translation.x - log_transl.x).abs() <= log_half_len;
 
         if child_of.parent() == river && is_on_log {
+            if player.just_landed {
+                log.on_player_landed(log_transf.translation.y);
+            }
+
             player.riding_log = Some(log_entity);
             player_transf.translation.y = log_transl.y + (log_transf.scale.y + PLAYER_SIZE.y) / 2.0;
             return;
