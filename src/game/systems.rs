@@ -86,13 +86,21 @@ pub(super) fn handle_log_collision(
     }
 
     let rounded_player_z = player_transf.translation.z.round();
-    let river = rows
-        .iter()
-        .find(|(_, kind, transf)| **kind == RowKind::River && transf.translation.z == rounded_player_z);
 
-    let Some((river, _, river_transf)) = river else {
-        player.riding_log = None;
-        return;
+    let landed_row = rows
+        .iter()
+        .find(|(_, _, transf)| transf.translation.z == rounded_player_z);
+
+    let (river, river_transf) = match landed_row {
+        Some((entity, RowKind::River, transf)) => (entity, transf),
+        _ => {
+            if player.just_landed && landed_row.is_some() {
+                player_transf.translation.x = player_transf.translation.x.round();
+            }
+
+            player.riding_log = None;
+            return;
+        }
     };
 
     if let Some(riding_log) = player.riding_log
