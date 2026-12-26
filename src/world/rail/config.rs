@@ -1,8 +1,8 @@
 use bevy::prelude::*;
 
-pub(super) const RAIL_COLOR: Color = Color::srgb(0.46, 0.40, 0.35);
+pub(super) const RAIL_COLOR: Color = Color::srgb_u8(0x49, 0x46, 0x55);
 pub(super) const RAIL_MODEL_PATH: &str = "models/voxel_rail.glb";
-pub(super) const RAIL_WARNING_COLOR: Color = Color::srgb(1.0, 0.03, 0.04);
+pub(super) const RAIL_WARNING_COLOR: Color = Color::srgb_u8(0xFF, 0x4B, 0x38);
 pub(super) const RAIL_BLINK_SECS: f32 = 0.2;
 
 pub(super) const MIN_TRAIN_SPEED: f32 = 40.0;

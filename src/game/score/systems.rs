@@ -5,7 +5,13 @@ use super::{
     config::{SCORE_HUD_FONT_SIZE_PX, SCORE_HUD_LEFT_PX, SCORE_HUD_TOP_PX},
     resources::Score,
 };
-use crate::{game::GameState, player::Player};
+use crate::{
+    game::{
+        GameState,
+        config::{HUD_TEXT_COLOR, HUD_TEXT_SHADOW},
+    },
+    player::Player,
+};
 
 pub(in crate::game) fn setup_score(mut commands: Commands, mut score: ResMut<Score>) {
     *score = Score::default();
@@ -14,6 +20,8 @@ pub(in crate::game) fn setup_score(mut commands: Commands, mut score: ResMut<Sco
         ScoreLabel,
         DespawnOnExit(GameState::Playing),
         Text::new(score.0.to_string()),
+        TextColor(HUD_TEXT_COLOR),
+        HUD_TEXT_SHADOW,
         TextFont {
             font_size: FontSize::Px(SCORE_HUD_FONT_SIZE_PX),
             ..default()

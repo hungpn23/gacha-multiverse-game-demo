@@ -1,7 +1,8 @@
 use bevy::prelude::*;
 
-pub(super) const OVERLAY_COLOR: Color = Color::srgba(0.03, 0.07, 0.12, 0.85);
-pub(super) const BUTTON_COLOR: Color = Color::srgb(0.21, 0.58, 0.33);
+pub(super) const OVERLAY_COLOR: Color = Color::srgba_u8(0x1C, 0x2A, 0x40, 184);
+pub(super) const BUTTON_COLOR: Color = Color::srgb_u8(0x84, 0xC8, 0x4F);
+pub(super) const BUTTON_TEXT_COLOR: Color = Color::srgb_u8(0x26, 0x34, 0x47);
 pub(super) const ROW_GAP_PX: f32 = 20.0;
 pub(super) const TITLE_FONT_SIZE_PX: f32 = 52.0;
 pub(super) const BUTTON_WIDTH_PX: f32 = 240.0;

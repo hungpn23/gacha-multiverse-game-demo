@@ -7,7 +7,14 @@ use super::{
     config::{COIN_HUD_FONT_SIZE_PX, COIN_HUD_RIGHT_PX, COIN_HUD_TOP_PX, COIN_ROTATION_PERIOD},
     resources::CoinCount,
 };
-use crate::{audio::Sfx, game::GameState, player::Player};
+use crate::{
+    audio::Sfx,
+    game::{
+        GameState,
+        config::{HUD_TEXT_COLOR, HUD_TEXT_SHADOW},
+    },
+    player::Player,
+};
 
 pub(in crate::game) fn rotate_coins(time: Res<Time>, mut coins: Query<&mut Transform, With<Coin>>) {
     let rotation_radians = TAU * time.delta_secs() / COIN_ROTATION_PERIOD;
@@ -24,6 +31,8 @@ pub(in crate::game) fn setup_coin_hud(mut commands: Commands, mut count: ResMut<
         CoinLabel,
         DespawnOnExit(GameState::Playing),
         Text::new("Coin: 0"),
+        TextColor(HUD_TEXT_COLOR),
+        HUD_TEXT_SHADOW,
         TextFont {
             font_size: FontSize::Px(COIN_HUD_FONT_SIZE_PX),
             ..default()

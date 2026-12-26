@@ -4,8 +4,8 @@ use bevy::{
 };
 
 use super::config::{
-    BUTTON_COLOR, BUTTON_FONT_SIZE_PX, BUTTON_HEIGHT_PX, BUTTON_WIDTH_PX, GAME_OVER_SCORE_FONT_SIZE_PX,
-    HINT_FONT_SIZE_PX, OVERLAY_COLOR, ROW_GAP_PX, TITLE_FONT_SIZE_PX,
+    BUTTON_COLOR, BUTTON_FONT_SIZE_PX, BUTTON_HEIGHT_PX, BUTTON_TEXT_COLOR, BUTTON_WIDTH_PX,
+    GAME_OVER_SCORE_FONT_SIZE_PX, HINT_FONT_SIZE_PX, OVERLAY_COLOR, ROW_GAP_PX, TITLE_FONT_SIZE_PX,
 };
 use crate::game::{GameCommand, GameState, score::Score};
 
@@ -61,6 +61,7 @@ fn spawn_screen(commands: &mut Commands, state: GameState, title: &str, button_l
                 BackgroundColor(BUTTON_COLOR),
                 children![(
                     Text::new(button_label),
+                    TextColor(BUTTON_TEXT_COLOR),
                     TextFont {
                         font_size: FontSize::Px(BUTTON_FONT_SIZE_PX),
                         ..default()
