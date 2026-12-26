@@ -67,10 +67,8 @@ pub(super) fn handle_vehicle_collision(
             if horn_distance.abs() <= collision_distance {
                 Player::flatten(&mut player_transf);
                 msg_writer.write(GameCommand::End(EndReason::Vehicle));
-            } else if let Some(mut car) = car
-                && car.try_horn(horn_distance)
-            {
-                sfx_writer.write(Sfx::Horn);
+            } else if let Some(mut car) = car {
+                car.try_horn(&mut sfx_writer, horn_distance);
             }
         }
     }
