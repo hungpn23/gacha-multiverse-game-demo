@@ -55,7 +55,7 @@ pub(in crate::world) fn spawn_road(
                 ChildOf(row),
                 RoadVehicle {
                     velocity_x,
-                    horn_played: false,
+                    horn_checked: false,
                 },
                 Aabb::from_min_max(-size / 2.0, size / 2.0),
                 Transform::from_xyz(vehicle_x, vehicle_y, 0.0),

@@ -15,3 +15,4 @@ pub(super) const ROAD_COLOR: Color = Color::srgb_u8(0x34, 0x3C, 0x4C);
 pub(super) const ROAD_STRIPE_COLOR: Color = Color::srgb_u8(0xE4, 0xE9, 0xEF);
 pub(super) const ROAD_STRIPE_SIZE: Vec3 = Vec3::new(0.9, 0.02, 0.06);
 pub(super) const HORN_DISTANCE: f32 = 4.0;
+pub(super) const HORN_CHANCE: f64 = 0.2;
