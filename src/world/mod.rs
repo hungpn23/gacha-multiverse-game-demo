@@ -8,6 +8,7 @@ mod river;
 mod road;
 mod systems;
 mod types;
+mod utils;
 
 use bevy::{app::AnimationSystems, prelude::*};
 

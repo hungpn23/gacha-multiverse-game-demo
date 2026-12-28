@@ -1,16 +1,11 @@
-use std::f32::consts::PI;
-
 use bevy::prelude::*;
 
 use super::{
-    coin::utils::spawn_grass_coins,
     components::RowKind,
-    config::{AMBIENT_LIGHT_BRIGHTNESS, BEGIN_RANDOM_Z, ROWS_AHEAD_OF_PLAYER, ROWS_BEHIND_CAMERA, TILE_THICKNESS},
-    obstacles::{boundaries::spawn_boundaries, resources::BlockedCells, utils::spawn_grass_obstacles},
-    rail::utils::spawn_rail,
+    config::{AMBIENT_LIGHT_BRIGHTNESS, ROWS_AHEAD_OF_PLAYER, ROWS_BEHIND_CAMERA},
+    obstacles::resources::BlockedCells,
     resources::{RowAssets, WorldGenerator},
-    river::{systems::play_river_foam, utils::spawn_logs},
-    road::utils::spawn_road,
+    utils::spawn_rows,
 };
 use crate::{camera::CameraRig, player::Player};
 
@@ -90,60 +85,6 @@ pub(super) fn reset_rows(
         &mut blocked_cells,
         -ROWS_AHEAD_OF_PLAYER,
     );
-}
-
-fn spawn_rows(
-    commands: &mut Commands,
-    generator: &mut WorldGenerator,
-    assets: &RowAssets,
-    blocked_cells: &mut BlockedCells,
-    required_z: i32,
-) {
-    while let Some((z, kind)) = generator.next_row(required_z) {
-        let grass_material = assets.grass.material_at(z);
-        let material = match kind {
-            RowKind::Grass => Some(grass_material),
-            RowKind::Road => Some(&assets.road.ground),
-            RowKind::Rail => Some(&assets.rail.ground),
-            RowKind::River => None,
-        };
-        let mut row_commands = commands.spawn((
-            kind,
-            Name::new(format!("{kind:?} row {z}")),
-            Transform::from_xyz(0.0, -TILE_THICKNESS / 2.0, z as f32),
-            Visibility::default(),
-        ));
-
-        if let Some(material) = material {
-            row_commands.insert((Mesh3d(assets.ground_mesh.clone()), MeshMaterial3d(material.clone())));
-        } else {
-            let river_yaw = if z % 2 == 0 { 0.0 } else { PI };
-
-            row_commands.with_children(|parent| {
-                parent
-                    .spawn((
-                        WorldAssetRoot(assets.river.scene.clone()),
-                        Transform::from_rotation(Quat::from_rotation_y(river_yaw)),
-                    ))
-                    .observe(play_river_foam);
-            });
-        }
-
-        let row = row_commands.id();
-
-        spawn_boundaries(commands, &assets.obstacles, grass_material, &mut generator.rng, row);
-
-        if kind == RowKind::Grass && z <= BEGIN_RANDOM_Z {
-            spawn_grass_obstacles(commands, &assets.obstacles, &mut generator.rng, blocked_cells, row, z);
-            spawn_grass_coins(commands, &assets.coin, &mut generator.rng, blocked_cells, row, z);
-        } else if kind == RowKind::Road {
-            spawn_road(commands, &assets.road, &mut generator.rng, row, z);
-        } else if kind == RowKind::Rail {
-            spawn_rail(commands, &assets.rail, &mut generator.rng, row);
-        } else if kind == RowKind::River {
-            spawn_logs(commands, &assets.river, &mut generator.rng, row);
-        }
-    }
 }
 
 pub(super) fn spawn_light(mut commands: Commands, mut ambient_light: ResMut<GlobalAmbientLight>) {
