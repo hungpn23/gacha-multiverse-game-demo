@@ -59,7 +59,7 @@ pub(super) fn handle_jump(
     }
 
     if let Some(jump) = &mut player.jump {
-        jump.update(&time, &mut transf)
+        jump.advance_and_check_completion(&time, &mut transf)
             .then(|| player.on_jump_finished(&mut transf));
     }
 }

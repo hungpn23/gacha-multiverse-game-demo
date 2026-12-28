@@ -7,6 +7,7 @@ use crate::{
         landing::{find_player_row, handle_ground_landing},
         river::handle_river,
         types::{RiverLogs, VehicleFilter},
+        vehicle::is_colliding,
     },
     player::Player,
     world::{BlockedCells, RoadVehicle, RowKind},
@@ -46,7 +47,7 @@ pub(super) fn handle_game_cmd(
     }
 }
 
-pub(super) fn handle_vehicle_collision(
+pub(super) fn handle_vehicle_interactions(
     mut msg_writer: MessageWriter<GameCommand>,
     mut sfx_writer: MessageWriter<Sfx>,
     mut player_transf: Single<&mut Transform, With<Player>>,
@@ -55,17 +56,20 @@ pub(super) fn handle_vehicle_collision(
     let player_x = player_transf.translation.x;
     let rounded_player_z = player_transf.translation.z.round();
 
-    for (vehicle_transf, aabb, visibility, road_vehicle) in &mut vehicles {
+    for (vehicle_transf, vehicle_bounds, visibility, road_vehicle) in &mut vehicles {
         let vehicle_transl = vehicle_transf.translation();
-        let delta_x_to_player = player_x - vehicle_transl.x;
+        if *visibility == Visibility::Hidden || vehicle_transl.z != rounded_player_z {
+            continue;
+        }
 
-        if *visibility != Visibility::Hidden && rounded_player_z == vehicle_transl.z {
-            if delta_x_to_player.abs() <= aabb.half_extents.x {
-                Player::flatten(&mut player_transf);
-                msg_writer.write(GameCommand::End(EndReason::Vehicle));
-            } else if let Some(mut road_vehicle) = road_vehicle {
-                road_vehicle.try_horn(&mut sfx_writer, delta_x_to_player);
-            }
+        let delta_x_to_player = player_x - vehicle_transl.x;
+        if is_colliding(delta_x_to_player, vehicle_bounds) {
+            Player::flatten(&mut player_transf);
+            msg_writer.write(GameCommand::End(EndReason::Vehicle));
+        } else if let Some(mut road_vehicle) = road_vehicle
+            && road_vehicle.try_horn(delta_x_to_player)
+        {
+            sfx_writer.write(Sfx::Horn);
         }
     }
 }

@@ -10,6 +10,7 @@ mod states;
 mod system_sets;
 mod systems;
 mod types;
+mod vehicle;
 
 use bevy::prelude::*;
 
@@ -24,13 +25,10 @@ use self::{
     progress::{Progress, save_run_progress},
     score::{Score, spawn_score_hud, sync_score_hud},
     screen::systems::{show_game_over, show_menu},
+    systems::{handle_game_cmd, handle_player_row, handle_vehicle_interactions, write_retry_cmd, write_start_cmd},
 };
 
-use crate::{
-    game::systems::{handle_game_cmd, handle_player_row, handle_vehicle_collision, write_retry_cmd, write_start_cmd},
-    player::PlayerJump,
-    world::LogMovement,
-};
+use crate::{player::PlayerJump, world::LogMovement};
 
 pub(crate) struct GamePlugin;
 
@@ -82,7 +80,7 @@ impl Plugin for GamePlugin {
         app.add_systems(
             PostUpdate,
             (
-                handle_vehicle_collision
+                handle_vehicle_interactions
                     .after(TransformSystems::Propagate)
                     .in_set(GameCommandWriter)
                     .run_if(in_state(GameState::Playing)),

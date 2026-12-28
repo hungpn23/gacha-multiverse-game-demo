@@ -97,7 +97,7 @@ pub(super) struct Jump {
 }
 
 impl Jump {
-    pub(super) fn update(&mut self, time: &Time, transf: &mut Transform) -> bool {
+    pub(super) fn advance_and_check_completion(&mut self, time: &Time, transf: &mut Transform) -> bool {
         self.elapsed += time.delta_secs();
 
         let is_finished = self.elapsed >= JUMP_DURATION;
