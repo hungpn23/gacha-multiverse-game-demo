@@ -99,9 +99,7 @@ fn spawn_rows(
     blocked_cells: &mut BlockedCells,
     required_z: i32,
 ) {
-    while generator.next_z >= required_z {
-        let z = generator.next_z;
-        let kind = generator.next_kind();
+    while let Some((z, kind)) = generator.next_row(required_z) {
         let grass_material = assets.grass.material_at(z);
         let material = match kind {
             RowKind::Grass => Some(grass_material),
@@ -145,8 +143,6 @@ fn spawn_rows(
         } else if kind == RowKind::River {
             spawn_logs(commands, &assets.river, &mut generator.rng, row);
         }
-
-        generator.next_z -= 1;
     }
 }
 

@@ -18,7 +18,7 @@ use super::{
 
 #[derive(Resource)]
 pub(super) struct WorldGenerator {
-    pub(super) next_z: i32,
+    next_z: i32,
     pub(super) rng: ChaCha8Rng,
     consecutive_hazards: u8,
     consecutive_rivers: u8,
@@ -42,18 +42,34 @@ impl WorldGenerator {
         self.consecutive_rivers = 0;
     }
 
-    pub(super) fn next_kind(&mut self) -> RowKind {
-        let kind = if self.next_z <= BEGIN_RANDOM_Z && self.consecutive_hazards < MAX_CONSECUTIVE_HAZARDS {
-            match self.rng.random_range(0..100) {
-                0..ROAD_ROLL_END => RowKind::Road,
-                ROAD_ROLL_END..RAIL_ROLL_END => RowKind::Rail,
-                RAIL_ROLL_END..RIVER_ROLL_END if self.consecutive_rivers < MAX_CONSECUTIVE_RIVERS => RowKind::River,
-                _ => RowKind::Grass,
-            }
-        } else {
-            RowKind::Grass
-        };
+    pub(super) fn next_row(&mut self, required_z: i32) -> Option<(i32, RowKind)> {
+        if self.next_z < required_z {
+            return None;
+        }
 
+        let z = self.next_z;
+        let kind = self.choose_row_kind();
+
+        self.update_row_counters(kind);
+        self.next_z -= 1;
+
+        Some((z, kind))
+    }
+
+    fn choose_row_kind(&mut self) -> RowKind {
+        if self.next_z > BEGIN_RANDOM_Z || self.consecutive_hazards >= MAX_CONSECUTIVE_HAZARDS {
+            return RowKind::Grass;
+        }
+
+        match self.rng.random_range(0..100) {
+            0..ROAD_ROLL_END => RowKind::Road,
+            ROAD_ROLL_END..RAIL_ROLL_END => RowKind::Rail,
+            RAIL_ROLL_END..RIVER_ROLL_END if self.consecutive_rivers < MAX_CONSECUTIVE_RIVERS => RowKind::River,
+            _ => RowKind::Grass,
+        }
+    }
+
+    fn update_row_counters(&mut self, kind: RowKind) {
         match kind {
             RowKind::Grass => {
                 self.consecutive_hazards = 0;
@@ -68,8 +84,6 @@ impl WorldGenerator {
                 self.consecutive_rivers = 0;
             }
         }
-
-        kind
     }
 }
 
