@@ -7,7 +7,7 @@ use super::{
     components::RowKind,
     config::{
         BEGIN_RANDOM_Z, MAX_CONSECUTIVE_HAZARDS, PLAYABLE_HALF_WIDTH, RAIL_ROLL_END, RIVER_ROLL_END, ROAD_ROLL_END,
-        ROW_WIDTH, ROWS_BEHIND_CAMERA, TILE_THICKNESS,
+        ROW_WIDTH, ROWS_BEHIND_CAMERA, SIDE_OVERLAY_COLOR, SIDE_OVERLAY_WIDTH, TILE_THICKNESS,
     },
     obstacles::types::ObstacleAssets,
     rail::types::RailAssets,
@@ -85,6 +85,7 @@ impl WorldGenerator {
 #[derive(Resource)]
 pub(super) struct RowAssets {
     pub(super) ground_mesh: Handle<Mesh>,
+    pub(super) side_overlay: (Mesh3d, MeshMaterial3d<StandardMaterial>),
     pub(super) grass: GrassAssets,
     pub(super) road: RoadAssets,
     pub(super) rail: RailAssets,
@@ -102,6 +103,15 @@ impl RowAssets {
     ) -> Self {
         Self {
             ground_mesh: meshes.add(Cuboid::new(ROW_WIDTH, TILE_THICKNESS, 1.0)),
+            side_overlay: (
+                Mesh3d(meshes.add(Plane3d::default().mesh().size(SIDE_OVERLAY_WIDTH, 1.0))),
+                MeshMaterial3d(materials.add(StandardMaterial {
+                    base_color: SIDE_OVERLAY_COLOR,
+                    alpha_mode: AlphaMode::Blend,
+                    unlit: true,
+                    ..default()
+                })),
+            ),
             grass: GrassAssets::new(materials),
             road: RoadAssets::new(asset_server, meshes, materials),
             rail: RailAssets::new(asset_server, materials),
