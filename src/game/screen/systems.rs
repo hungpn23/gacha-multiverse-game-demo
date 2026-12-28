@@ -76,14 +76,14 @@ fn spawn_screen(commands: &mut Commands, state: GameState, title: &str, button_l
                         ..default()
                     },
                 )],
-                observe(move |_: On<Activate>, mut msg_writer: MessageWriter<GameCommand>| {
+                observe(move |_: On<Activate>, mut commands: Commands| {
                     let command = match state {
                         GameState::Menu => GameCommand::Start,
                         GameState::GameOver => GameCommand::Retry,
                         GameState::Playing => return,
                     };
 
-                    msg_writer.write(command);
+                    commands.trigger(command);
                 }),
             ),
             (

@@ -1,7 +1,8 @@
 mod coin;
 mod config;
+mod enums;
+mod events;
 mod landing;
-mod messages;
 mod progress;
 mod river;
 mod score;
@@ -14,11 +15,7 @@ mod vehicle;
 
 use bevy::prelude::*;
 
-pub(crate) use {
-    messages::{EndReason, GameCommand},
-    states::GameState,
-    system_sets::{GameCommandWriter, LogCollision},
-};
+pub(crate) use {enums::EndReason, events::GameCommand, states::GameState, system_sets::LogCollision};
 
 use self::{
     coin::{CoinCount, animate_coin_hud, collect_coins, spawn_coin_hud, sync_coin_hud},
@@ -26,7 +23,8 @@ use self::{
     score::{Score, spawn_score_hud, sync_score_hud},
     screen::systems::{show_game_over, show_menu},
     systems::{
-        end_run, handle_game_cmd, handle_player_row, handle_vehicle_interactions, write_retry_cmd, write_start_cmd,
+        handle_player_landed, handle_vehicle_interactions, on_game_command, on_run_ended, trigger_retry_cmd,
+        trigger_start_cmd,
     },
 };
 
@@ -40,8 +38,9 @@ impl Plugin for GamePlugin {
         app.init_resource::<Score>();
         app.init_resource::<CoinCount>();
         app.insert_resource(Progress::load());
-        app.add_message::<GameCommand>();
-        app.add_observer(end_run);
+
+        app.add_observer(on_game_command);
+        app.add_observer(on_run_ended);
 
         app.add_systems(OnEnter(GameState::Menu), show_menu);
         app.add_systems(
@@ -66,14 +65,9 @@ impl Plugin for GamePlugin {
         app.add_systems(
             Update,
             (
-                write_start_cmd
-                    .in_set(GameCommandWriter)
-                    .run_if(in_state(GameState::Menu)),
-                write_retry_cmd
-                    .in_set(GameCommandWriter)
-                    .run_if(in_state(GameState::GameOver)),
-                (handle_player_row.in_set(GameCommandWriter), handle_game_cmd)
-                    .chain()
+                trigger_start_cmd.run_if(in_state(GameState::Menu)),
+                trigger_retry_cmd.run_if(in_state(GameState::GameOver)),
+                handle_player_landed
                     .in_set(LogCollision)
                     .after(PlayerJump)
                     .after(LogMovement)
@@ -82,13 +76,9 @@ impl Plugin for GamePlugin {
         );
         app.add_systems(
             PostUpdate,
-            (
-                handle_vehicle_interactions
-                    .after(TransformSystems::Propagate)
-                    .in_set(GameCommandWriter)
-                    .run_if(in_state(GameState::Playing)),
-                handle_game_cmd.after(GameCommandWriter),
-            ),
+            handle_vehicle_interactions
+                .after(TransformSystems::Propagate)
+                .run_if(in_state(GameState::Playing)),
         );
     }
 }

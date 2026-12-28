@@ -13,7 +13,7 @@ pub(super) fn handle_river(
     mut logs: RiverLogs,
     blocked_cells: &BlockedCells,
     delta_time: f32,
-    mut msg_writer: MessageWriter<GameCommand>,
+    mut commands: Commands,
 ) {
     carry_player_on_log(
         &mut player_transf.translation,
@@ -34,7 +34,7 @@ pub(super) fn handle_river(
 
         player.mount_log(player_transf, log_entity, log_center_y, log_transf.scale.y);
     } else {
-        msg_writer.write(GameCommand::End(EndReason::Water));
+        commands.trigger(GameCommand::End(EndReason::Water));
     }
 }
 

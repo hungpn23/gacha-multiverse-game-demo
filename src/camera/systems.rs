@@ -50,7 +50,7 @@ pub(super) fn follow_player(
 }
 
 pub(super) fn check_player_below_viewport(
-    mut msg_writer: MessageWriter<GameCommand>,
+    mut commands: Commands,
     camera: Single<(&Camera, &GlobalTransform), With<Camera3d>>,
     player_global_transf: Single<&GlobalTransform, With<Player>>,
 ) {
@@ -60,6 +60,6 @@ pub(super) fn check_player_below_viewport(
         && let Ok(player_pos) = camera.world_to_viewport(camera_global_transf, player_global_transf.translation())
         && player_pos.y > viewport.max.y
     {
-        msg_writer.write(GameCommand::End(EndReason::Camera));
+        commands.trigger(GameCommand::End(EndReason::Camera));
     }
 }

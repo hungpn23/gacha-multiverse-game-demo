@@ -9,7 +9,7 @@ use bevy::{camera::CameraUpdateSystems, prelude::*};
 
 use crate::{
     camera::systems::{check_player_below_viewport, follow_player, reset_camera, spawn_camera},
-    game::{GameCommandWriter, GameState, LogCollision},
+    game::{GameState, LogCollision},
 };
 
 pub(crate) struct CameraPlugin;
@@ -30,7 +30,6 @@ impl Plugin for CameraPlugin {
             check_player_below_viewport
                 .after(TransformSystems::Propagate)
                 .after(CameraUpdateSystems)
-                .in_set(GameCommandWriter)
                 .run_if(in_state(GameState::Playing)),
         );
     }
