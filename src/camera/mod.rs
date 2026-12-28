@@ -8,7 +8,7 @@ pub(crate) use resources::CameraRig;
 use bevy::{camera::CameraUpdateSystems, prelude::*};
 
 use crate::{
-    camera::systems::{check_player_below_viewport, ctrl_camera, reset_camera, spawn_camera},
+    camera::systems::{check_player_below_viewport, follow_player, reset_camera, spawn_camera},
     game::{GameCommandWriter, GameState, LogCollision},
 };
 
@@ -22,7 +22,7 @@ impl Plugin for CameraPlugin {
 
         app.add_systems(
             Update,
-            ctrl_camera.after(LogCollision).run_if(in_state(GameState::Playing)),
+            follow_player.after(LogCollision).run_if(in_state(GameState::Playing)),
         );
 
         app.add_systems(

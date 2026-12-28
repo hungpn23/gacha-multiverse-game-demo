@@ -5,6 +5,6 @@ pub(super) const CAMERA_ZOOM_WIDTH: f32 = 16.0;
 pub(super) const CAMERA_LOOK_AHEAD_Z: f32 = -2.5;
 pub(super) const CAMERA_MIN_X: f32 = -12.0;
 pub(super) const CAMERA_MAX_X: f32 = 12.0;
-pub(super) const CAMERA_FOLLOW_SPEED: f32 = 5.0;
+pub(super) const CAMERA_FOLLOW_RATE: f32 = 5.0;
 pub(super) const CAMERA_SCROLL_SPEED: f32 = 0.5;
 pub(super) const CAMERA_SNAP_THRESHOLD: f32 = 0.01;

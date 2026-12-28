@@ -8,7 +8,7 @@ use crate::{
         types::{LogFilter, VehicleFilter},
     },
     player::{PLAYER_SIZE, Player},
-    world::{BlockedCells, Car, Log, PLAYABLE_HALF_WIDTH, RowKind},
+    world::{BlockedCells, Log, PLAYABLE_HALF_WIDTH, RoadVehicle, RowKind},
 };
 
 pub(super) fn write_start_cmd(keyboard_input: Res<ButtonInput<KeyCode>>, mut msg_writer: MessageWriter<GameCommand>) {
@@ -49,21 +49,21 @@ pub(super) fn handle_vehicle_collision(
     mut msg_writer: MessageWriter<GameCommand>,
     mut sfx_writer: MessageWriter<Sfx>,
     mut player_transf: Single<&mut Transform, With<Player>>,
-    mut vehicles: Query<(&GlobalTransform, &Aabb, &Visibility, Option<&mut Car>), VehicleFilter>,
+    mut vehicles: Query<(&GlobalTransform, &Aabb, &Visibility, Option<&mut RoadVehicle>), VehicleFilter>,
 ) {
     let player_x = player_transf.translation.x;
     let rounded_player_z = player_transf.translation.z.round();
 
-    for (vehicle_transf, aabb, visibility, car) in &mut vehicles {
+    for (vehicle_transf, aabb, visibility, road_vehicle) in &mut vehicles {
         let vehicle_transl = vehicle_transf.translation();
-        let distance_x = player_x - vehicle_transl.x;
+        let delta_x_to_player = player_x - vehicle_transl.x;
 
         if *visibility != Visibility::Hidden && rounded_player_z == vehicle_transl.z {
-            if distance_x.abs() <= aabb.half_extents.x {
+            if delta_x_to_player.abs() <= aabb.half_extents.x {
                 Player::flatten(&mut player_transf);
                 msg_writer.write(GameCommand::End(EndReason::Vehicle));
-            } else if let Some(mut car) = car {
-                car.try_horn(&mut sfx_writer, distance_x);
+            } else if let Some(mut road_vehicle) = road_vehicle {
+                road_vehicle.try_horn(&mut sfx_writer, delta_x_to_player);
             }
         }
     }
@@ -104,7 +104,7 @@ pub(super) fn handle_log_collision(
         && let Ok((_, log, _, child_of)) = logs.get(riding_log)
         && child_of.parent() == river
     {
-        let next_x = (player_transf.translation.x + log.speed * time.delta_secs())
+        let next_x = (player_transf.translation.x + log.velocity_x * time.delta_secs())
             .clamp(-PLAYABLE_HALF_WIDTH, PLAYABLE_HALF_WIDTH);
         let next_cell = IVec2::new(next_x.round() as i32, rounded_player_z as i32);
 

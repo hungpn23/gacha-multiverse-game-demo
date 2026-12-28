@@ -27,7 +27,7 @@ pub(super) fn reset_camera(mut camera_rig: ResMut<CameraRig>, mut transf: Single
     **transf = camera_rig.default_transf();
 }
 
-pub(super) fn ctrl_camera(
+pub(super) fn follow_player(
     time: Res<Time>,
     mut camera_rig: ResMut<CameraRig>,
     player_components: Single<(&Player, &Transform)>,

@@ -6,8 +6,8 @@ use super::{
     coin::types::CoinAssets,
     components::RowKind,
     config::{
-        BEGIN_RANDOM_Z, MAX_CONSECUTIVE_HAZARDS, MAX_CONSECUTIVE_RIVERS, RAIL_RANGE, RIVER_RANGE, RNG_SEED, ROAD_RANGE,
-        ROWS_MAX_Z,
+        BEGIN_RANDOM_Z, MAX_CONSECUTIVE_HAZARDS, MAX_CONSECUTIVE_RIVERS, RAIL_ROLL_END, RIVER_ROLL_END, RNG_SEED,
+        ROAD_ROLL_END, ROWS_BEHIND_CAMERA,
     },
     rail::types::RailAssets,
     road::types::RoadAssets,
@@ -24,7 +24,7 @@ pub(super) struct WorldGenerator {
 impl Default for WorldGenerator {
     fn default() -> Self {
         Self {
-            next_z: ROWS_MAX_Z,
+            next_z: ROWS_BEHIND_CAMERA,
             rng: ChaCha8Rng::seed_from_u64(RNG_SEED),
             consecutive_hazards: 0,
             consecutive_rivers: 0,
@@ -33,18 +33,18 @@ impl Default for WorldGenerator {
 }
 
 impl WorldGenerator {
-    pub(super) fn reset_state(&mut self) {
-        self.next_z = ROWS_MAX_Z;
+    pub(super) fn reset_row_counters(&mut self) {
+        self.next_z = ROWS_BEHIND_CAMERA;
         self.consecutive_hazards = 0;
         self.consecutive_rivers = 0;
     }
 
-    pub(super) fn choose_kind(&mut self) -> RowKind {
+    pub(super) fn next_kind(&mut self) -> RowKind {
         let kind = if self.next_z <= BEGIN_RANDOM_Z && self.consecutive_hazards < MAX_CONSECUTIVE_HAZARDS {
             match self.rng.random_range(0..100) {
-                0..ROAD_RANGE => RowKind::Road,
-                ROAD_RANGE..RAIL_RANGE => RowKind::Rail,
-                RAIL_RANGE..RIVER_RANGE if self.consecutive_rivers < MAX_CONSECUTIVE_RIVERS => RowKind::River,
+                0..ROAD_ROLL_END => RowKind::Road,
+                ROAD_ROLL_END..RAIL_ROLL_END => RowKind::Rail,
+                RAIL_ROLL_END..RIVER_ROLL_END if self.consecutive_rivers < MAX_CONSECUTIVE_RIVERS => RowKind::River,
                 _ => RowKind::Grass,
             }
         } else {
@@ -73,13 +73,13 @@ impl WorldGenerator {
 #[derive(Resource)]
 pub(super) struct RowAssets {
     pub(super) coin: CoinAssets,
-    pub(super) mesh: Handle<Mesh>,
+    pub(super) ground_mesh: Handle<Mesh>,
     pub(super) boundary_cube: Handle<Mesh>,
     pub(super) stone_scene: Handle<WorldAsset>,
     pub(super) tree_scene: Handle<WorldAsset>,
     pub(super) light_grass: Handle<StandardMaterial>,
     pub(super) dark_grass: Handle<StandardMaterial>,
-    pub(super) road: Handle<StandardMaterial>,
+    pub(super) road_material: Handle<StandardMaterial>,
     pub(super) road_assets: RoadAssets,
     pub(super) rail: RailAssets,
     pub(super) river_scene: Handle<WorldAsset>,

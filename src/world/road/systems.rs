@@ -1,18 +1,21 @@
 use bevy::prelude::*;
 
-use super::{components::Car, config::CAR_WRAP_X};
+use super::{components::RoadVehicle, config::ROAD_VEHICLE_WRAP_X};
 
-pub(in crate::world) fn move_cars(time: Res<Time>, mut cars: Query<(&mut Car, &mut Transform)>) {
+pub(in crate::world) fn move_road_vehicles(
+    time: Res<Time>,
+    mut road_vehicles: Query<(&mut RoadVehicle, &mut Transform)>,
+) {
     let delta_time = time.delta_secs();
-    let wrap_width = 2.0 * CAR_WRAP_X;
+    let wrap_width = 2.0 * ROAD_VEHICLE_WRAP_X;
 
-    for (mut car, mut transf) in &mut cars {
-        let next_x = transf.translation.x + car.speed * delta_time;
+    for (mut road_vehicle, mut transf) in &mut road_vehicles {
+        let next_x = transf.translation.x + road_vehicle.velocity_x * delta_time;
 
-        if !(-CAR_WRAP_X..CAR_WRAP_X).contains(&next_x) {
-            car.horn_played = false;
+        if !(-ROAD_VEHICLE_WRAP_X..ROAD_VEHICLE_WRAP_X).contains(&next_x) {
+            road_vehicle.horn_played = false;
         }
 
-        transf.translation.x = (next_x + CAR_WRAP_X).rem_euclid(wrap_width) - CAR_WRAP_X;
+        transf.translation.x = (next_x + ROAD_VEHICLE_WRAP_X).rem_euclid(wrap_width) - ROAD_VEHICLE_WRAP_X;
     }
 }

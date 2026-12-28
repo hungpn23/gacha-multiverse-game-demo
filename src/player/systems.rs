@@ -28,10 +28,10 @@ pub(super) fn spawn_player(mut commands: Commands, asset_server: Res<AssetServer
 }
 
 pub(super) fn reset_player(player_components: Single<(&mut Player, &mut Transform)>) {
-    let (mut player, mut transform) = player_components.into_inner();
+    let (mut player, mut transf) = player_components.into_inner();
 
     *player = Player::default();
-    *transform = Player::default_transf();
+    *transf = Player::default_transf();
 }
 
 pub(super) fn handle_jump(
@@ -41,17 +41,17 @@ pub(super) fn handle_jump(
     mut sfx_writer: MessageWriter<Sfx>,
     player_components: Single<(&mut Player, &mut Transform)>,
 ) {
-    let (mut player, mut transform) = player_components.into_inner();
+    let (mut player, mut transf) = player_components.into_inner();
 
-    player.before_handle_jump();
+    player.clear_landing_flag();
 
-    let mut jump_dir = Jump::get_jump_dir(&keyboard_input);
+    let mut jump_dir = Jump::read_jump_dir(&keyboard_input);
 
     if player.jump.is_none() {
         if let Some(pending_jump_dir) = player.pending_jump_dir.take() {
-            player.start_jump(&transform, &blocked_cells, &mut sfx_writer, pending_jump_dir);
+            player.start_jump(&transf, &blocked_cells, &mut sfx_writer, pending_jump_dir);
         } else if let Some(jump_dir) = jump_dir.take() {
-            player.start_jump(&transform, &blocked_cells, &mut sfx_writer, jump_dir);
+            player.start_jump(&transf, &blocked_cells, &mut sfx_writer, jump_dir);
         }
     }
 
@@ -60,8 +60,8 @@ pub(super) fn handle_jump(
     }
 
     if let Some(jump) = &mut player.jump {
-        jump.update(&time, &mut transform)
-            .then(|| player.on_jump_finished(&mut transform));
+        jump.update(&time, &mut transf)
+            .then(|| player.on_jump_finished(&mut transf));
     }
 }
 

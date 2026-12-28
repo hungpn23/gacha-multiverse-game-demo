@@ -40,14 +40,14 @@ pub(in crate::world) fn animate_coin_pickups(
         let opacity = 1.0 - pickup.elapsed / COIN_PICKUP_DURATION;
 
         for child in children.iter_descendants(coin) {
-            let Ok((player, mesh_material, is_pickup_material)) = visuals.get_mut(child) else {
+            let Ok((animation_player, mesh_material, is_pickup_material)) = visuals.get_mut(child) else {
                 continue;
             };
 
-            if let Some(mut player) = player
-                && !player.is_playing_animation(*node)
+            if let Some(mut animation_player) = animation_player
+                && !animation_player.is_playing_animation(*node)
             {
-                player.play(*node).set_seek_time(previous_elapsed);
+                animation_player.play(*node).set_seek_time(previous_elapsed);
                 commands.entity(child).insert(AnimationGraphHandle(graph.clone()));
             }
 

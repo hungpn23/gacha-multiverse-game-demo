@@ -30,27 +30,27 @@ impl EntityName for Player {
 }
 
 impl Player {
-    pub(crate) fn flatten(transform: &mut Transform) {
-        transform.translation.y = 0.0;
-        transform.scale.y = 0.1;
+    pub(crate) fn flatten(transf: &mut Transform) {
+        transf.translation.y = 0.0;
+        transf.scale.y = 0.1;
     }
 
     pub(crate) fn default_transf() -> Transform {
         Transform::from_xyz(0.0, GROUNDED_CENTER_Y, 0.0)
     }
 
-    pub(super) fn before_handle_jump(&mut self) {
+    pub(super) fn clear_landing_flag(&mut self) {
         self.just_landed = false;
     }
 
     pub(super) fn start_jump(
         &mut self,
-        transform: &Transform,
+        transf: &Transform,
         blocked_cells: &BlockedCells,
         sfx_writer: &mut MessageWriter<Sfx>,
         dir: Vec3,
     ) {
-        let begin_transl = transform.translation;
+        let begin_transl = transf.translation;
         let end_transl = begin_transl + dir;
         if blocked_cells.blocked_at(end_transl.xz().round().as_ivec2()) {
             return;
@@ -60,20 +60,20 @@ impl Player {
         self.jump = Some(Jump {
             begin_transl,
             end_transl,
-            begin_rotation: transform.rotation,
+            begin_rotation: transf.rotation,
             end_rotation: Transform::IDENTITY.looking_to(dir, Vec3::Y).rotation,
             elapsed: 0.0,
         });
         sfx_writer.write(Sfx::Jump);
     }
 
-    pub(super) fn on_jump_finished(&mut self, transform: &mut Transform) {
+    pub(super) fn on_jump_finished(&mut self, transf: &mut Transform) {
         self.just_landed = true;
         self.jump = None;
 
         self.riding_log
             .is_none()
-            .then(|| transform.translation.y = GROUNDED_CENTER_Y);
+            .then(|| transf.translation.y = GROUNDED_CENTER_Y);
     }
 }
 
@@ -87,26 +87,26 @@ pub(super) struct Jump {
 }
 
 impl Jump {
-    pub(super) fn update(&mut self, time: &Time, transform: &mut Transform) -> bool {
+    pub(super) fn update(&mut self, time: &Time, transf: &mut Transform) -> bool {
         self.elapsed += time.delta_secs();
 
         let is_finished = self.elapsed >= JUMP_DURATION;
         if is_finished {
-            transform.translation = self.end_transl;
-            transform.rotation = self.end_rotation;
+            transf.translation = self.end_transl;
+            transf.rotation = self.end_rotation;
         } else {
             let progress = self.elapsed / JUMP_DURATION;
             let smoothed_progress = cubic_smoothstep(progress);
             let height = parabolic_height(progress, JUMP_HEIGHT);
 
-            transform.translation = self.begin_transl.lerp(self.end_transl, smoothed_progress) + Vec3::Y * height;
-            transform.rotation = self.begin_rotation.slerp(self.end_rotation, smoothed_progress);
+            transf.translation = self.begin_transl.lerp(self.end_transl, smoothed_progress) + Vec3::Y * height;
+            transf.rotation = self.begin_rotation.slerp(self.end_rotation, smoothed_progress);
         }
 
         is_finished
     }
 
-    pub(super) fn get_jump_dir(keyboard_input: &ButtonInput<KeyCode>) -> Option<Vec3> {
+    pub(super) fn read_jump_dir(keyboard_input: &ButtonInput<KeyCode>) -> Option<Vec3> {
         if keyboard_input.any_just_pressed([KeyCode::KeyW, KeyCode::ArrowUp]) {
             return Some(Vec3::NEG_Z);
         }

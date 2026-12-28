@@ -7,7 +7,7 @@ use super::{
     components::RowKind,
     config::{
         AMBIENT_LIGHT_BRIGHTNESS, BEGIN_RANDOM_Z, GRASS_DARK_GREEN, GRASS_LIGHT_GREEN, ROAD_COLOR, ROW_WIDTH,
-        ROWS_AHEAD_Z, ROWS_MAX_Z, TILE_THICKNESS,
+        ROWS_AHEAD_OF_PLAYER, ROWS_BEHIND_CAMERA, TILE_THICKNESS,
     },
     obstacles::{
         boundaries::spawn_boundaries,
@@ -38,13 +38,13 @@ pub(super) fn setup_rows(
     let (river_foam_graph, river_foam_node) = AnimationGraph::from_clip(river_foam_clip);
     let assets = RowAssets {
         coin: CoinAssets::new(&asset_server, &mut animation_graphs),
-        mesh: meshes.add(Cuboid::new(ROW_WIDTH, TILE_THICKNESS, 1.0)),
+        ground_mesh: meshes.add(Cuboid::new(ROW_WIDTH, TILE_THICKNESS, 1.0)),
         boundary_cube: meshes.add(Cuboid::from_size(Vec3::ONE)),
         stone_scene: asset_server.load(GltfAssetLabel::Scene(0).from_asset(STONE_MODEL_PATH)),
         tree_scene: asset_server.load(GltfAssetLabel::Scene(0).from_asset(TREE_MODEL_PATH)),
         light_grass: materials.add(StandardMaterial::from_color(GRASS_LIGHT_GREEN)),
         dark_grass: materials.add(StandardMaterial::from_color(GRASS_DARK_GREEN)),
-        road: materials.add(StandardMaterial::from_color(ROAD_COLOR)),
+        road_material: materials.add(StandardMaterial::from_color(ROAD_COLOR)),
         road_assets: RoadAssets::new(&asset_server, &mut meshes, &mut materials),
         rail: RailAssets::new(&asset_server, &mut materials),
         river_scene: asset_server.load(GltfAssetLabel::Scene(0).from_asset(RIVER_MODEL_PATH)),
@@ -59,7 +59,7 @@ pub(super) fn setup_rows(
         &mut generator,
         &assets,
         &mut blocked_cells,
-        -ROWS_AHEAD_Z,
+        -ROWS_AHEAD_OF_PLAYER,
     );
     commands.insert_resource(blocked_cells);
     commands.insert_resource(generator);
@@ -77,7 +77,7 @@ pub(super) fn extend_rows(
 
     if player.just_landed {
         let player_z = player_transf.translation.z.round() as i32;
-        let required_z = player_z - ROWS_AHEAD_Z;
+        let required_z = player_z - ROWS_AHEAD_OF_PLAYER;
 
         spawn_rows(&mut commands, &mut generator, &assets, &mut blocked_cells, required_z);
     }
@@ -89,7 +89,7 @@ pub(super) fn despawn_rows_behind_camera(
     mut blocked_cells: ResMut<BlockedCells>,
     rows: Query<(Entity, &Transform), With<RowKind>>,
 ) {
-    let max_z = camera_rig.anchor_z() + ROWS_MAX_Z as f32;
+    let max_z = camera_rig.anchor_z() + ROWS_BEHIND_CAMERA as f32;
 
     for (entity, transf) in &rows {
         if transf.translation.z > max_z {
@@ -110,14 +110,14 @@ pub(super) fn reset_rows(
         commands.entity(entity).despawn();
     }
 
-    generator.reset_state();
+    generator.reset_row_counters();
     *blocked_cells = BlockedCells::default();
     spawn_rows(
         &mut commands,
         &mut generator,
         &assets,
         &mut blocked_cells,
-        -ROWS_AHEAD_Z,
+        -ROWS_AHEAD_OF_PLAYER,
     );
 }
 
@@ -130,11 +130,11 @@ fn spawn_rows(
 ) {
     while generator.next_z >= required_z {
         let z = generator.next_z;
-        let kind = generator.choose_kind();
+        let kind = generator.next_kind();
         let material = match kind {
             RowKind::Grass if z % 2 == 0 => Some(&assets.dark_grass),
             RowKind::Grass => Some(&assets.light_grass),
-            RowKind::Road => Some(&assets.road),
+            RowKind::Road => Some(&assets.road_material),
             RowKind::Rail => Some(&assets.rail.ground),
             RowKind::River => None,
         };
@@ -146,7 +146,7 @@ fn spawn_rows(
         ));
 
         if let Some(material) = material {
-            row_commands.insert((Mesh3d(assets.mesh.clone()), MeshMaterial3d(material.clone())));
+            row_commands.insert((Mesh3d(assets.ground_mesh.clone()), MeshMaterial3d(material.clone())));
         } else {
             let river_yaw = if z % 2 == 0 { 0.0 } else { PI };
 
@@ -180,16 +180,16 @@ fn spawn_rows(
 }
 
 pub(super) fn spawn_light(mut commands: Commands, mut ambient_light: ResMut<GlobalAmbientLight>) {
-    let mut transform = Transform::from_xyz(4.0, 8.0, 4.0);
+    let mut transf = Transform::from_xyz(4.0, 8.0, 4.0);
 
     ambient_light.brightness = AMBIENT_LIGHT_BRIGHTNESS;
-    transform.look_at(Vec3::ZERO, Vec3::Y);
+    transf.look_at(Vec3::ZERO, Vec3::Y);
 
     commands.spawn((
         DirectionalLight {
             shadow_maps_enabled: true,
             ..default()
         },
-        transform,
+        transf,
     ));
 }

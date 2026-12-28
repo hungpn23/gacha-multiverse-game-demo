@@ -5,7 +5,7 @@ use crate::common::traits::EntityName;
 
 #[derive(Component)]
 pub(crate) struct Log {
-    pub(crate) speed: f32,
+    pub(crate) velocity_x: f32,
     landing: Option<LogLanding>,
 }
 
@@ -15,8 +15,11 @@ struct LogLanding {
 }
 
 impl Log {
-    pub(super) fn new(speed: f32) -> Self {
-        Self { speed, landing: None }
+    pub(super) fn new(velocity_x: f32) -> Self {
+        Self {
+            velocity_x,
+            landing: None,
+        }
     }
 
     pub(crate) fn on_player_landed(&mut self, current_y: f32) {

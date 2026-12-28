@@ -5,7 +5,7 @@ use crate::common::traits::EntityName;
 #[derive(Component)]
 pub(crate) struct Train {
     pub(super) cycle_elapsed: f32,
-    pub(super) speed: f32,
+    pub(super) velocity_x: f32,
     pub(super) start_x: f32,
 }
 

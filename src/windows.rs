@@ -2,7 +2,7 @@ use std::{env, fs, io, path::PathBuf};
 
 use bevy::asset::AssetPlugin;
 
-pub(super) fn asset_plugin() -> io::Result<AssetPlugin> {
+pub(super) fn configure_runtime_paths() -> io::Result<AssetPlugin> {
     let exe = env::current_exe()?;
     let exe_dir = exe
         .parent()

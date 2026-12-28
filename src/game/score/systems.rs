@@ -41,10 +41,10 @@ pub(in crate::game) fn update_score(
     mut label: Single<&mut Text, With<ScoreLabel>>,
 ) {
     let (player, player_transf) = player_components.into_inner();
-    let rounded_player_z = (-player_transf.translation.z).round() as i32;
+    let landed_score = (-player_transf.translation.z).round() as i32;
 
-    if player.just_landed && rounded_player_z > score.0 {
-        score.0 = rounded_player_z;
-        label.0 = rounded_player_z.to_string();
+    if player.just_landed && landed_score > score.0 {
+        score.0 = landed_score;
+        label.0 = landed_score.to_string();
     }
 }

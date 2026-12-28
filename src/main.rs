@@ -19,9 +19,9 @@ fn main() -> std::io::Result<()> {
     let mut app = App::new();
 
     #[cfg(target_os = "macos")]
-    app.add_plugins(DefaultPlugins.set(macos::asset_plugin()?));
+    app.add_plugins(DefaultPlugins.set(macos::configure_runtime_paths()?));
     #[cfg(all(target_os = "windows", not(debug_assertions)))]
-    app.add_plugins(DefaultPlugins.set(windows::asset_plugin()?));
+    app.add_plugins(DefaultPlugins.set(windows::configure_runtime_paths()?));
     #[cfg(not(any(target_os = "macos", all(target_os = "windows", not(debug_assertions)))))]
     app.add_plugins(DefaultPlugins);
 

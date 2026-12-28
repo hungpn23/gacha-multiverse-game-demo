@@ -16,7 +16,7 @@ use crate::{common::traits::EntityName, world::config::TILE_THICKNESS};
 pub(in crate::world) fn spawn_rail(commands: &mut Commands, assets: &RailAssets, rng: &mut ChaCha8Rng, row: Entity) {
     let direction = if rng.random_bool(0.5) { -1.0 } else { 1.0 };
     let train_yaw = if direction < 0.0 { PI } else { 0.0 };
-    let speed = direction * rng.random_range(MIN_TRAIN_SPEED..MAX_TRAIN_SPEED);
+    let velocity_x = direction * rng.random_range(MIN_TRAIN_SPEED..MAX_TRAIN_SPEED);
     let start_x = -direction * TRAIN_TRAVEL_LIMIT_X;
     let cycle_elapsed = rng.random_range(0.0..TRAIN_WAIT_DURATION);
     let train_y = (TRAIN_SIZE.y + TILE_THICKNESS) / 2.0;
@@ -33,7 +33,7 @@ pub(in crate::world) fn spawn_rail(commands: &mut Commands, assets: &RailAssets,
             ChildOf(row),
             Train {
                 cycle_elapsed,
-                speed,
+                velocity_x,
                 start_x,
             },
             Aabb::from_min_max(-TRAIN_SIZE / 2.0, TRAIN_SIZE / 2.0),
@@ -50,9 +50,9 @@ pub(super) fn update_rail_warning(
     rail_material: &mut MeshMaterial3d<StandardMaterial>,
     assets: &RailAssets,
     cycle_elapsed: f32,
-    travel_start_time: f32,
+    travel_start: f32,
 ) {
-    let is_warning = (TRAIN_WAIT_DURATION..travel_start_time).contains(&cycle_elapsed);
+    let is_warning = (TRAIN_WAIT_DURATION..travel_start).contains(&cycle_elapsed);
     let blink_elapsed = (cycle_elapsed - TRAIN_WAIT_DURATION).rem_euclid(2.0 * RAIL_BLINK_INTERVAL);
     let material = if is_warning && blink_elapsed < RAIL_BLINK_INTERVAL {
         &assets.warning
@@ -69,10 +69,10 @@ pub(super) fn update_train_motion(
     mut transf: Mut<Transform>,
     mut visibility: Mut<Visibility>,
     train: &Train,
-    travel_start_time: f32,
+    travel_start: f32,
 ) {
-    let is_moving = train.cycle_elapsed >= travel_start_time;
-    let next_x = train.start_x + train.speed * (train.cycle_elapsed - travel_start_time).max(0.0);
+    let is_moving = train.cycle_elapsed >= travel_start;
+    let next_x = train.start_x + train.velocity_x * (train.cycle_elapsed - travel_start).max(0.0);
 
     visibility.set_if_neq(if is_moving {
         Visibility::Inherited

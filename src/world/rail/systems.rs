@@ -14,18 +14,18 @@ pub(in crate::world) fn move_trains(
     mut rail_materials: Query<&mut MeshMaterial3d<StandardMaterial>, With<RowKind>>,
 ) {
     let delta_time = time.delta_secs();
-    let travel_start_time = TRAIN_WAIT_DURATION + TRAIN_WARNING_DURATION;
+    let travel_start = TRAIN_WAIT_DURATION + TRAIN_WARNING_DURATION;
 
-    for (mut train, transf, visibility, parent) in &mut trains {
-        let travel_duration = 2.0 * train.start_x.abs() / train.speed.abs();
-        let cycle_duration = travel_start_time + travel_duration;
+    for (mut train, transf, visibility, child_of) in &mut trains {
+        let travel_duration = 2.0 * train.start_x.abs() / train.velocity_x.abs();
+        let cycle_duration = travel_start + travel_duration;
 
         train.cycle_elapsed = (train.cycle_elapsed + delta_time).rem_euclid(cycle_duration);
 
-        if let Ok(mut material) = rail_materials.get_mut(parent.parent()) {
-            update_rail_warning(&mut material, &assets.rail, train.cycle_elapsed, travel_start_time);
+        if let Ok(mut material) = rail_materials.get_mut(child_of.parent()) {
+            update_rail_warning(&mut material, &assets.rail, train.cycle_elapsed, travel_start);
         }
 
-        update_train_motion(transf, visibility, &train, travel_start_time);
+        update_train_motion(transf, visibility, &train, travel_start);
     }
 }

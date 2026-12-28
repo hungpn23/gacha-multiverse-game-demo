@@ -5,10 +5,10 @@ use chacha20::ChaCha8Rng;
 use rand::RngExt;
 
 use super::{
-    components::Car,
+    components::RoadVehicle,
     config::{
-        BASE_VEHICLE_QTY, CAR_SIZE, CAR_WRAP_X, DIFFICULTY_RAMP_ROWS, DIFFICULTY_SPEED_FACTOR, EXTRA_VEHICLE_QTY,
-        MAX_SPEED, MIN_SPEED, ROAD_STRIPE_SIZE, TRUCK_SIZE,
+        BASE_VEHICLE_COUNT, CAR_SIZE, DIFFICULTY_RAMP_ROWS, DIFFICULTY_SPEED_FACTOR, EXTRA_VEHICLE_COUNT, MAX_SPEED,
+        MIN_SPEED, ROAD_STRIPE_SIZE, ROAD_VEHICLE_WRAP_X, TRUCK_SIZE,
     },
     types::RoadAssets,
 };
@@ -26,9 +26,9 @@ pub(in crate::world) fn spawn_road(
     let difficulty = ((BEGIN_RANDOM_Z - z) as f32 / DIFFICULTY_RAMP_ROWS).clamp(0.0, 1.0);
     let direction = if rng.random_bool(0.5) { -1.0 } else { 1.0 };
     let vehicle_yaw = if direction < 0.0 { PI } else { 0.0 };
-    let speed = direction * rng.random_range(MIN_SPEED..MAX_SPEED) * (1.0 + difficulty * DIFFICULTY_SPEED_FACTOR);
-    let qty = BASE_VEHICLE_QTY + (difficulty * EXTRA_VEHICLE_QTY).round() as i32;
-    let spacing = 2.0 * CAR_WRAP_X / qty as f32;
+    let velocity_x = direction * rng.random_range(MIN_SPEED..MAX_SPEED) * (1.0 + difficulty * DIFFICULTY_SPEED_FACTOR);
+    let vehicle_count = BASE_VEHICLE_COUNT + (difficulty * EXTRA_VEHICLE_COUNT).round() as i32;
+    let spacing = 2.0 * ROAD_VEHICLE_WRAP_X / vehicle_count as f32;
     let offset = rng.random_range(0.0..spacing);
 
     for x in (-half_width..=half_width).step_by(2) {
@@ -40,21 +40,21 @@ pub(in crate::world) fn spawn_road(
         ));
     }
 
-    for index in 0..qty {
+    for index in 0..vehicle_count {
         let (name, size, scene) = if index % 3 == 0 {
             ("Truck", TRUCK_SIZE, &assets.truck_scene)
         } else {
             ("Car", CAR_SIZE, &assets.car_scene)
         };
-        let vehicle_x = -CAR_WRAP_X + offset + index as f32 * spacing;
+        let vehicle_x = -ROAD_VEHICLE_WRAP_X + offset + index as f32 * spacing;
         let vehicle_y = (size.y + TILE_THICKNESS) / 2.0;
 
         commands
             .spawn((
                 Name::new(name),
                 ChildOf(row),
-                Car {
-                    speed,
+                RoadVehicle {
+                    velocity_x,
                     horn_played: false,
                 },
                 Aabb::from_min_max(-size / 2.0, size / 2.0),

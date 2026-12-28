@@ -33,11 +33,11 @@ pub(super) fn print_player_position(
     player_components: Single<(&Player, &Transform)>,
 ) {
     if keyboard_input.just_pressed(KeyCode::KeyP) {
-        let (player, transform) = player_components.into_inner();
+        let (player, transf) = player_components.into_inner();
 
         info!(
             "Vị trí trong không gian: ({}, {}, {}) | Hướng nhảy chờ: {:?}",
-            transform.translation.x, transform.translation.y, transform.translation.z, player.pending_jump_dir
+            transf.translation.x, transf.translation.y, transf.translation.z, player.pending_jump_dir
         );
     }
 }
