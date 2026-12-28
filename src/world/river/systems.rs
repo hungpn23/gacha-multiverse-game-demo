@@ -22,7 +22,7 @@ pub(in crate::world) fn play_river_foam(
     children: Query<&Children>,
     mut animation_players: Query<&mut AnimationPlayer>,
 ) {
-    let (graph, node) = &assets.river_foam_animation;
+    let (graph, node) = &assets.river.foam_animation;
 
     for entity in children.iter_descendants(scene_ready.entity) {
         if let Ok(mut animation_player) = animation_players.get_mut(entity) {

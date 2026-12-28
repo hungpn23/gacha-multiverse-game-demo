@@ -8,10 +8,11 @@ use super::{
         LOG_COUNT, LOG_DEPTH, LOG_FLOAT_CENTER_Y, LOG_HEIGHT, LOG_WRAP_X, MAX_LOG_LENGTH, MAX_LOG_SPEED,
         MIN_LOG_LENGTH, MIN_LOG_SPEED,
     },
+    types::RiverAssets,
 };
-use crate::{common::traits::EntityName, world::resources::RowAssets};
+use crate::common::traits::EntityName;
 
-pub(in crate::world) fn spawn_logs(commands: &mut Commands, assets: &RowAssets, rng: &mut ChaCha8Rng, row: Entity) {
+pub(in crate::world) fn spawn_logs(commands: &mut Commands, assets: &RiverAssets, rng: &mut ChaCha8Rng, row: Entity) {
     let direction = if rng.random_bool(0.5) { -1.0 } else { 1.0 };
     let velocity_x = direction * rng.random_range(MIN_LOG_SPEED..MAX_LOG_SPEED);
     let spacing = 2.0 * LOG_WRAP_X / LOG_COUNT as f32;

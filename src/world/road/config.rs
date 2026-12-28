@@ -11,6 +11,7 @@ pub(super) const CAR_SIZE: Vec3 = Vec3::new(1.3, 0.45, 0.72);
 pub(super) const TRUCK_SIZE: Vec3 = Vec3::new(2.4, 0.9, 0.72);
 pub(super) const CAR_MODEL_PATH: &str = "models/voxel_car.glb";
 pub(super) const TRUCK_MODEL_PATH: &str = "models/voxel_truck.glb";
+pub(super) const ROAD_COLOR: Color = Color::srgb_u8(0x34, 0x3C, 0x4C);
 pub(super) const ROAD_STRIPE_COLOR: Color = Color::srgb_u8(0xE4, 0xE9, 0xEF);
 pub(super) const ROAD_STRIPE_SIZE: Vec3 = Vec3::new(0.9, 0.02, 0.06);
 pub(super) const HORN_DISTANCE: f32 = 4.0;

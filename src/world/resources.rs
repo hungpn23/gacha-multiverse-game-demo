@@ -7,10 +7,13 @@ use super::{
     components::RowKind,
     config::{
         BEGIN_RANDOM_Z, MAX_CONSECUTIVE_HAZARDS, MAX_CONSECUTIVE_RIVERS, RAIL_ROLL_END, RIVER_ROLL_END, RNG_SEED,
-        ROAD_ROLL_END, ROWS_BEHIND_CAMERA,
+        ROAD_ROLL_END, ROW_WIDTH, ROWS_BEHIND_CAMERA, TILE_THICKNESS,
     },
+    obstacles::types::ObstacleAssets,
     rail::types::RailAssets,
+    river::types::RiverAssets,
     road::types::RoadAssets,
+    types::GrassAssets,
 };
 
 #[derive(Resource)]
@@ -72,17 +75,30 @@ impl WorldGenerator {
 
 #[derive(Resource)]
 pub(super) struct RowAssets {
-    pub(super) coin: CoinAssets,
     pub(super) ground_mesh: Handle<Mesh>,
-    pub(super) boundary_cube: Handle<Mesh>,
-    pub(super) stone_scene: Handle<WorldAsset>,
-    pub(super) tree_scene: Handle<WorldAsset>,
-    pub(super) light_grass: Handle<StandardMaterial>,
-    pub(super) dark_grass: Handle<StandardMaterial>,
-    pub(super) road_material: Handle<StandardMaterial>,
-    pub(super) road_assets: RoadAssets,
+    pub(super) grass: GrassAssets,
+    pub(super) road: RoadAssets,
     pub(super) rail: RailAssets,
-    pub(super) river_scene: Handle<WorldAsset>,
-    pub(super) river_foam_animation: (Handle<AnimationGraph>, AnimationNodeIndex),
-    pub(super) log_scene: Handle<WorldAsset>,
+    pub(super) river: RiverAssets,
+    pub(super) coin: CoinAssets,
+    pub(super) obstacles: ObstacleAssets,
+}
+
+impl RowAssets {
+    pub(super) fn new(
+        asset_server: &AssetServer,
+        meshes: &mut Assets<Mesh>,
+        materials: &mut Assets<StandardMaterial>,
+        animation_graphs: &mut Assets<AnimationGraph>,
+    ) -> Self {
+        Self {
+            ground_mesh: meshes.add(Cuboid::new(ROW_WIDTH, TILE_THICKNESS, 1.0)),
+            grass: GrassAssets::new(materials),
+            road: RoadAssets::new(asset_server, meshes, materials),
+            rail: RailAssets::new(asset_server, materials),
+            river: RiverAssets::new(asset_server, animation_graphs),
+            coin: CoinAssets::new(asset_server, animation_graphs),
+            obstacles: ObstacleAssets::new(asset_server, meshes),
+        }
+    }
 }

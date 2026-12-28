@@ -1,7 +1,7 @@
 use crate::world::config::TILE_THICKNESS;
 
-pub(in crate::world) const RIVER_MODEL_PATH: &str = "models/voxel_river.glb";
-pub(in crate::world) const LOG_MODEL_PATH: &str = "models/voxel_log.glb";
+pub(super) const RIVER_MODEL_PATH: &str = "models/voxel_river.glb";
+pub(super) const LOG_MODEL_PATH: &str = "models/voxel_log.glb";
 pub(super) const LOG_WRAP_X: f32 = 18.0;
 pub(super) const LOG_COUNT: i32 = 6;
 pub(super) const MIN_LOG_SPEED: f32 = 0.8;

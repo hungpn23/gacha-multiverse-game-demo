@@ -1,24 +1,16 @@
 use bevy::prelude::*;
 use chacha20::ChaCha8Rng;
 
-use super::{config::BOUNDARY_WIDTH, utils::spawn_obstacle};
-use crate::world::{
-    config::{PLAYABLE_HALF_WIDTH, ROW_WIDTH, TILE_THICKNESS},
-    resources::RowAssets,
-};
+use super::{config::BOUNDARY_WIDTH, types::ObstacleAssets, utils::spawn_obstacle};
+use crate::world::config::{PLAYABLE_HALF_WIDTH, ROW_WIDTH, TILE_THICKNESS};
 
 pub(in crate::world) fn spawn_boundaries(
     commands: &mut Commands,
-    assets: &RowAssets,
+    assets: &ObstacleAssets,
+    grass_material: &Handle<StandardMaterial>,
     rng: &mut ChaCha8Rng,
     row: Entity,
-    z: i32,
 ) {
-    let grass = if z % 2 == 0 {
-        &assets.dark_grass
-    } else {
-        &assets.light_grass
-    };
     let strip_x = (ROW_WIDTH + BOUNDARY_WIDTH as f32) / 2.0;
     let strip_size = Vec3::new(BOUNDARY_WIDTH as f32, TILE_THICKNESS, 1.0);
 
@@ -26,7 +18,7 @@ pub(in crate::world) fn spawn_boundaries(
         commands.spawn((
             ChildOf(row),
             Mesh3d(assets.boundary_cube.clone()),
-            MeshMaterial3d(grass.clone()),
+            MeshMaterial3d(grass_material.clone()),
             Transform::from_xyz(x, 0.0, 0.0).with_scale(strip_size),
         ));
     }

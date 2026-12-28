@@ -17,5 +17,4 @@ pub(super) const RIVER_ROLL_END: i32 = 70;
 pub(super) const MAX_CONSECUTIVE_HAZARDS: u8 = 3;
 pub(super) const MAX_CONSECUTIVE_RIVERS: u8 = 2;
 
-pub(super) const ROAD_COLOR: Color = Color::srgb_u8(0x34, 0x3C, 0x4C);
 pub(super) const AMBIENT_LIGHT_BRIGHTNESS: f32 = 160.0;

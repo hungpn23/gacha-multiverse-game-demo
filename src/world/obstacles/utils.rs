@@ -5,15 +5,13 @@ use rand::RngExt;
 use super::{
     config::{GRASS_OBSTACLE_BASE_PERCENT, GRASS_OBSTACLE_EXTRA_PERCENT, GRASS_OBSTACLE_RAMP_ROWS},
     resources::BlockedCells,
+    types::ObstacleAssets,
 };
-use crate::world::{
-    config::{BEGIN_RANDOM_Z, PLAYABLE_HALF_WIDTH, TILE_THICKNESS},
-    resources::RowAssets,
-};
+use crate::world::config::{BEGIN_RANDOM_Z, PLAYABLE_HALF_WIDTH, TILE_THICKNESS};
 
 pub(in crate::world) fn spawn_grass_obstacles(
     commands: &mut Commands,
-    assets: &RowAssets,
+    assets: &ObstacleAssets,
     rng: &mut ChaCha8Rng,
     blocked_cells: &mut BlockedCells,
     row: Entity,
@@ -31,7 +29,13 @@ pub(in crate::world) fn spawn_grass_obstacles(
     }
 }
 
-pub(super) fn spawn_obstacle(commands: &mut Commands, assets: &RowAssets, rng: &mut ChaCha8Rng, row: Entity, x: i32) {
+pub(super) fn spawn_obstacle(
+    commands: &mut Commands,
+    assets: &ObstacleAssets,
+    rng: &mut ChaCha8Rng,
+    row: Entity,
+    x: i32,
+) {
     let scene = if rng.random_bool(0.5) {
         &assets.tree_scene
     } else {

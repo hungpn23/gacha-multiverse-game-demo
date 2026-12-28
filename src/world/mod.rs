@@ -7,6 +7,7 @@ mod resources;
 mod river;
 mod road;
 mod systems;
+mod types;
 
 use bevy::{app::AnimationSystems, prelude::*};
 
