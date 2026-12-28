@@ -48,10 +48,9 @@ pub(super) fn handle_jump(
     let mut jump_dir = Jump::read_jump_dir(&keyboard_input);
 
     if player.jump.is_none() {
-        if let Some(pending_jump_dir) = player.pending_jump_dir.take() {
-            player.start_jump(&transf, &blocked_cells, &mut sfx_writer, pending_jump_dir);
-        } else if let Some(jump_dir) = jump_dir.take() {
-            player.start_jump(&transf, &blocked_cells, &mut sfx_writer, jump_dir);
+        let next_dir = player.pending_jump_dir.take().or_else(|| jump_dir.take());
+        if let Some(dir) = next_dir {
+            player.start_jump(&transf, &blocked_cells, &mut sfx_writer, dir);
         }
     }
 
