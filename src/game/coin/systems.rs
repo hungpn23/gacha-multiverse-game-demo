@@ -18,13 +18,11 @@ use crate::{
     world::{Coin, CoinPickup},
 };
 
-pub(in crate::game) fn setup_coin_hud(mut commands: Commands, mut count: ResMut<CoinCount>) {
-    *count = CoinCount::default();
-
+pub(in crate::game) fn spawn_coin_hud(mut commands: Commands) {
     commands.spawn((
         CoinLabel::default(),
         DespawnOnExit(GameState::Playing),
-        Text::new("Coin: 0"),
+        Text::default(),
         TextColor(HUD_TEXT_COLOR),
         HUD_TEXT_SHADOW,
         TextFont {
@@ -46,10 +44,8 @@ pub(in crate::game) fn collect_coins(
     mut sfx_writer: MessageWriter<Sfx>,
     player_components: Single<(&Player, &Transform)>,
     coins: Query<(Entity, &Coin)>,
-    label: Single<(&mut Text, &mut CoinLabel)>,
 ) {
     let (player, player_transf) = player_components.into_inner();
-    let (mut text, mut label) = label.into_inner();
 
     if player.just_landed {
         let landed_cell = player_transf.translation.xz().round().as_ivec2();
@@ -57,23 +53,34 @@ pub(in crate::game) fn collect_coins(
         for (entity, coin) in &coins {
             if coin.cell == landed_cell {
                 commands.entity(entity).remove::<Coin>().insert(CoinPickup::default());
-                count.0 += 1;
-                text.0 = format!("Coin: {}", count.0);
-                label.pulse_remaining = COIN_HUD_PULSE_DURATION;
+                count.increase();
                 sfx_writer.write(Sfx::Coin);
             }
         }
     }
 }
 
-pub(in crate::game) fn animate_coin_hud(time: Res<Time>, label: Single<(&mut CoinLabel, &mut UiTransform)>) {
-    let (mut label, mut transf) = label.into_inner();
-    if label.pulse_remaining > 0.0 {
-        label.pulse_remaining = (label.pulse_remaining - time.delta_secs()).max(0.0);
+pub(in crate::game) fn sync_coin_hud(count: Res<CoinCount>, mut labels: Query<(&mut Text, &mut CoinLabel)>) {
+    for (mut text, mut label) in &mut labels {
+        if count.is_changed() || text.is_added() {
+            text.0 = format!("Coin: {}", count.0);
+        }
 
-        let remaining = label.pulse_remaining / COIN_HUD_PULSE_DURATION;
-        let pulse = 4.0 * remaining * (1.0 - remaining);
+        if count.is_changed() && count.0 > 0 {
+            label.pulse_remaining = COIN_HUD_PULSE_DURATION;
+        }
+    }
+}
 
-        transf.scale = Vec2::splat(1.0 + COIN_HUD_PULSE_SCALE_INCREASE * pulse);
+pub(in crate::game) fn animate_coin_hud(time: Res<Time>, mut labels: Query<(&mut CoinLabel, &mut UiTransform)>) {
+    for (mut label, mut transf) in &mut labels {
+        if label.pulse_remaining > 0.0 {
+            label.pulse_remaining = (label.pulse_remaining - time.delta_secs()).max(0.0);
+
+            let remaining = label.pulse_remaining / COIN_HUD_PULSE_DURATION;
+            let pulse = 4.0 * remaining * (1.0 - remaining);
+
+            transf.scale = Vec2::splat(1.0 + COIN_HUD_PULSE_SCALE_INCREASE * pulse);
+        }
     }
 }

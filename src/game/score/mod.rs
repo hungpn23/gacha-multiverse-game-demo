@@ -5,5 +5,5 @@ mod systems;
 
 pub(super) use {
     resources::Score,
-    systems::{setup_score, update_score},
+    systems::{spawn_score_hud, sync_score_hud},
 };

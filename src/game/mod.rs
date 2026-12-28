@@ -18,12 +18,9 @@ pub(crate) use {
 };
 
 use self::{
-    coin::{
-        CoinCount,
-        systems::{animate_coin_hud, collect_coins, setup_coin_hud},
-    },
+    coin::{CoinCount, animate_coin_hud, collect_coins, spawn_coin_hud, sync_coin_hud},
     progress::{Progress, save_run_progress},
-    score::{Score, setup_score, update_score},
+    score::{Score, spawn_score_hud, sync_score_hud},
     screen::systems::{show_game_over, show_menu},
 };
 
@@ -44,18 +41,30 @@ impl Plugin for GamePlugin {
         app.init_resource::<CoinCount>();
         app.insert_resource(Progress::load());
         app.add_message::<GameCommand>();
+
         app.add_systems(OnEnter(GameState::Menu), show_menu);
+        app.add_systems(
+            OnEnter(GameState::Playing),
+            (Score::reset, CoinCount::reset, spawn_score_hud, spawn_coin_hud),
+        );
         app.add_systems(
             OnEnter(GameState::GameOver),
             (save_run_progress, show_game_over).chain(),
         );
-        app.add_systems(OnEnter(GameState::Playing), (setup_score, setup_coin_hud));
+
         app.add_systems(
             Update,
             (
-                (update_score, (collect_coins, animate_coin_hud).chain())
-                    .after(PlayerJump)
-                    .run_if(in_state(GameState::Playing)),
+                (Score::update, sync_score_hud).chain(),
+                (collect_coins, sync_coin_hud, animate_coin_hud).chain(),
+            )
+                .after(PlayerJump)
+                .run_if(in_state(GameState::Playing)),
+        );
+
+        app.add_systems(
+            Update,
+            (
                 write_start_cmd
                     .in_set(GameCommandWriter)
                     .run_if(in_state(GameState::Menu)),

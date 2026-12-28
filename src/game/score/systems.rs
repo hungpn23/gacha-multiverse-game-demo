@@ -5,21 +5,16 @@ use super::{
     config::{SCORE_HUD_FONT_SIZE_PX, SCORE_HUD_LEFT_PX, SCORE_HUD_TOP_PX},
     resources::Score,
 };
-use crate::{
-    game::{
-        GameState,
-        config::{HUD_TEXT_COLOR, HUD_TEXT_SHADOW},
-    },
-    player::Player,
+use crate::game::{
+    GameState,
+    config::{HUD_TEXT_COLOR, HUD_TEXT_SHADOW},
 };
 
-pub(in crate::game) fn setup_score(mut commands: Commands, mut score: ResMut<Score>) {
-    *score = Score::default();
-
+pub(in crate::game) fn spawn_score_hud(mut commands: Commands) {
     commands.spawn((
         ScoreLabel,
         DespawnOnExit(GameState::Playing),
-        Text::new(score.0.to_string()),
+        Text::default(),
         TextColor(HUD_TEXT_COLOR),
         HUD_TEXT_SHADOW,
         TextFont {
@@ -35,16 +30,10 @@ pub(in crate::game) fn setup_score(mut commands: Commands, mut score: ResMut<Sco
     ));
 }
 
-pub(in crate::game) fn update_score(
-    mut score: ResMut<Score>,
-    player_components: Single<(&Player, &Transform)>,
-    mut label: Single<&mut Text, With<ScoreLabel>>,
-) {
-    let (player, player_transf) = player_components.into_inner();
-    let landed_score = (-player_transf.translation.z).round() as i32;
-
-    if player.just_landed && landed_score > score.0 {
-        score.0 = landed_score;
-        label.0 = landed_score.to_string();
+pub(in crate::game) fn sync_score_hud(score: Res<Score>, mut labels: Query<&mut Text, With<ScoreLabel>>) {
+    for mut text in &mut labels {
+        if score.is_changed() || text.is_added() {
+            text.0 = score.0.to_string();
+        }
     }
 }
