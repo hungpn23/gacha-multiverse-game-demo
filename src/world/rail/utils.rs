@@ -1,8 +1,6 @@
 use std::f32::consts::PI;
 
 use bevy::{camera::primitives::Aabb, prelude::*};
-use chacha20::ChaCha8Rng;
-use rand::RngExt;
 
 use super::{
     components::Train,
@@ -13,12 +11,12 @@ use super::{
 };
 use crate::{common::traits::EntityName, world::config::TILE_THICKNESS};
 
-pub(in crate::world) fn spawn_rail(commands: &mut Commands, assets: &RailAssets, rng: &mut ChaCha8Rng, row: Entity) {
-    let direction = if rng.random_bool(0.5) { -1.0 } else { 1.0 };
+pub(in crate::world) fn spawn_rail(commands: &mut Commands, assets: &RailAssets, row: Entity) {
+    let direction = if rand::random() { -1.0 } else { 1.0 };
     let train_yaw = if direction < 0.0 { PI } else { 0.0 };
-    let velocity_x = direction * rng.random_range(MIN_TRAIN_SPEED..MAX_TRAIN_SPEED);
+    let velocity_x = direction * rand::random_range(MIN_TRAIN_SPEED..MAX_TRAIN_SPEED);
     let start_x = -direction * TRAIN_TRAVEL_LIMIT_X;
-    let cycle_elapsed = rng.random_range(0.0..TRAIN_WAIT_DURATION);
+    let cycle_elapsed = rand::random_range(0.0..TRAIN_WAIT_DURATION);
     let train_y = (TRAIN_SIZE.y + TILE_THICKNESS) / 2.0;
 
     commands.spawn((

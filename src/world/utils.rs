@@ -1,17 +1,17 @@
 use std::f32::consts::PI;
 
 use bevy::prelude::*;
-use chacha20::ChaCha8Rng;
 
 use super::{
     coin::utils::spawn_grass_coins,
     components::RowKind,
-    config::{BEGIN_RANDOM_Z, TILE_THICKNESS},
-    obstacles::{boundaries::spawn_boundaries, resources::BlockedCells, utils::spawn_grass_obstacles},
+    config::{ROW_HALF_WIDTH, ROW_WIDTH, TILE_THICKNESS},
+    obstacles::{resources::BlockedCells, utils::spawn_grass_obstacles},
     rail::utils::spawn_rail,
     resources::{RowAssets, WorldGenerator},
     river::{systems::play_river_foam, utils::spawn_logs},
     road::utils::spawn_road,
+    types::RowLayout,
 };
 
 pub(super) fn spawn_rows(
@@ -21,22 +21,30 @@ pub(super) fn spawn_rows(
     blocked_cells: &mut BlockedCells,
     required_z: i32,
 ) {
-    while let Some((z, kind)) = generator.next_row(required_z) {
-        let grass_material = assets.grass.material_at(z);
-        let row = spawn_row_ground(commands, assets, grass_material, z, kind);
+    while let Some(layout) = generator.next_row(required_z) {
+        let row = spawn_row_ground(commands, assets, layout.z, layout.kind);
 
-        spawn_boundaries(commands, &assets.obstacles, grass_material, &mut generator.rng, row);
-        spawn_row_contents(commands, assets, &mut generator.rng, blocked_cells, row, z, kind);
+        spawn_row_contents(commands, assets, blocked_cells, row, layout);
     }
 }
 
-fn spawn_row_ground(
-    commands: &mut Commands,
-    assets: &RowAssets,
-    grass_material: &Handle<StandardMaterial>,
-    z: i32,
-    kind: RowKind,
-) -> Entity {
+pub(super) fn wrap_x(x: f32) -> f32 {
+    (x + ROW_HALF_WIDTH).rem_euclid(ROW_WIDTH) - ROW_HALF_WIDTH
+}
+
+pub(super) fn random_lane_positions(count: i32, max_length: f32) -> impl Iterator<Item = f32> {
+    let slot_width = ROW_WIDTH / count as f32;
+    let first_slot_x = -ROW_HALF_WIDTH + rand::random_range(0.0..slot_width);
+    let max_slot_offset = slot_width - max_length;
+
+    (0..count).map(move |index| {
+        let x = first_slot_x + index as f32 * slot_width + rand::random_range(0.0..=max_slot_offset);
+
+        wrap_x(x)
+    })
+}
+
+fn spawn_row_ground(commands: &mut Commands, assets: &RowAssets, z: i32, kind: RowKind) -> Entity {
     let mut row = commands.spawn((
         kind,
         Name::new(format!("{kind:?} row {z}")),
@@ -47,11 +55,11 @@ fn spawn_row_ground(
         |material: &Handle<StandardMaterial>| (Mesh3d(assets.ground_mesh.clone()), MeshMaterial3d(material.clone()));
 
     match kind {
-        RowKind::Grass => row.insert(ground(grass_material)),
+        RowKind::Grass => row.insert(ground(assets.grass.material_at(z))),
         RowKind::Road => row.insert(ground(&assets.road.ground)),
         RowKind::Rail => row.insert(ground(&assets.rail.ground)),
         RowKind::River => row.with_children(|parent| {
-            let river_yaw = if z % 2 == 0 { 0.0 } else { PI };
+            let river_yaw = if rand::random() { 0.0 } else { PI };
 
             parent
                 .spawn((
@@ -68,20 +76,19 @@ fn spawn_row_ground(
 fn spawn_row_contents(
     commands: &mut Commands,
     assets: &RowAssets,
-    rng: &mut ChaCha8Rng,
     blocked_cells: &mut BlockedCells,
     row: Entity,
-    z: i32,
-    kind: RowKind,
+    layout: RowLayout,
 ) {
-    match kind {
-        RowKind::Grass if z <= BEGIN_RANDOM_Z => {
-            spawn_grass_obstacles(commands, &assets.obstacles, rng, blocked_cells, row, z);
-            spawn_grass_coins(commands, &assets.coin, rng, blocked_cells, row, z);
+    match layout.kind {
+        RowKind::Grass => {
+            if let Some(path_columns) = layout.path_columns {
+                spawn_grass_obstacles(commands, &assets.obstacles, path_columns, blocked_cells, row, layout.z);
+                spawn_grass_coins(commands, &assets.coin, blocked_cells, row, layout.z);
+            }
         }
-        RowKind::Grass => {}
-        RowKind::Road => spawn_road(commands, &assets.road, rng, row, z),
-        RowKind::Rail => spawn_rail(commands, &assets.rail, rng, row),
-        RowKind::River => spawn_logs(commands, &assets.river, rng, row),
+        RowKind::Road => spawn_road(commands, &assets.road, row, layout.z),
+        RowKind::Rail => spawn_rail(commands, &assets.rail, row),
+        RowKind::River => spawn_logs(commands, &assets.river, row),
     }
 }

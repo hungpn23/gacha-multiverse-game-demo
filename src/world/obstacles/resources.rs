@@ -11,7 +11,7 @@ impl BlockedCells {
             || self.0.get(&cell.y).is_some_and(|columns| columns.contains(&cell.x))
     }
 
-    pub(in crate::world) fn insert(&mut self, cell: IVec2) {
+    pub(super) fn insert(&mut self, cell: IVec2) {
         self.0.entry(cell.y).or_default().push(cell.x);
     }
 

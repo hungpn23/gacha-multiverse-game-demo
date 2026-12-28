@@ -1,16 +1,15 @@
 use bevy::{prelude::*, world_serialization::WorldInstanceReady};
 
-use super::{components::Log, config::LOG_WRAP_X};
-use crate::world::resources::RowAssets;
+use super::components::Log;
+use crate::world::{resources::RowAssets, utils::wrap_x};
 
 pub(in crate::world) fn move_logs(time: Res<Time>, mut logs: Query<(&mut Log, &mut Transform)>) {
     let delta_time = time.delta_secs();
-    let wrap_width = 2.0 * LOG_WRAP_X;
 
     for (mut log, mut transf) in &mut logs {
         let next_x = transf.translation.x + log.velocity_x * delta_time;
 
-        transf.translation.x = (next_x + LOG_WRAP_X).rem_euclid(wrap_width) - LOG_WRAP_X;
+        transf.translation.x = wrap_x(next_x);
         log.update_landing_dip(delta_time, &mut transf);
     }
 }

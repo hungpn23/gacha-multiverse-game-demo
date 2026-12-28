@@ -40,7 +40,6 @@ pub(super) fn extend_rows(
     player_components: Single<(&Player, &Transform)>,
 ) {
     let (player, player_transf) = player_components.into_inner();
-
     if player.just_landed {
         let player_z = player_transf.translation.z.round() as i32;
         let required_z = player_z - ROWS_AHEAD_OF_PLAYER;
@@ -76,7 +75,7 @@ pub(super) fn reset_rows(
         commands.entity(entity).despawn();
     }
 
-    generator.reset_row_counters();
+    *generator = WorldGenerator::default();
     *blocked_cells = BlockedCells::default();
     spawn_rows(
         &mut commands,

@@ -1,6 +1,17 @@
+use std::ops::RangeInclusive;
+
 use bevy::prelude::*;
 
-use super::config::{GRASS_DARK_GREEN, GRASS_LIGHT_GREEN};
+use super::{
+    components::RowKind,
+    config::{GRASS_DARK_GREEN, GRASS_LIGHT_GREEN},
+};
+
+pub(super) struct RowLayout {
+    pub(super) z: i32,
+    pub(super) kind: RowKind,
+    pub(super) path_columns: Option<RangeInclusive<i32>>,
+}
 
 pub(super) struct GrassAssets {
     light: Handle<StandardMaterial>,

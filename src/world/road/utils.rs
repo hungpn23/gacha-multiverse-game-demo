@@ -1,37 +1,31 @@
 use std::f32::consts::PI;
 
 use bevy::{camera::primitives::Aabb, prelude::*};
-use chacha20::ChaCha8Rng;
-use rand::RngExt;
 
 use super::{
     components::RoadVehicle,
     config::{
-        BASE_VEHICLE_COUNT, CAR_SIZE, DIFFICULTY_RAMP_ROWS, DIFFICULTY_SPEED_FACTOR, EXTRA_VEHICLE_COUNT, MAX_SPEED,
-        MIN_SPEED, ROAD_STRIPE_SIZE, ROAD_VEHICLE_WRAP_X, TRUCK_SIZE,
+        CAR_SIZE, DIFFICULTY_RAMP_ROWS, DIFFICULTY_SPEED_FACTOR, MAX_SPEED, MAX_VEHICLE_COUNT, MIN_SPEED,
+        MIN_VEHICLE_COUNT, ROAD_STRIPE_SIZE, TRUCK_SIZE,
     },
     types::RoadAssets,
 };
-use crate::world::config::{BEGIN_RANDOM_Z, ROW_WIDTH, TILE_THICKNESS};
+use crate::world::{
+    config::{BEGIN_RANDOM_Z, ROW_WIDTH, TILE_THICKNESS},
+    utils::random_lane_positions,
+};
 
-pub(in crate::world) fn spawn_road(
-    commands: &mut Commands,
-    assets: &RoadAssets,
-    rng: &mut ChaCha8Rng,
-    row: Entity,
-    z: i32,
-) {
-    let half_width = (ROW_WIDTH as i32 - 1) / 2;
+pub(in crate::world) fn spawn_road(commands: &mut Commands, assets: &RoadAssets, row: Entity, z: i32) {
+    let last_stripe_x = (ROW_WIDTH as i32 - 1) / 2;
     let stripe_y = (TILE_THICKNESS + ROAD_STRIPE_SIZE.y) / 2.0;
     let difficulty = ((BEGIN_RANDOM_Z - z) as f32 / DIFFICULTY_RAMP_ROWS).clamp(0.0, 1.0);
-    let direction = if rng.random_bool(0.5) { -1.0 } else { 1.0 };
+    let direction = if rand::random() { -1.0 } else { 1.0 };
     let vehicle_yaw = if direction < 0.0 { PI } else { 0.0 };
-    let velocity_x = direction * rng.random_range(MIN_SPEED..MAX_SPEED) * (1.0 + difficulty * DIFFICULTY_SPEED_FACTOR);
-    let vehicle_count = BASE_VEHICLE_COUNT + (difficulty * EXTRA_VEHICLE_COUNT).round() as i32;
-    let spacing = 2.0 * ROAD_VEHICLE_WRAP_X / vehicle_count as f32;
-    let offset = rng.random_range(0.0..spacing);
+    let velocity_x =
+        direction * rand::random_range(MIN_SPEED..MAX_SPEED) * (1.0 + difficulty * DIFFICULTY_SPEED_FACTOR);
+    let vehicle_count = rand::random_range(MIN_VEHICLE_COUNT..=MAX_VEHICLE_COUNT);
 
-    for x in (-half_width..=half_width).step_by(2) {
+    for x in (-last_stripe_x..=last_stripe_x).step_by(2) {
         commands.spawn((
             ChildOf(row),
             Mesh3d(assets.stripe_mesh.clone()),
@@ -40,13 +34,12 @@ pub(in crate::world) fn spawn_road(
         ));
     }
 
-    for index in 0..vehicle_count {
-        let (name, size, scene) = if index % 3 == 0 {
+    for vehicle_x in random_lane_positions(vehicle_count, TRUCK_SIZE.x) {
+        let (name, size, scene) = if rand::random_ratio(1, 3) {
             ("Truck", TRUCK_SIZE, &assets.truck_scene)
         } else {
             ("Car", CAR_SIZE, &assets.car_scene)
         };
-        let vehicle_x = -ROAD_VEHICLE_WRAP_X + offset + index as f32 * spacing;
         let vehicle_y = (size.y + TILE_THICKNESS) / 2.0;
 
         commands

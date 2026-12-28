@@ -1,8 +1,7 @@
 use bevy::prelude::*;
 
-pub(super) const ROAD_VEHICLE_WRAP_X: f32 = 18.0;
-pub(super) const BASE_VEHICLE_COUNT: i32 = 6;
-pub(super) const EXTRA_VEHICLE_COUNT: f32 = 2.0;
+pub(super) const MIN_VEHICLE_COUNT: i32 = 6;
+pub(super) const MAX_VEHICLE_COUNT: i32 = 8;
 pub(super) const MIN_SPEED: f32 = 1.5;
 pub(super) const MAX_SPEED: f32 = 3.0;
 pub(super) const DIFFICULTY_SPEED_FACTOR: f32 = 0.8;

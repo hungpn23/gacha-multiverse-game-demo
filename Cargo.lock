@@ -2565,7 +2565,6 @@ version = "0.1.0"
 dependencies = [
  "bevy",
  "bevy-inspector-egui",
- "chacha20",
  "rand",
  "serde",
  "serde_json",

@@ -10,7 +10,6 @@ dev-tools = ["bevy/dynamic_linking", "bevy/render_dev_tools", "dep:bevy-inspecto
 [dependencies]
 bevy = { version = "=0.20.1", features = ["wav"] }
 bevy-inspector-egui = { version = "=0.38.0", optional = true }
-chacha20 = { version = "0.10.2", default-features = false, features = ["rng"] }
 rand = { version = "0.10.4", default-features = false, features = ["thread_rng"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

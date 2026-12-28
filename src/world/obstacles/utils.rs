@@ -1,6 +1,6 @@
+use std::ops::RangeInclusive;
+
 use bevy::prelude::*;
-use chacha20::ChaCha8Rng;
-use rand::RngExt;
 
 use super::{
     config::{GRASS_OBSTACLE_BASE_PERCENT, GRASS_OBSTACLE_EXTRA_PERCENT, GRASS_OBSTACLE_RAMP_ROWS},
@@ -12,7 +12,7 @@ use crate::world::config::{BEGIN_RANDOM_Z, PLAYABLE_HALF_WIDTH, TILE_THICKNESS};
 pub(in crate::world) fn spawn_grass_obstacles(
     commands: &mut Commands,
     assets: &ObstacleAssets,
-    rng: &mut ChaCha8Rng,
+    path_columns: RangeInclusive<i32>,
     blocked_cells: &mut BlockedCells,
     row: Entity,
     z: i32,
@@ -21,22 +21,16 @@ pub(in crate::world) fn spawn_grass_obstacles(
     let obstacle_percent = (GRASS_OBSTACLE_BASE_PERCENT + (difficulty * GRASS_OBSTACLE_EXTRA_PERCENT).round()) as i32;
     let half_width = PLAYABLE_HALF_WIDTH as i32;
 
-    for x in (-half_width..0).chain(1..=half_width) {
-        if rng.random_range(0..100) < obstacle_percent {
-            spawn_obstacle(commands, assets, rng, row, x);
+    for x in -half_width..=half_width {
+        if !path_columns.contains(&x) && rand::random_range(0..100) < obstacle_percent {
+            spawn_obstacle(commands, assets, row, x);
             blocked_cells.insert(IVec2::new(x, z));
         }
     }
 }
 
-pub(super) fn spawn_obstacle(
-    commands: &mut Commands,
-    assets: &ObstacleAssets,
-    rng: &mut ChaCha8Rng,
-    row: Entity,
-    x: i32,
-) {
-    let scene = if rng.random_bool(0.5) {
+fn spawn_obstacle(commands: &mut Commands, assets: &ObstacleAssets, row: Entity, x: i32) {
+    let scene = if rand::random() {
         &assets.tree_scene
     } else {
         &assets.stone_scene

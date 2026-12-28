@@ -19,7 +19,7 @@ pub(crate) use {
     obstacles::resources::BlockedCells,
     rail::components::Train,
     river::{components::Log, system_sets::LogMovement},
-    road::{components::RoadVehicle, system_sets::VehicleMovement},
+    road::components::RoadVehicle,
 };
 
 use crate::{
@@ -52,7 +52,8 @@ impl Plugin for WorldPlugin {
         app.add_systems(
             Update,
             (
-                (move_road_vehicles, move_trains).in_set(VehicleMovement),
+                move_road_vehicles,
+                move_trains,
                 move_logs.in_set(LogMovement),
                 rotate_coins,
                 extend_rows.after(PlayerJump).run_if(in_state(GameState::Playing)),

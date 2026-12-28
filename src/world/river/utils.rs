@@ -1,26 +1,22 @@
 use bevy::prelude::*;
-use chacha20::ChaCha8Rng;
-use rand::RngExt;
 
 use super::{
     components::Log,
     config::{
-        LOG_COUNT, LOG_DEPTH, LOG_FLOAT_CENTER_Y, LOG_HEIGHT, LOG_WRAP_X, MAX_LOG_LENGTH, MAX_LOG_SPEED,
+        LOG_DEPTH, LOG_FLOAT_CENTER_Y, LOG_HEIGHT, MAX_LOG_COUNT, MAX_LOG_LENGTH, MAX_LOG_SPEED, MIN_LOG_COUNT,
         MIN_LOG_LENGTH, MIN_LOG_SPEED,
     },
     types::RiverAssets,
 };
-use crate::common::traits::EntityName;
+use crate::{common::traits::EntityName, world::utils::random_lane_positions};
 
-pub(in crate::world) fn spawn_logs(commands: &mut Commands, assets: &RiverAssets, rng: &mut ChaCha8Rng, row: Entity) {
-    let direction = if rng.random_bool(0.5) { -1.0 } else { 1.0 };
-    let velocity_x = direction * rng.random_range(MIN_LOG_SPEED..MAX_LOG_SPEED);
-    let spacing = 2.0 * LOG_WRAP_X / LOG_COUNT as f32;
-    let offset = rng.random_range(0.0..spacing);
+pub(in crate::world) fn spawn_logs(commands: &mut Commands, assets: &RiverAssets, row: Entity) {
+    let direction = if rand::random() { -1.0 } else { 1.0 };
+    let velocity_x = direction * rand::random_range(MIN_LOG_SPEED..MAX_LOG_SPEED);
+    let log_count = rand::random_range(MIN_LOG_COUNT..=MAX_LOG_COUNT);
 
-    for index in 0..LOG_COUNT {
-        let x = -LOG_WRAP_X + offset + index as f32 * spacing;
-        let length = rng.random_range(MIN_LOG_LENGTH..MAX_LOG_LENGTH);
+    for x in random_lane_positions(log_count, MAX_LOG_LENGTH) {
+        let length = rand::random_range(MIN_LOG_LENGTH..MAX_LOG_LENGTH);
 
         commands
             .spawn((

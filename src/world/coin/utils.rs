@@ -1,6 +1,4 @@
 use bevy::prelude::*;
-use chacha20::ChaCha8Rng;
-use rand::RngExt;
 
 use super::{
     components::Coin,
@@ -15,7 +13,6 @@ use crate::world::{
 pub(in crate::world) fn spawn_grass_coins(
     commands: &mut Commands,
     assets: &CoinAssets,
-    rng: &mut ChaCha8Rng,
     blocked_cells: &BlockedCells,
     row: Entity,
     z: i32,
@@ -24,7 +21,7 @@ pub(in crate::world) fn spawn_grass_coins(
 
     for x in -half_width..=half_width {
         let cell = IVec2::new(x, z);
-        if !blocked_cells.blocked_at(cell) && rng.random_bool(COIN_CHANCE) {
+        if !blocked_cells.blocked_at(cell) && rand::random_bool(COIN_CHANCE) {
             spawn_coin(commands, assets, row, cell);
         }
     }
