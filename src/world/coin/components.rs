@@ -7,7 +7,7 @@ pub(crate) struct Coin {
 
 #[derive(Component, Default)]
 pub(crate) struct CoinPickup {
-    pub(super) elapsed_secs: f32,
+    pub(super) elapsed: f32,
 }
 
 #[derive(Component)]

@@ -13,8 +13,8 @@ pub(super) fn calc_camera_transl(target_transl: Vec3) -> Vec3 {
 }
 
 pub(super) fn calc_next_camera_transl(time: &Time, transf: &Transform, target_transl: Vec3) -> Vec3 {
-    let delta_secs = time.delta_secs();
-    let lerp_factor = (CAMERA_FOLLOW_SPEED * delta_secs).min(1.0);
+    let delta_time = time.delta_secs();
+    let lerp_factor = (CAMERA_FOLLOW_SPEED * delta_time).min(1.0);
     let desired = calc_camera_transl(target_transl);
     let interpolated = transf.translation.lerp(desired, lerp_factor);
 

@@ -14,5 +14,5 @@ pub(super) const LOG_FLOAT_CENTER_Y: f32 = (LOG_HEIGHT + TILE_THICKNESS) / 2.0 -
 pub(super) const LOG_DEPTH: f32 = 0.8;
 
 pub(super) const LOG_LANDING_DIP: f32 = 0.12;
-pub(super) const LOG_LANDING_DIP_SECS: f32 = 0.07;
-pub(super) const LOG_LANDING_RECOVERY_SECS: f32 = 0.25;
+pub(super) const LOG_LANDING_DIP_DURATION: f32 = 0.07;
+pub(super) const LOG_LANDING_RECOVERY_DURATION: f32 = 0.25;

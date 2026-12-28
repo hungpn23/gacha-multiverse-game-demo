@@ -3,7 +3,7 @@ use bevy::prelude::*;
 use super::{
     components::CoinLabel,
     config::{
-        COIN_HUD_FONT_SIZE_PX, COIN_HUD_PULSE_DURATION_SECS, COIN_HUD_PULSE_SCALE_INCREASE, COIN_HUD_RIGHT_PX,
+        COIN_HUD_FONT_SIZE_PX, COIN_HUD_PULSE_DURATION, COIN_HUD_PULSE_SCALE_INCREASE, COIN_HUD_RIGHT_PX,
         COIN_HUD_TOP_PX,
     },
     resources::CoinCount,
@@ -59,7 +59,7 @@ pub(in crate::game) fn collect_coins(
                 commands.entity(entity).remove::<Coin>().insert(CoinPickup::default());
                 count.0 += 1;
                 text.0 = format!("Coin: {}", count.0);
-                label.pulse_remaining_secs = COIN_HUD_PULSE_DURATION_SECS;
+                label.pulse_remaining = COIN_HUD_PULSE_DURATION;
                 sfx_writer.write(Sfx::Coin);
             }
         }
@@ -68,10 +68,10 @@ pub(in crate::game) fn collect_coins(
 
 pub(in crate::game) fn animate_coin_hud(time: Res<Time>, label: Single<(&mut CoinLabel, &mut UiTransform)>) {
     let (mut label, mut transf) = label.into_inner();
-    if label.pulse_remaining_secs > 0.0 {
-        label.pulse_remaining_secs = (label.pulse_remaining_secs - time.delta_secs()).max(0.0);
+    if label.pulse_remaining > 0.0 {
+        label.pulse_remaining = (label.pulse_remaining - time.delta_secs()).max(0.0);
 
-        let remaining = label.pulse_remaining_secs / COIN_HUD_PULSE_DURATION_SECS;
+        let remaining = label.pulse_remaining / COIN_HUD_PULSE_DURATION;
         let pulse = 4.0 * remaining * (1.0 - remaining);
 
         transf.scale = Vec2::splat(1.0 + COIN_HUD_PULSE_SCALE_INCREASE * pulse);

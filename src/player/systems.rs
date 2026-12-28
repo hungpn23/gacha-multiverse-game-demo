@@ -7,7 +7,7 @@ use crate::{
         Player,
         components::{ChickenModel, Jump},
         config::{
-            CHICKEN_MODEL_PATH, GROUNDED_CENTER_Y, LANDING_RECOVERY_SECS, LANDING_SCALE_XZ_INCREASE,
+            CHICKEN_MODEL_PATH, GROUNDED_CENTER_Y, LANDING_RECOVERY_DURATION, LANDING_SCALE_XZ_INCREASE,
             LANDING_SCALE_Y_REDUCTION,
         },
     },
@@ -76,12 +76,12 @@ pub(super) fn animate_landing(
     if player.just_landed {
         let on_ground = player.riding_log.is_none() && player_transf.translation.y == GROUNDED_CENTER_Y;
 
-        model.landing_remaining_secs = if on_ground { LANDING_RECOVERY_SECS } else { 0.0 };
-    } else if model.landing_remaining_secs > 0.0 {
-        model.landing_remaining_secs = (model.landing_remaining_secs - time.delta_secs()).max(0.0);
+        model.landing_remaining = if on_ground { LANDING_RECOVERY_DURATION } else { 0.0 };
+    } else if model.landing_remaining > 0.0 {
+        model.landing_remaining = (model.landing_remaining - time.delta_secs()).max(0.0);
     }
 
-    let remaining = model.landing_remaining_secs / LANDING_RECOVERY_SECS;
+    let remaining = model.landing_remaining / LANDING_RECOVERY_DURATION;
     let squash = remaining * remaining;
     let height_scale = 1.0 - LANDING_SCALE_Y_REDUCTION * squash;
     let width_scale = 1.0 + LANDING_SCALE_XZ_INCREASE * squash;
@@ -95,6 +95,6 @@ pub(super) fn animate_landing(
 pub(super) fn reset_landing_pose(model_components: Single<(&mut ChickenModel, &mut Transform)>) {
     let (mut model, mut transf) = model_components.into_inner();
 
-    model.landing_remaining_secs = 0.0;
+    model.landing_remaining = 0.0;
     *transf = Transform::IDENTITY;
 }

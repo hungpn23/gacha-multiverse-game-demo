@@ -16,8 +16,8 @@ impl CameraRig {
         self.anchor_z
     }
 
-    pub(super) fn auto_scroll(&mut self, delta_secs: f32) {
-        self.anchor_z -= self.scroll_speed * delta_secs;
+    pub(super) fn auto_scroll(&mut self, delta_time: f32) {
+        self.anchor_z -= self.scroll_speed * delta_time;
     }
 
     pub(super) fn calc_target_transl(&self, player_x: f32) -> Vec3 {

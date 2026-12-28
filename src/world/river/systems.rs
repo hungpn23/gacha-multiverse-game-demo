@@ -4,14 +4,14 @@ use super::{components::Log, config::LOG_WRAP_X};
 use crate::world::resources::RowAssets;
 
 pub(in crate::world) fn move_logs(time: Res<Time>, mut logs: Query<(&mut Log, &mut Transform)>) {
-    let delta_secs = time.delta_secs();
+    let delta_time = time.delta_secs();
     let wrap_width = 2.0 * LOG_WRAP_X;
 
     for (mut log, mut transf) in &mut logs {
-        let next_x = transf.translation.x + log.speed * delta_secs;
+        let next_x = transf.translation.x + log.speed * delta_time;
 
         transf.translation.x = (next_x + LOG_WRAP_X).rem_euclid(wrap_width) - LOG_WRAP_X;
-        log.update_landing_dip(delta_secs, &mut transf);
+        log.update_landing_dip(delta_time, &mut transf);
     }
 }
 
