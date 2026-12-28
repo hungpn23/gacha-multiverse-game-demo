@@ -15,9 +15,16 @@ pub(super) fn setup_rows(
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
     mut animation_graphs: ResMut<Assets<AnimationGraph>>,
+    camera_transf: Single<&Transform, With<Camera3d>>,
 ) {
     let mut generator = WorldGenerator::default();
-    let assets = RowAssets::new(&asset_server, &mut meshes, &mut materials, &mut animation_graphs);
+    let assets = RowAssets::new(
+        &asset_server,
+        &mut meshes,
+        &mut materials,
+        &mut animation_graphs,
+        camera_transf.back(),
+    );
     let mut blocked_cells = BlockedCells::default();
 
     spawn_rows(
