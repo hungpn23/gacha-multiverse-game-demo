@@ -6,7 +6,7 @@ mod utils;
 
 use bevy::prelude::*;
 
-pub(crate) use {components::Player, config::PLAYER_SIZE, system_sets::PlayerJump};
+pub(crate) use {components::Player, system_sets::PlayerJump};
 
 use crate::{
     game::{GameState, LogCollision},

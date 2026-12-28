@@ -4,7 +4,7 @@ use crate::{
     audio::Sfx,
     common::traits::EntityName,
     player::{
-        config::{GROUNDED_CENTER_Y, JUMP_DURATION, JUMP_HEIGHT},
+        config::{DROWN_CENTER_Y, GROUNDED_CENTER_Y, JUMP_DURATION, JUMP_HEIGHT, PLAYER_SIZE},
         utils::{cubic_smoothstep, parabolic_height},
     },
     world::BlockedCells,
@@ -30,6 +30,16 @@ impl EntityName for Player {
 }
 
 impl Player {
+    pub(crate) fn mount_log(&mut self, transf: &mut Transform, log_entity: Entity, log_center_y: f32, log_height: f32) {
+        self.riding_log = Some(log_entity);
+        transf.translation.y = log_center_y + (log_height + PLAYER_SIZE.y) / 2.0;
+    }
+
+    pub(crate) fn drown(&mut self, transf: &mut Transform) {
+        self.riding_log = None;
+        transf.translation.y = DROWN_CENTER_Y;
+    }
+
     pub(crate) fn flatten(transf: &mut Transform) {
         transf.translation.y = 0.0;
         transf.scale.y = 0.1;

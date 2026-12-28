@@ -6,4 +6,5 @@ use crate::{
 };
 
 pub(super) type VehicleFilter = (Or<(With<RoadVehicle>, With<Train>)>, Without<Player>);
-pub(super) type LogFilter = (With<Log>, Without<Player>);
+pub(super) type RiverLogs<'w, 's> =
+    Query<'w, 's, (Entity, &'static mut Log, &'static Transform, &'static ChildOf), Without<Player>>;

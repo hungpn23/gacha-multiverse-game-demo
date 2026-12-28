@@ -4,11 +4,12 @@ use crate::{
     audio::Sfx,
     game::{
         EndReason, GameCommand, GameState,
-        config::DROWN_CENTER_Y,
-        types::{LogFilter, VehicleFilter},
+        landing::{find_player_row, handle_ground_landing},
+        river::handle_river,
+        types::{RiverLogs, VehicleFilter},
     },
-    player::{PLAYER_SIZE, Player},
-    world::{BlockedCells, Log, PLAYABLE_HALF_WIDTH, RoadVehicle, RowKind},
+    player::Player,
+    world::{BlockedCells, RoadVehicle, RowKind},
 };
 
 pub(super) fn write_start_cmd(keyboard_input: Res<ButtonInput<KeyCode>>, mut msg_writer: MessageWriter<GameCommand>) {
@@ -69,67 +70,34 @@ pub(super) fn handle_vehicle_collision(
     }
 }
 
-pub(super) fn handle_log_collision(
+pub(super) fn handle_player_row(
     time: Res<Time>,
     blocked_cells: Res<BlockedCells>,
-    mut msg_writer: MessageWriter<GameCommand>,
+    msg_writer: MessageWriter<GameCommand>,
     player_components: Single<(&mut Player, &mut Transform)>,
     rows: Query<(Entity, &RowKind, &Transform), Without<Player>>,
-    mut logs: Query<(Entity, &mut Log, &Transform, &ChildOf), LogFilter>,
+    logs: RiverLogs,
 ) {
     let (mut player, mut player_transf) = player_components.into_inner();
     if !player.just_landed && player.riding_log.is_none() {
         return;
     }
 
-    let rounded_player_z = player_transf.translation.z.round();
-
-    let landed_row = rows
-        .iter()
-        .find(|(_, _, transf)| transf.translation.z == rounded_player_z);
-
-    let (river, river_transf) = match landed_row {
-        Some((entity, RowKind::River, transf)) => (entity, transf),
-        _ => {
-            if player.just_landed && landed_row.is_some() {
-                player_transf.translation.x = player_transf.translation.x.round();
-            }
-
-            player.riding_log = None;
-            return;
-        }
+    let Some((row, kind, row_transf)) = find_player_row(&rows, player_transf.translation.z) else {
+        player.riding_log = None;
+        return;
     };
 
-    if let Some(riding_log) = player.riding_log
-        && let Ok((_, log, _, child_of)) = logs.get(riding_log)
-        && child_of.parent() == river
-    {
-        let next_x = (player_transf.translation.x + log.velocity_x * time.delta_secs())
-            .clamp(-PLAYABLE_HALF_WIDTH, PLAYABLE_HALF_WIDTH);
-        let next_cell = IVec2::new(next_x.round() as i32, rounded_player_z as i32);
-
-        if !blocked_cells.blocked_at(next_cell) {
-            player_transf.translation.x = next_x;
-        }
+    match kind {
+        RowKind::Grass | RowKind::Road | RowKind::Rail => handle_ground_landing(&mut player, &mut player_transf),
+        RowKind::River => handle_river(
+            &mut player,
+            &mut player_transf,
+            (row, row_transf),
+            logs,
+            &blocked_cells,
+            time.delta_secs(),
+            msg_writer,
+        ),
     }
-
-    for (log_entity, mut log, log_transf, child_of) in &mut logs {
-        let log_transl = river_transf.transform_point(log_transf.translation);
-        let log_half_len = log_transf.scale.x / 2.0;
-        let is_on_log = (player_transf.translation.x - log_transl.x).abs() <= log_half_len;
-
-        if child_of.parent() == river && is_on_log {
-            if player.just_landed {
-                log.on_player_landed(log_transf.translation.y);
-            }
-
-            player.riding_log = Some(log_entity);
-            player_transf.translation.y = log_transl.y + (log_transf.scale.y + PLAYER_SIZE.y) / 2.0;
-            return;
-        }
-    }
-
-    player.riding_log = None;
-    player_transf.translation.y = DROWN_CENTER_Y;
-    msg_writer.write(GameCommand::End(EndReason::Water));
 }

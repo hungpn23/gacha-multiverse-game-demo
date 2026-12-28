@@ -1,7 +1,9 @@
 mod coin;
 mod config;
+mod landing;
 mod messages;
 mod progress;
+mod river;
 mod score;
 mod screen;
 mod states;
@@ -25,9 +27,7 @@ use self::{
 };
 
 use crate::{
-    game::systems::{
-        handle_game_cmd, handle_log_collision, handle_vehicle_collision, write_retry_cmd, write_start_cmd,
-    },
+    game::systems::{handle_game_cmd, handle_player_row, handle_vehicle_collision, write_retry_cmd, write_start_cmd},
     player::PlayerJump,
     world::LogMovement,
 };
@@ -71,7 +71,7 @@ impl Plugin for GamePlugin {
                 write_retry_cmd
                     .in_set(GameCommandWriter)
                     .run_if(in_state(GameState::GameOver)),
-                handle_log_collision
+                handle_player_row
                     .in_set(GameCommandWriter)
                     .in_set(LogCollision)
                     .after(PlayerJump)
