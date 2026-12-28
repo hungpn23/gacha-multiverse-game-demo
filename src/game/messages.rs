@@ -1,5 +1,6 @@
 use bevy::prelude::*;
 
+use super::GameState;
 use crate::audio::Sfx;
 
 #[derive(Message)]
@@ -9,7 +10,16 @@ pub(crate) enum GameCommand {
     Retry,
 }
 
-#[derive(Clone, Copy)]
+impl GameCommand {
+    pub(super) fn is_valid_in(&self, state: GameState) -> bool {
+        matches!(
+            (state, self),
+            (GameState::Menu, Self::Start) | (GameState::Playing, Self::End(_)) | (GameState::GameOver, Self::Retry)
+        )
+    }
+}
+
+#[derive(Event, Clone, Copy)]
 pub(crate) enum EndReason {
     Vehicle,
     Water,

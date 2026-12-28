@@ -25,7 +25,9 @@ use self::{
     progress::{Progress, save_run_progress},
     score::{Score, spawn_score_hud, sync_score_hud},
     screen::systems::{show_game_over, show_menu},
-    systems::{handle_game_cmd, handle_player_row, handle_vehicle_interactions, write_retry_cmd, write_start_cmd},
+    systems::{
+        end_run, handle_game_cmd, handle_player_row, handle_vehicle_interactions, write_retry_cmd, write_start_cmd,
+    },
 };
 
 use crate::{player::PlayerJump, world::LogMovement};
@@ -39,6 +41,7 @@ impl Plugin for GamePlugin {
         app.init_resource::<CoinCount>();
         app.insert_resource(Progress::load());
         app.add_message::<GameCommand>();
+        app.add_observer(end_run);
 
         app.add_systems(OnEnter(GameState::Menu), show_menu);
         app.add_systems(
@@ -69,8 +72,8 @@ impl Plugin for GamePlugin {
                 write_retry_cmd
                     .in_set(GameCommandWriter)
                     .run_if(in_state(GameState::GameOver)),
-                handle_player_row
-                    .in_set(GameCommandWriter)
+                (handle_player_row.in_set(GameCommandWriter), handle_game_cmd)
+                    .chain()
                     .in_set(LogCollision)
                     .after(PlayerJump)
                     .after(LogMovement)

@@ -3,6 +3,7 @@ use bevy::prelude::*;
 use crate::{
     audio::Sfx,
     common::traits::EntityName,
+    game::EndReason,
     player::{
         config::{DROWN_CENTER_Y, GROUNDED_CENTER_Y, JUMP_DURATION, JUMP_HEIGHT, PLAYER_SIZE},
         utils::{cubic_smoothstep, parabolic_height},
@@ -35,14 +36,18 @@ impl Player {
         transf.translation.y = log_center_y + (log_height + PLAYER_SIZE.y) / 2.0;
     }
 
-    pub(crate) fn drown(&mut self, transf: &mut Transform) {
-        self.riding_log = None;
-        transf.translation.y = DROWN_CENTER_Y;
-    }
-
-    pub(crate) fn flatten(transf: &mut Transform) {
-        transf.translation.y = 0.0;
-        transf.scale.y = 0.1;
+    pub(crate) fn apply_end_pose(&mut self, transf: &mut Transform, reason: EndReason) {
+        match reason {
+            EndReason::Water => {
+                self.riding_log = None;
+                transf.translation.y = DROWN_CENTER_Y;
+            }
+            EndReason::Vehicle => {
+                transf.translation.y = 0.0;
+                transf.scale.y = 0.1;
+            }
+            EndReason::Camera => {}
+        }
     }
 
     pub(crate) fn default_transf() -> Transform {

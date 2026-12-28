@@ -34,7 +34,6 @@ pub(super) fn handle_river(
 
         player.mount_log(player_transf, log_entity, log_center_y, log_transf.scale.y);
     } else {
-        player.drown(player_transf);
         msg_writer.write(GameCommand::End(EndReason::Water));
     }
 }

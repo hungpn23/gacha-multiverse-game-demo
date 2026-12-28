@@ -26,31 +26,47 @@ pub(super) fn write_retry_cmd(keyboard_input: Res<ButtonInput<KeyCode>>, mut msg
 }
 
 pub(super) fn handle_game_cmd(
-    mut game_cmd_reader: MessageReader<GameCommand>,
+    mut commands: Commands,
     game_state: Res<State<GameState>>,
     mut next_game_state: ResMut<NextState<GameState>>,
+    mut game_cmds: ResMut<Messages<GameCommand>>,
     mut sfx_writer: MessageWriter<Sfx>,
 ) {
-    let transition = game_cmd_reader.read().find_map(|cmd| match (game_state.get(), cmd) {
-        (GameState::Menu, GameCommand::Start) | (GameState::GameOver, GameCommand::Retry) => {
-            Some((GameState::Playing, Sfx::Click))
-        }
-        (GameState::Playing, GameCommand::End(reason)) => Some((GameState::GameOver, reason.sfx())),
-        _ => None,
-    });
-
-    game_cmd_reader.clear();
-
-    if let Some((target_game_state, sound)) = transition {
-        next_game_state.set(target_game_state);
-        sfx_writer.write(sound);
+    if !matches!(*next_game_state, NextState::Unchanged) {
+        game_cmds.clear();
+        return;
     }
+
+    let first_valid_cmd = game_cmds.drain().find(|cmd| cmd.is_valid_in(*game_state.get()));
+
+    match first_valid_cmd {
+        Some(GameCommand::Start | GameCommand::Retry) => {
+            next_game_state.set(GameState::Playing);
+            sfx_writer.write(Sfx::Click);
+        }
+        Some(GameCommand::End(reason)) => commands.trigger(reason),
+        None => {}
+    }
+}
+
+pub(super) fn end_run(
+    reason: On<EndReason>,
+    mut next_game_state: ResMut<NextState<GameState>>,
+    mut sfx_writer: MessageWriter<Sfx>,
+    mut players: Query<(&mut Player, &mut Transform)>,
+) {
+    if let Ok((mut player, mut transf)) = players.single_mut() {
+        player.apply_end_pose(&mut transf, *reason);
+    }
+
+    sfx_writer.write(reason.sfx());
+    next_game_state.set(GameState::GameOver);
 }
 
 pub(super) fn handle_vehicle_interactions(
     mut msg_writer: MessageWriter<GameCommand>,
     mut sfx_writer: MessageWriter<Sfx>,
-    mut player_transf: Single<&mut Transform, With<Player>>,
+    player_transf: Single<&Transform, With<Player>>,
     mut vehicles: Query<(&GlobalTransform, &Aabb, &Visibility, Option<&mut RoadVehicle>), VehicleFilter>,
 ) {
     let player_x = player_transf.translation.x;
@@ -64,7 +80,6 @@ pub(super) fn handle_vehicle_interactions(
 
         let delta_x_to_player = player_x - vehicle_transl.x;
         if is_colliding(delta_x_to_player, vehicle_bounds) {
-            Player::flatten(&mut player_transf);
             msg_writer.write(GameCommand::End(EndReason::Vehicle));
         } else if let Some(mut road_vehicle) = road_vehicle
             && road_vehicle.try_horn(delta_x_to_player)
