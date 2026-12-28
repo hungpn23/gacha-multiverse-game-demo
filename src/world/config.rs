@@ -6,9 +6,6 @@ pub(super) const ROW_HALF_WIDTH: f32 = ROW_WIDTH / 2.0;
 pub(super) const ROWS_BEHIND_CAMERA: i32 = 10;
 pub(super) const ROWS_AHEAD_OF_PLAYER: i32 = 20;
 pub(crate) const PLAYABLE_HALF_WIDTH: f32 = 5.0;
-pub(super) const SIDE_OVERLAY_WIDTH: f32 = ROW_HALF_WIDTH - (PLAYABLE_HALF_WIDTH + 0.5);
-pub(super) const SIDE_OVERLAY_HEIGHT: f32 = 1.0;
-pub(super) const SIDE_OVERLAY_COLOR: Color = Color::srgba(0.18, 0.18, 0.18, 0.45);
 
 pub(super) const GRASS_LIGHT_GREEN: Color = Color::srgb_u8(0x84, 0xC8, 0x4F);
 pub(super) const GRASS_DARK_GREEN: Color = Color::srgb_u8(0x76, 0xBA, 0x46);
