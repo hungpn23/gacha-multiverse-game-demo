@@ -1,11 +1,11 @@
 use std::f32::consts::PI;
 
-use bevy::prelude::*;
+use bevy::{light::NotShadowCaster, prelude::*};
 
 use super::{
     coin::utils::spawn_grass_coins,
     components::RowKind,
-    config::{BEGIN_RANDOM_Z, ROW_HALF_WIDTH, ROW_WIDTH, TILE_THICKNESS},
+    config::{BEGIN_RANDOM_Z, BOUNDARY_LINE_HEIGHT, PLAYABLE_HALF_WIDTH, ROW_HALF_WIDTH, ROW_WIDTH, TILE_THICKNESS},
     obstacles::{resources::BlockedCells, utils::spawn_grass_obstacles},
     rail::utils::spawn_rail,
     resources::{RowAssets, WorldGenerator},
@@ -69,6 +69,17 @@ fn spawn_row_ground(commands: &mut Commands, assets: &RowAssets, z: i32, kind: R
                 .observe(play_river_foam);
         }),
     };
+
+    let boundary_x = PLAYABLE_HALF_WIDTH + 0.5;
+    let line_y = TILE_THICKNESS / 2.0 + BOUNDARY_LINE_HEIGHT;
+
+    for x in [-boundary_x, boundary_x] {
+        row.with_child((
+            assets.boundary_line.clone(),
+            Transform::from_xyz(x, line_y, 0.0),
+            NotShadowCaster,
+        ));
+    }
 
     row.id()
 }

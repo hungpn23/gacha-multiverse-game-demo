@@ -4,8 +4,8 @@ use super::{
     coin::types::CoinAssets,
     components::RowKind,
     config::{
-        BEGIN_RANDOM_Z, MAX_CONSECUTIVE_HAZARDS, RAIL_ROLL_END, RIVER_ROLL_END, ROAD_ROLL_END, ROW_WIDTH,
-        ROWS_BEHIND_CAMERA, TILE_THICKNESS,
+        BEGIN_RANDOM_Z, BOUNDARY_LINE_COLOR, BOUNDARY_LINE_WIDTH, MAX_CONSECUTIVE_HAZARDS, RAIL_ROLL_END,
+        RIVER_ROLL_END, ROAD_ROLL_END, ROW_WIDTH, ROWS_BEHIND_CAMERA, TILE_THICKNESS,
     },
     obstacles::types::ObstacleAssets,
     rail::types::RailAssets,
@@ -64,6 +64,7 @@ impl WorldGenerator {
 #[derive(Resource)]
 pub(super) struct RowAssets {
     pub(super) ground_mesh: Handle<Mesh>,
+    pub(super) boundary_line: (Mesh3d, MeshMaterial3d<StandardMaterial>),
     pub(super) grass: GrassAssets,
     pub(super) road: RoadAssets,
     pub(super) rail: RailAssets,
@@ -81,6 +82,14 @@ impl RowAssets {
     ) -> Self {
         Self {
             ground_mesh: meshes.add(Cuboid::new(ROW_WIDTH, TILE_THICKNESS, 1.0)),
+            boundary_line: (
+                Mesh3d(meshes.add(Plane3d::default().mesh().size(BOUNDARY_LINE_WIDTH, 1.0))),
+                MeshMaterial3d(materials.add(StandardMaterial {
+                    base_color: BOUNDARY_LINE_COLOR,
+                    unlit: true,
+                    ..default()
+                })),
+            ),
             grass: GrassAssets::new(materials),
             road: RoadAssets::new(asset_server, meshes, materials),
             rail: RailAssets::new(asset_server, materials),
