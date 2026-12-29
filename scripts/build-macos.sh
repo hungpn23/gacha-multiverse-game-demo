@@ -23,6 +23,7 @@ executable="$bundle/Contents/MacOS/crossy-road"
 resources="$bundle/Contents/Resources"
 mkdir -p "$bundle/Contents/MacOS" "$resources/assets"
 install -m 755 "$repo_root/target/release/crossy-road" "$executable"
+install -m 644 "$repo_root/icons/crossy-road.icns" "$resources/crossy-road.icns"
 rsync -a --exclude='.DS_Store' "$repo_root/assets/" "$resources/assets/"
 ln -s ../Resources/assets "$bundle/Contents/MacOS/assets"
 
@@ -37,6 +38,8 @@ cat > "$bundle/Contents/Info.plist" <<EOF
     <string>Crossy Road</string>
     <key>CFBundleExecutable</key>
     <string>crossy-road</string>
+    <key>CFBundleIconFile</key>
+    <string>crossy-road.icns</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
