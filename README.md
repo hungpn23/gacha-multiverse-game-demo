@@ -39,7 +39,7 @@ From the repository root, run:
 cargo run --locked
 ```
 
-The default `dev-tools` feature enables Bevy dynamic linking and the debug tools. **Tab** toggles FPS and the World Inspector. **P** logs the player's position.
+Run `cargo run --locked --features dev` to enable Bevy dynamic linking and the debug tools. Add `--release` to use them in a release build. **Tab** toggles FPS and the World Inspector. **P** logs the player's position.
 
 To compile a release build with the packaging feature set:
 
@@ -61,7 +61,7 @@ Use an Apple Silicon Mac with the `aarch64-apple-darwin` Rust toolchain and Xcod
 ./scripts/build-macos.sh
 ```
 
-The script bundles and signs `Crossy Road.app` and writes `tmp/itch-macos/crossy-road-<version>-macos-arm64.zip`.
+The script bundles and signs `Crossy Road.app` and writes `tmp/itch-macos/crossy-road-<version>-macos-arm64.zip`. Inside the app, `Contents/MacOS/assets` links to `../Resources/assets` so Bevy can find the assets beside the executable.
 
 ### Windows x64 from macOS
 
@@ -81,9 +81,9 @@ The game writes `progress.json` with `best_score` and `total_coins` at the end o
 
 | Launch method | Save file |
 | --- | --- |
-| Packaged Windows release | `%LOCALAPPDATA%\Crossy Road\progress.json` |
-| Packaged macOS app | `~/Library/Application Support/Crossy Road/progress.json` |
-| Development with `cargo run` from the repo root | `progress.json` in the repo root |
+| Windows (debug and release) | `%LOCALAPPDATA%\Crossy Road\progress.json` |
+| macOS (debug and release) | `~/Library/Application Support/Crossy Road/progress.json` |
+| `cargo run` from the repo root on Linux | `progress.json` in the repo root |
 
 ## Project layout
 
@@ -97,8 +97,8 @@ scripts/
 └── build-windows.sh
 src/
 ├── main.rs         App entry point and plugin registration
-├── macos.rs        macOS bundle asset and save paths
-├── windows.rs      Windows release asset and save paths
+├── macos.rs        macOS save directory
+├── windows.rs      Windows save directory
 ├── audio/          Sound loading and playback
 ├── camera/         Camera setup and follow movement
 ├── common/         Shared traits

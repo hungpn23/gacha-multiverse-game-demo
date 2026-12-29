@@ -3,22 +3,26 @@ name = "crossy-road"
 version = "0.1.0"
 edition = "2024"
 
-[features]
-default = ["dev-tools"]
-dev-tools = ["bevy/dynamic_linking", "bevy/render_dev_tools", "dep:bevy-inspector-egui"]
-
 [dependencies]
 bevy = { version = "=0.20.1", features = ["wav"] }
-bevy-inspector-egui = { version = "=0.38.0", optional = true }
 rand = { version = "0.10.4", default-features = false, features = ["thread_rng"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+bevy-inspector-egui = { version = "=0.38.0", optional = true }
 
-# Enable a small amount of optimization in the dev profile.
+[features]
+# Bật công cụ debug bằng cargo run --features dev.
+dev = [
+    "bevy/dynamic_linking",    # Giảm thời gian liên kết khi sửa code game.
+    "bevy/render_dev_tools",   # Hiển thị FPS và biểu đồ thời gian mỗi khung hình.
+    "dep:bevy-inspector-egui",
+]
+
+# Cân bằng tốc độ chạy game và thời gian biên dịch lại.
 [profile.dev]
 opt-level = 1
 
-# Enable a large amount of optimization in the dev profile for dependencies.
+# Tối ưu mạnh hơn cho các thư viện vì chúng ít phải biên dịch lại.
 [profile.dev.package."*"]
 opt-level = 3
 

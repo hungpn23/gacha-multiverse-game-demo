@@ -24,6 +24,7 @@ resources="$bundle/Contents/Resources"
 mkdir -p "$bundle/Contents/MacOS" "$resources/assets"
 install -m 755 "$repo_root/target/release/crossy-road" "$executable"
 rsync -a --exclude='.DS_Store' "$repo_root/assets/" "$resources/assets/"
+ln -s ../Resources/assets "$bundle/Contents/MacOS/assets"
 
 cat > "$bundle/Contents/Info.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
