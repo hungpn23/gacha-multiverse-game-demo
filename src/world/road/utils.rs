@@ -35,11 +35,12 @@ pub(in crate::world) fn spawn_road(commands: &mut Commands, assets: &RoadAssets,
     }
 
     for vehicle_x in random_lane_positions(vehicle_count, TRUCK_SIZE.x) {
-        let (name, size, scene) = if rand::random_ratio(1, 3) {
-            ("Truck", TRUCK_SIZE, &assets.truck_scene)
+        let (name, size, scenes) = if rand::random_ratio(1, 3) {
+            ("Truck", TRUCK_SIZE, &assets.truck_scenes)
         } else {
-            ("Car", CAR_SIZE, &assets.car_scene)
+            ("Car", CAR_SIZE, &assets.car_scenes)
         };
+        let color_index = rand::random_range(0..scenes.len());
         let vehicle_y = (size.y + TILE_THICKNESS) / 2.0;
 
         commands
@@ -55,7 +56,7 @@ pub(in crate::world) fn spawn_road(commands: &mut Commands, assets: &RoadAssets,
                 Visibility::default(),
             ))
             .with_child((
-                WorldAssetRoot(scene.clone()),
+                WorldAssetRoot(scenes[color_index].clone()),
                 Transform::from_rotation(Quat::from_rotation_y(vehicle_yaw)),
             ));
     }
