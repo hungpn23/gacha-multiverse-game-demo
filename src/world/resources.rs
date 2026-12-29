@@ -1,13 +1,11 @@
-use std::ops::RangeInclusive;
-
 use bevy::prelude::*;
 
 use super::{
     coin::types::CoinAssets,
     components::RowKind,
     config::{
-        BEGIN_RANDOM_Z, MAX_CONSECUTIVE_HAZARDS, PLAYABLE_HALF_WIDTH, RAIL_ROLL_END, RIVER_ROLL_END, ROAD_ROLL_END,
-        ROW_WIDTH, ROWS_BEHIND_CAMERA, TILE_THICKNESS,
+        BEGIN_RANDOM_Z, MAX_CONSECUTIVE_HAZARDS, RAIL_ROLL_END, RIVER_ROLL_END, ROAD_ROLL_END, ROW_WIDTH,
+        ROWS_BEHIND_CAMERA, TILE_THICKNESS,
     },
     obstacles::types::ObstacleAssets,
     rail::types::RailAssets,
@@ -20,7 +18,6 @@ use super::{
 pub(super) struct WorldGenerator {
     next_z: i32,
     consecutive_hazards: u8,
-    path_exit_x: Option<i32>,
 }
 
 impl Default for WorldGenerator {
@@ -28,7 +25,6 @@ impl Default for WorldGenerator {
         Self {
             next_z: ROWS_BEHIND_CAMERA,
             consecutive_hazards: 0,
-            path_exit_x: None,
         }
     }
 }
@@ -41,20 +37,14 @@ impl WorldGenerator {
 
         let z = self.next_z;
         let kind = self.choose_row_kind();
-        let path_columns = match kind {
-            RowKind::Grass => {
-                self.consecutive_hazards = 0;
-                (z <= BEGIN_RANDOM_Z).then(|| self.next_path_columns())
-            }
-            RowKind::Road | RowKind::Rail | RowKind::River => {
-                self.consecutive_hazards += 1;
-                self.path_exit_x = None;
-                None
-            }
-        };
+        if kind == RowKind::Grass {
+            self.consecutive_hazards = 0;
+        } else {
+            self.consecutive_hazards += 1;
+        }
 
         self.next_z -= 1;
-        Some(RowLayout { z, kind, path_columns })
+        Some(RowLayout { z, kind })
     }
 
     fn choose_row_kind(&self) -> RowKind {
@@ -68,17 +58,6 @@ impl WorldGenerator {
             RAIL_ROLL_END..RIVER_ROLL_END => RowKind::River,
             _ => RowKind::Grass,
         }
-    }
-
-    fn next_path_columns(&mut self) -> RangeInclusive<i32> {
-        let half_width = PLAYABLE_HALF_WIDTH as i32;
-        let entry_x = self
-            .path_exit_x
-            .unwrap_or_else(|| rand::random_range(-half_width..=half_width));
-        let exit_x = rand::random_range((entry_x - 1).max(-half_width)..=(entry_x + 1).min(half_width));
-
-        self.path_exit_x = Some(exit_x);
-        entry_x.min(exit_x)..=entry_x.max(exit_x)
     }
 }
 

@@ -1,5 +1,3 @@
-use std::ops::RangeInclusive;
-
 use bevy::prelude::*;
 
 use super::{
@@ -10,7 +8,6 @@ use super::{
 pub(super) struct RowLayout {
     pub(super) z: i32,
     pub(super) kind: RowKind,
-    pub(super) path_columns: Option<RangeInclusive<i32>>,
 }
 
 pub(super) struct GrassAssets {

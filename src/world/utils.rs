@@ -5,7 +5,7 @@ use bevy::prelude::*;
 use super::{
     coin::utils::spawn_grass_coins,
     components::RowKind,
-    config::{ROW_HALF_WIDTH, ROW_WIDTH, TILE_THICKNESS},
+    config::{BEGIN_RANDOM_Z, ROW_HALF_WIDTH, ROW_WIDTH, TILE_THICKNESS},
     obstacles::{resources::BlockedCells, utils::spawn_grass_obstacles},
     rail::utils::spawn_rail,
     resources::{RowAssets, WorldGenerator},
@@ -82,8 +82,9 @@ fn spawn_row_contents(
 ) {
     match layout.kind {
         RowKind::Grass => {
-            if let Some(path_columns) = layout.path_columns {
-                spawn_grass_obstacles(commands, &assets.obstacles, path_columns, blocked_cells, row, layout.z);
+            spawn_grass_obstacles(commands, &assets.obstacles, blocked_cells, row, layout.z);
+
+            if layout.z <= BEGIN_RANDOM_Z {
                 spawn_grass_coins(commands, &assets.coin, blocked_cells, row, layout.z);
             }
         }
