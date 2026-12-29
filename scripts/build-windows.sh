@@ -3,6 +3,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 repo_root="$PWD"
+binary_name=crossy-road
 target=x86_64-pc-windows-gnullvm
 
 if ! command -v x86_64-w64-mingw32-clang >/dev/null ||
@@ -23,12 +24,13 @@ trap 'rm -rf -- "$staging_dir"' EXIT
 
 printf '1 ICON "icons/crossy-road.ico"\n' |
     x86_64-w64-mingw32-windres -J rc -i - -O coff -o "$staging_dir/icon.o"
-cargo rustc --release --locked --no-default-features --target "$target" --target-dir "$repo_root/target" \
+
+cargo rustc --release --locked --bin "$binary_name" --target "$target" --target-dir "$repo_root/target" \
     -- -C "link-arg=$staging_dir/icon.o"
 package_id="$(cargo pkgid --locked)"
 version="${package_id##*[@#]}"
 
-install -m 755 "$repo_root/target/$target/release/crossy-road.exe" "$staging_dir/Crossy Road.exe"
+install -m 755 "$repo_root/target/$target/release/$binary_name.exe" "$staging_dir/Crossy Road.exe"
 mkdir "$staging_dir/assets"
 rsync -a --exclude='.DS_Store' "$repo_root/assets/" "$staging_dir/assets/"
 

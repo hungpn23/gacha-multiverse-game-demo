@@ -33,39 +33,36 @@ The macOS package produced by this repository uses ad-hoc signing. [Apple's inst
 
 Install [Rust and Cargo with rustup](https://rustup.rs/) and the native build tools for your platform. On macOS, install the Xcode Command Line Tools. For a native Windows MSVC build, install the Visual Studio Build Tools with the **Desktop development with C++** workload. The build has been checked with Rust 1.100.0.
 
-From the repository root, run:
+Run these commands from the repository root. Cargo uses the `dev` profile by default. The separate `dev` feature enables the developer tools in either profile.
 
-```sh
-cargo run --locked
-```
+| Profile | Game only | With developer tools |
+| --- | --- | --- |
+| `dev` (debug) | `cargo run --locked` | `cargo run --locked --features dev` |
+| `release` | `cargo run --locked --release` | `cargo run --locked --release --features dev` |
 
-Run `cargo run --locked --features dev` to enable Bevy dynamic linking and the debug tools. Add `--release` to use them in a release build. **Tab** toggles FPS and the World Inspector. **P** logs the player's position.
+With `--features dev`, Bevy uses dynamic linking. **Tab** toggles the FPS counter, frame time graph, and World Inspector. **P** logs the player's position. Windows uses the GUI subsystem in both profiles, so the game does not open a console for logs.
 
-To compile a release build with the packaging feature set:
-
-```sh
-cargo build --release --locked --no-default-features
-```
-
-On Windows, copy `assets/` beside `target/release/crossy-road.exe` before launching it, or use the Windows ZIP below.
+To compile the release executable without running it, use `cargo build --release --locked`. When launching the executable directly from `target/release/`, place a copy of `assets/` beside it. With `cargo run`, Bevy uses the repository's `assets/` directory automatically.
 
 ## Build release ZIPs
 
-Run the scripts from the repository root. Both build with `--release --locked --no-default-features` and include the game's models, sound effects, and asset credits.
+Both scripts build the `crossy-road` binary with `--release --locked` and leave the `dev` feature off. They package the application icon, models, sound effects, and asset credits. The ZIP filenames use the version from `Cargo.toml`.
+
+Run the scripts from the repository root on macOS with Xcode Command Line Tools and `rsync` installed.
 
 ### macOS Apple Silicon
 
-Use an Apple Silicon Mac with the `aarch64-apple-darwin` Rust toolchain and Xcode Command Line Tools.
+Use an Apple Silicon Mac with the `aarch64-apple-darwin` Rust toolchain.
 
 ```sh
 ./scripts/build-macos.sh
 ```
 
-The script bundles and signs `Crossy Road.app` and writes `tmp/itch-macos/crossy-road-<version>-macos-arm64.zip`. Inside the app, `Contents/MacOS/assets` links to `../Resources/assets` so Bevy can find the assets beside the executable.
+The script writes `tmp/itch-macos/crossy-road-<version>-macos-arm64.zip` containing the signed `Crossy Road.app`. It installs `icons/crossy-road.icns` in `Contents/Resources/` and registers it in `Info.plist`. The symbolic link `Contents/MacOS/assets` points to `../Resources/assets` so Bevy can find the assets beside the executable.
 
 ### Windows x64 from macOS
 
-Download [LLVM MinGW's UCRT macOS toolchain](https://github.com/mstorsjo/llvm-mingw/releases), extract it, and add its `bin/` directory to `PATH`. The script uses `x86_64-w64-mingw32-clang`, `llvm-ar`, `rsync`, and `zip`.
+Download and extract [LLVM MinGW's UCRT macOS toolchain](https://github.com/mstorsjo/llvm-mingw/releases). Replace the example path below with its `bin/` directory. It must provide `x86_64-w64-mingw32-clang`, `x86_64-w64-mingw32-windres`, and `llvm-ar`. The script also requires `zip`.
 
 ```sh
 rustup target add x86_64-pc-windows-gnullvm
@@ -73,11 +70,11 @@ export PATH="/path/to/llvm-mingw/bin:$PATH"
 ./scripts/build-windows.sh
 ```
 
-The script writes `tmp/itch-windows/crossy-road-<version>-windows-x64.zip`, with `Crossy Road.exe` and `assets/` at the archive root.
+The script uses `windres` and `cargo rustc` to embed `icons/crossy-road.ico` in `Crossy Road.exe`. It writes `tmp/itch-windows/crossy-road-<version>-windows-x64.zip` with the executable and `assets/` at the archive root.
 
 ## Save data
 
-The game writes `progress.json` with `best_score` and `total_coins` at the end of a run.
+The game reads `progress.json` at startup and saves `best_score` and `total_coins` at the end of a run. On Windows and macOS, local builds and packaged releases share the same save for each user, including runs with `--features dev`.
 
 | Launch method | Save file |
 | --- | --- |
@@ -92,6 +89,9 @@ assets/
 ├── models/         GLB models and model animations
 ├── sfx/            WAV sound effects
 └── CREDITS.txt     Asset attribution
+icons/
+├── crossy-road.icns  macOS app icon
+└── crossy-road.ico   Windows executable icon
 scripts/
 ├── build-macos.sh
 └── build-windows.sh
@@ -102,7 +102,7 @@ src/
 ├── audio/          Sound loading and playback
 ├── camera/         Camera setup and follow movement
 ├── common/         Shared traits
-├── debug/          Development-only FPS, inspector, and position tools
+├── debug/          FPS, inspector, and position tools enabled by the dev feature
 ├── game/           Run state, collision rules, screens, HUD, and save data
 ├── player/         Input, hopping, and character animation
 └── world/          Row generation, obstacles, vehicles, rivers, and coin entities
@@ -116,6 +116,7 @@ See the [project requirements](.context/Requirements.md) and [development board]
 ```sh
 cargo fmt --check
 cargo clippy --locked --all-targets -- -D warnings
+cargo clippy --locked --all-targets --features dev -- -D warnings
 cargo test --locked
 ```
 
