@@ -12,7 +12,7 @@ use crate::game::{GameCommand, GameState, coin::CoinCount, progress::Progress, s
 pub(in crate::game) fn show_menu(mut commands: Commands, progress: Res<Progress>) {
     let details = format!("Best: {}\nTotal Coins: {}", progress.best_score, progress.total_coins);
 
-    spawn_screen(&mut commands, GameState::Menu, "CROSSY RUN", "START GAME", details);
+    spawn_screen(&mut commands, GameState::Menu, "CROSSY ROAD", "START GAME", details);
 }
 
 pub(in crate::game) fn show_game_over(

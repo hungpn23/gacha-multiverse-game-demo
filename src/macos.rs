@@ -12,7 +12,7 @@ pub(super) fn configure_runtime_paths() -> io::Result<AssetPlugin> {
     {
         let home =
             env::home_dir().ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "Home directory not found"))?;
-        let save_dir = home.join("Library/Application Support/Crossy Run");
+        let save_dir = home.join("Library/Application Support/Crossy Road");
 
         fs::create_dir_all(&save_dir)?;
         env::set_current_dir(save_dir)?;

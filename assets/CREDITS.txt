@@ -5,4 +5,4 @@ Author: https://sketchfab.com/Spagheti
 Source: https://sketchfab.com/3d-models/crossy-road-chicken-83878413510d47f88898f4e1509e2491
 License: https://creativecommons.org/licenses/by/4.0/
 
-The mesh was centered, resized, reoriented, and recolored for Crossy Run.
+The mesh was centered, resized, reoriented, and recolored for Crossy Road.

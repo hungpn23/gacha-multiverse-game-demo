@@ -1,4 +1,4 @@
-# Yêu cầu viết lại game Crossy Run
+# Yêu cầu viết lại game Crossy Road
 
 Chuyển toàn bộ game từ [legacy-src](../legacy-src) sang [src](../src) để code dễ đọc, dễ mở rộng, dễ bảo trì và sửa đổi. Giữ lối chơi, điều khiển, cách hiển thị và dữ liệu lưu tương thích với mã bản cũ đang có. Dùng [board](Board/Board.base) để theo dõi từng phần chuyển và cách nghiệm thu.
 

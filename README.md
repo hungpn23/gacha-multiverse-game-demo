@@ -11,11 +11,11 @@ Get the ZIP for **Windows x64** or **macOS Apple Silicon** from the [itch.io gam
 ### Windows x64
 
 1. Extract the entire ZIP.
-2. Open `Crossy Run.exe` in the extracted folder. Keep `assets/` beside the executable.
+2. Open `Crossy Road.exe` in the extracted folder. Keep `assets/` beside the executable.
 
 ### macOS Apple Silicon
 
-1. Extract the ZIP and open `Crossy Run.app`.
+1. Extract the ZIP and open `Crossy Road.app`.
 2. If macOS blocks the app because it cannot verify the developer, open **System Settings → Privacy & Security** after attempting to launch it.
 3. Find the notice for the app, click **Open Anyway**, and confirm when prompted.
 
@@ -47,7 +47,7 @@ To compile a release build with the packaging feature set:
 cargo build --release --locked --no-default-features
 ```
 
-On Windows, copy `assets/` beside `target/release/demo-game.exe` before launching it, or use the Windows ZIP below.
+On Windows, copy `assets/` beside `target/release/crossy-road.exe` before launching it, or use the Windows ZIP below.
 
 ## Build release ZIPs
 
@@ -58,10 +58,10 @@ Run the scripts from the repository root. Both build with `--release --locked --
 Use an Apple Silicon Mac with the `aarch64-apple-darwin` Rust toolchain and Xcode Command Line Tools.
 
 ```sh
-./scripts/package-macos.sh
+./scripts/build-macos.sh
 ```
 
-The script bundles and signs `Crossy Run.app` and writes `tmp/itch-macos/crossy-run-<version>-macos-arm64.zip`.
+The script bundles and signs `Crossy Road.app` and writes `tmp/itch-macos/crossy-road-<version>-macos-arm64.zip`.
 
 ### Windows x64 from macOS
 
@@ -70,10 +70,10 @@ Download [LLVM MinGW's UCRT macOS toolchain](https://github.com/mstorsjo/llvm-mi
 ```sh
 rustup target add x86_64-pc-windows-gnullvm
 export PATH="/path/to/llvm-mingw/bin:$PATH"
-./scripts/package-windows.sh
+./scripts/build-windows.sh
 ```
 
-The script writes `tmp/itch-windows/crossy-run-<version>-windows-x64.zip`, with `Crossy Run.exe` and `assets/` at the archive root.
+The script writes `tmp/itch-windows/crossy-road-<version>-windows-x64.zip`, with `Crossy Road.exe` and `assets/` at the archive root.
 
 ## Save data
 
@@ -81,8 +81,8 @@ The game writes `progress.json` with `best_score` and `total_coins` at the end o
 
 | Launch method | Save file |
 | --- | --- |
-| Packaged Windows release | `%LOCALAPPDATA%\Crossy Run\progress.json` |
-| Packaged macOS app | `~/Library/Application Support/Crossy Run/progress.json` |
+| Packaged Windows release | `%LOCALAPPDATA%\Crossy Road\progress.json` |
+| Packaged macOS app | `~/Library/Application Support/Crossy Road/progress.json` |
 | Development with `cargo run` from the repo root | `progress.json` in the repo root |
 
 ## Project layout
@@ -93,8 +93,8 @@ assets/
 ├── sfx/            WAV sound effects
 └── CREDITS.txt     Asset attribution
 scripts/
-├── package-macos.sh
-└── package-windows.sh
+├── build-macos.sh
+└── build-windows.sh
 src/
 ├── main.rs         App entry point and plugin registration
 ├── macos.rs        macOS bundle asset and save paths

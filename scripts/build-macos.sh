@@ -16,13 +16,13 @@ trap 'rm -rf -- "$staging_dir"' EXIT
 
 cargo build --release --locked --no-default-features --target-dir "$repo_root/target"
 package_id="$(cargo pkgid --locked)"
-version="${package_id##*#}"
+version="${package_id##*[@#]}"
 
-bundle="$staging_dir/Crossy Run.app"
-executable="$bundle/Contents/MacOS/demo-game"
+bundle="$staging_dir/Crossy Road.app"
+executable="$bundle/Contents/MacOS/crossy-road"
 resources="$bundle/Contents/Resources"
 mkdir -p "$bundle/Contents/MacOS" "$resources/assets"
-install -m 755 "$repo_root/target/release/demo-game" "$executable"
+install -m 755 "$repo_root/target/release/crossy-road" "$executable"
 rsync -a --exclude='.DS_Store' "$repo_root/assets/" "$resources/assets/"
 
 cat > "$bundle/Contents/Info.plist" <<EOF
@@ -31,11 +31,11 @@ cat > "$bundle/Contents/Info.plist" <<EOF
 <plist version="1.0">
 <dict>
     <key>CFBundleIdentifier</key>
-    <string>io.itch.hungpn23.crossy-run</string>
+    <string>io.itch.hungpn23.crossy-road</string>
     <key>CFBundleName</key>
-    <string>Crossy Run</string>
+    <string>Crossy Road</string>
     <key>CFBundleExecutable</key>
-    <string>demo-game</string>
+    <string>crossy-road</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
@@ -52,7 +52,7 @@ plutil -lint "$bundle/Contents/Info.plist"
 codesign --sign - "$bundle"
 codesign --verify --strict "$bundle"
 
-archive_name="crossy-run-$version-macos-arm64.zip"
+archive_name="crossy-road-$version-macos-arm64.zip"
 ditto -c -k --keepParent "$bundle" "$staging_dir/$archive_name"
 mv -f "$staging_dir/$archive_name" "$output_dir/$archive_name"
 printf '%s\n' "$output_dir/$archive_name"
